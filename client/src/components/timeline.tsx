@@ -117,7 +117,7 @@ function TimelineCard({ experience }: { experience: typeof experiences[0] }) {
         <div className="space-y-2">
           {experience.achievements.map((achievement, idx) => (
             <div key={idx} className="flex items-start">
-              <span className="text-blue-600 mr-2 mt-1">•</span>
+              <span className="text-blue-600 mr-1 mt-1">•</span>
               <span className="text-sm text-gray-600">{achievement}</span>
             </div>
           ))}

@@ -136,3 +136,5 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - June 25, 2025: Added email functionality to contact form with messages sent to sameer.s.chopra@gmail.com
 - June 25, 2025: Consolidated LinkedIn connection messaging into Contact section for streamlined UX
 - June 25, 2025: Fixed vite configuration issues and restored application functionality
+- June 25, 2025: Fixed page scroll restoration to start at top on refresh
+- June 25, 2025: Improved timeline card spacing and bullet point alignment for better visual hierarchy
