@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, Linkedin, ExternalLink } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -68,9 +68,13 @@ export default function ContactSection() {
           <h2 className="font-serif text-4xl lg:text-5xl font-bold text-gray-800 mb-6">
             Let's Connect
           </h2>
-          <p className="text-xl text-gray-600 mb-12 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
             Ready to discuss technology leadership opportunities or collaboration? 
             I'd love to hear about your next innovative project.
+          </p>
+          <p className="text-lg text-blue-600 mb-12 max-w-2xl mx-auto">
+            Connect with me on LinkedIn for ongoing technology insights, AI innovations, 
+            and cybersecurity best practices. I regularly share industry perspectives and career insights.
           </p>
         </motion.div>
 
@@ -114,6 +118,21 @@ export default function ContactSection() {
                 <MapPin className="h-8 w-8 text-blue-600 mx-auto mb-4" />
                 <h3 className="font-serif text-xl font-semibold text-gray-800 mb-2">Location</h3>
                 <span className="text-gray-600">{contactInfo.location}</span>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardContent className="p-6 text-center">
+                <Linkedin className="h-8 w-8 text-blue-600 mx-auto mb-4" />
+                <h3 className="font-serif text-xl font-semibold text-gray-800 mb-2">LinkedIn</h3>
+                <Button 
+                  variant="outline"
+                  onClick={() => window.open(contactInfo.linkedin, '_blank')}
+                  className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white"
+                >
+                  Connect on LinkedIn
+                  <ExternalLink className="h-4 w-4 ml-2" />
+                </Button>
               </CardContent>
             </Card>
           </motion.div>

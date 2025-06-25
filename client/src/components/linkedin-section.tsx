@@ -202,36 +202,7 @@ export default function LinkedInSection() {
           </motion.div>
         </div>
 
-        {/* Call to Action */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          viewport={{ once: true }}
-          className="mt-12 text-center"
-        >
-          <Card className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
-            <CardContent className="p-8">
-              <h3 className="font-serif text-2xl font-semibold mb-4">
-                Let's Connect on LinkedIn
-              </h3>
-              <p className="text-blue-100 mb-6 max-w-2xl mx-auto">
-                Join my network to stay updated on technology leadership insights, AI innovations, 
-                and cybersecurity best practices. I regularly share industry perspectives and career insights.
-              </p>
-              <Button 
-                size="lg"
-                variant="secondary"
-                onClick={() => window.open(linkedInUrl, '_blank')}
-                className="bg-white text-blue-600 hover:bg-gray-100"
-              >
-                <Linkedin className="h-5 w-5 mr-2" />
-                Connect on LinkedIn
-                <ExternalLink className="h-4 w-4 ml-2" />
-              </Button>
-            </CardContent>
-          </Card>
-        </motion.div>
+
       </div>
     </section>
   );
