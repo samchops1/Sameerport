@@ -28,6 +28,7 @@ export default function Navigation() {
     { label: "Journey", id: "timeline" },
     { label: "Skills", id: "skills" },
     { label: "Ask Me", id: "ai-chat" },
+    { label: "LinkedIn", id: "linkedin" },
     { label: "Contact", id: "contact" }
   ];
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack web application built for Sameer Chopra's professional portfolio. It's a modern React-based single-page application with an Express.js backend that showcases Sameer's 17+ years of technology leadership experience. The app features an AI-powered chat assistant that can answer questions about Sameer's background, skills, and achievements.
+This is a full-stack web application built for Sameer Chopra's professional portfolio. It's a modern React-based single-page application with an Express.js backend that showcases Sameer's 17+ years of technology leadership experience. The app features an AI-powered chat assistant using Google's Gemini AI that can answer questions about Sameer's background, skills, and achievements based on his complete resume data.
 
 ## System Architecture
 
@@ -10,9 +10,9 @@ The application follows a monorepo structure with clear separation between clien
 
 - **Frontend**: React + TypeScript with Vite for development and building
 - **Backend**: Express.js server with TypeScript
-- **Database**: PostgreSQL with Drizzle ORM for data persistence
+- **Database**: PostgreSQL with Drizzle ORM for data persistence (using in-memory storage for development)
 - **UI Framework**: Tailwind CSS with shadcn/ui components
-- **AI Integration**: OpenAI GPT-4o for the chat assistant
+- **AI Integration**: Google Gemini 2.5-flash for the chat assistant with complete resume context
 - **Routing**: Wouter for client-side routing
 - **State Management**: TanStack Query for server state management
 

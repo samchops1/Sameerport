@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertChatMessageSchema, insertContactFormSchema } from "@shared/schema";
-import { generateChatResponse } from "./services/openai";
+import { generateChatResponse } from "./services/gemini";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
