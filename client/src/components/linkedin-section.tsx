@@ -43,7 +43,7 @@ export default function LinkedInSection() {
     }
   ];
 
-  const linkedInUrl = "https://linkedin.com/in/sameer-chopra"; // You'll need to update this with your actual LinkedIn URL
+  const linkedInUrl = "https://www.linkedin.com/in/sameer-chopra-78721116/";
 
   return (
     <section id="linkedin" className="py-20 bg-gradient-to-br from-blue-50 to-indigo-50">

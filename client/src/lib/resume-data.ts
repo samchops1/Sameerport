@@ -164,5 +164,6 @@ export const keyStats = [
 export const contactInfo = {
   email: "sameer.s.chopra@gmail.com",
   phone: "+1 (303) 523-4453",
-  location: "Denver, Colorado"
+  location: "Denver, Colorado",
+  linkedin: "https://www.linkedin.com/in/sameer-chopra-78721116/"
 };

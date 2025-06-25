@@ -123,6 +123,7 @@ Preferred communication style: Simple, everyday language.
 Preferred communication style: Simple, everyday language.
 AI Integration: Use Gemini instead of OpenAI for more personalized responses
 LinkedIn Integration: Showcase professional networking and thought leadership
+LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 
 ## Changelog
 
@@ -130,3 +131,4 @@ LinkedIn Integration: Showcase professional networking and thought leadership
 - June 25, 2025: Migrated to Google Gemini AI with complete resume context
 - June 25, 2025: Added LinkedIn integration section with professional networking features
 - June 25, 2025: Enhanced AI assistant with LinkedIn presence context and career-focused responses
+- June 25, 2025: Updated all LinkedIn links with actual profile URL: https://www.linkedin.com/in/sameer-chopra-78721116/

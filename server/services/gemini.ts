@@ -19,6 +19,7 @@ CONTACT INFORMATION:
 - Email: sameer.s.chopra@gmail.com
 - Phone: +1 (303) 523-4453
 - Location: Denver, Colorado
+- LinkedIn: https://www.linkedin.com/in/sameer-chopra-78721116/
 
 PROFESSIONAL SUMMARY:
 Bilingual Director of Technology with 17 years of experience driving IT excellence for global leaders like Amazon and MGM. Proven track record in strategic IT management, AI innovation, and cybersecurity enhancement. Accomplished in transforming infrastructure and team dynamics to optimize business outcomes. Recognized for leadership and inventive problem-solving, achieving significant ROI and stakeholder satisfaction.

@@ -38,7 +38,9 @@ export default function Home() {
               <Phone className="h-6 w-6" />
             </a>
             <a 
-              href="#"
+              href="https://www.linkedin.com/in/sameer-chopra-78721116/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-gray-300 hover:text-white transition-colors"
             >
               <Linkedin className="h-6 w-6" />
