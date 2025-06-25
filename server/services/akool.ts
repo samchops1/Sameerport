@@ -139,7 +139,6 @@ export async function getKnowledgeBaseId(): Promise<string> {
 // Create avatar session
 export async function createAvatarSession(): Promise<AvatarSession> {
   const token = await getAuthToken();
-  const knowledgeId = await getKnowledgeBaseId();
   
   try {
     const response = await fetch('https://openapi.akool.com/api/open/v4/liveAvatar/session/create', {
@@ -150,7 +149,6 @@ export async function createAvatarSession(): Promise<AvatarSession> {
       },
       body: JSON.stringify({
         avatar_id: AVATAR_ID,
-        knowledge_id: knowledgeId,
         duration: 3600, // 1 hour session
       }),
     });
