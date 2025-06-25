@@ -9,7 +9,7 @@ const AKOOL_CLIENT_ID = 'VE00Yc+b1ZveefbEAf53bg==';
 const AKOOL_CLIENT_SECRET = '1tJndAtSK9atykSxD63QNUprihflBRt8';
 const AVATAR_ID = 'n1nD_6BDQenbjvXrcqBFG';
 
-let authToken: string | null = null;
+let authToken: string = "";
 let tokenExpiresAt: number = 0;
 
 interface KnowledgeBase {
@@ -51,7 +51,7 @@ async function getAuthToken(): Promise<string> {
 
     const data = await response.json();
     
-    if (data.code === 1000) {
+    if (data.code === 1000 && data.data?.token) {
       authToken = data.data.token;
       // Tokens typically last 24 hours, set expiry for 23 hours
       tokenExpiresAt = Date.now() + (23 * 60 * 60 * 1000);

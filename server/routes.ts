@@ -74,6 +74,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Akool Avatar API endpoints
+  
+  // Create avatar session
+  app.post("/api/avatar/session/create", async (req, res) => {
+    try {
+      const session = await createAvatarSession();
+      res.json({ success: true, session });
+    } catch (error) {
+      console.error("Failed to create avatar session:", error);
+      res.status(500).json({ error: "Failed to create avatar session" });
+    }
+  });
+
+  // Get session status
+  app.get("/api/avatar/session/status/:sessionId", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const session = await getSessionStatus(sessionId);
+      res.json({ success: true, session });
+    } catch (error) {
+      console.error("Failed to get session status:", error);
+      res.status(500).json({ error: "Failed to get session status" });
+    }
+  });
+
+  // Send message to avatar
+  app.post("/api/avatar/message", async (req, res) => {
+    try {
+      const { sessionId, message } = req.body;
+      
+      if (!sessionId || !message) {
+        return res.status(400).json({ error: "Session ID and message are required" });
+      }
+
+      await sendAvatarMessage(sessionId, message);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Failed to send avatar message:", error);
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
+  // Close avatar session
+  app.post("/api/avatar/session/close", async (req, res) => {
+    try {
+      const { sessionId } = req.body;
+      
+      if (!sessionId) {
+        return res.status(400).json({ error: "Session ID is required" });
+      }
+
+      await closeAvatarSession(sessionId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Failed to close avatar session:", error);
+      res.status(500).json({ error: "Failed to close session" });
+    }
+  });
+
+  // Get knowledge base ID
+  app.get("/api/avatar/knowledge-base", async (req, res) => {
+    try {
+      const knowledgeId = await getKnowledgeBaseId();
+      res.json({ success: true, knowledgeId });
+    } catch (error) {
+      console.error("Failed to get knowledge base:", error);
+      res.status(500).json({ error: "Failed to get knowledge base" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
