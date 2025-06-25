@@ -19,67 +19,70 @@ export interface IStorage {
   saveContactForm(form: InsertContactForm): Promise<ContactForm>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private chatMessages: Map<number, ChatMessage>;
-  private contactForms: Map<number, ContactForm>;
-  private currentUserId: number;
-  private currentChatId: number;
-  private currentContactId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.chatMessages = new Map();
-    this.contactForms = new Map();
-    this.currentUserId = 1;
-    this.currentChatId = 1;
-    this.currentContactId = 1;
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const { users } = await import("@shared/schema");
+    
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const { users } = await import("@shared/schema");
+    
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentUserId++;
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const { db } = await import("./db");
+    const { users } = await import("@shared/schema");
+    
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
     return user;
   }
 
   async saveChatMessage(insertMessage: InsertChatMessage): Promise<ChatMessage> {
-    const id = this.currentChatId++;
-    const message: ChatMessage = { 
-      ...insertMessage, 
-      id, 
-      timestamp: new Date() 
-    };
-    this.chatMessages.set(id, message);
+    const { db } = await import("./db");
+    const { chatMessages } = await import("@shared/schema");
+    
+    const [message] = await db
+      .insert(chatMessages)
+      .values(insertMessage)
+      .returning();
     return message;
   }
 
   async getChatHistory(sessionId: string): Promise<ChatMessage[]> {
-    return Array.from(this.chatMessages.values())
-      .filter(msg => msg.sessionId === sessionId)
-      .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+    const { db } = await import("./db");
+    const { eq, asc } = await import("drizzle-orm");
+    const { chatMessages } = await import("@shared/schema");
+    
+    const messages = await db
+      .select()
+      .from(chatMessages)
+      .where(eq(chatMessages.sessionId, sessionId))
+      .orderBy(asc(chatMessages.timestamp));
+    return messages;
   }
 
   async saveContactForm(insertForm: InsertContactForm): Promise<ContactForm> {
-    const id = this.currentContactId++;
-    const form: ContactForm = { 
-      ...insertForm, 
-      id, 
-      timestamp: new Date() 
-    };
-    this.contactForms.set(id, form);
+    const { db } = await import("./db");
+    const { contactForms } = await import("@shared/schema");
+    
+    const [form] = await db
+      .insert(contactForms)
+      .values(insertForm)
+      .returning();
     return form;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

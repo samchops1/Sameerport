@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertChatMessageSchema, insertContactFormSchema } from "@shared/schema";
 import { generateChatResponse } from "./services/gemini";
+import { sendContactEmail } from "./services/email";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -50,8 +51,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const contactData = insertContactFormSchema.parse(req.body);
       const savedForm = await storage.saveContactForm(contactData);
       
-      // Here you could integrate with email service like Nodemailer
-      // For now, just confirm receipt
+      // Send email notification
+      try {
+        await sendContactEmail(contactData);
+      } catch (emailError) {
+        console.error("Failed to send email notification:", emailError);
+        // Continue with success response even if email fails
+      }
+      
       res.json({ 
         success: true, 
         message: "Thank you for your message! Sameer will get back to you soon.",

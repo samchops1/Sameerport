@@ -68,13 +68,9 @@ export default function ContactSection() {
           <h2 className="font-serif text-4xl lg:text-5xl font-bold text-gray-800 mb-6">
             Let's Connect
           </h2>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 mb-12 max-w-3xl mx-auto">
             Ready to discuss technology leadership opportunities or collaboration? 
             I'd love to hear about your next innovative project.
-          </p>
-          <p className="text-lg text-blue-600 mb-12 max-w-2xl mx-auto">
-            Connect with me on LinkedIn for ongoing technology insights, AI innovations, 
-            and cybersecurity best practices. I regularly share industry perspectives and career insights.
           </p>
         </motion.div>
 
