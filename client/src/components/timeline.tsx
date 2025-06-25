@@ -40,7 +40,7 @@ export default function Timeline() {
                 <div className="hidden lg:flex items-center w-full">
                   {index % 2 === 0 ? (
                     <>
-                      <div className="w-5/12 pr-8 text-right">
+                      <div className="w-5/12 pr-16 text-right">
                         <TimelineCard experience={exp} />
                       </div>
                       <div className="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-orange-600 rounded-full border-4 border-white z-10"></div>
@@ -117,7 +117,7 @@ function TimelineCard({ experience }: { experience: typeof experiences[0] }) {
         <div className="space-y-2">
           {experience.achievements.map((achievement, idx) => (
             <div key={idx} className="flex items-start">
-              <span className="text-blue-600 mr-0.5 mt-1">•</span>
+              <span className="text-blue-600 mr-2 mt-1">•</span>
               <span className="text-sm text-gray-600">{achievement}</span>
             </div>
           ))}
