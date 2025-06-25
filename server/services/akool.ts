@@ -38,11 +38,6 @@ async function getAuthToken(): Promise<string> {
   }
 
   try {
-    console.log('Attempting Akool authentication with:', {
-      clientId: AKOOL_CLIENT_ID,
-      clientSecretLength: AKOOL_CLIENT_SECRET.length
-    });
-
     const response = await fetch('https://openapi.akool.com/api/open/v3/getToken', {
       method: 'POST',
       headers: {
@@ -54,18 +49,16 @@ async function getAuthToken(): Promise<string> {
       }),
     });
 
-    console.log('Akool auth response status:', response.status);
     const data = await response.json();
-    console.log('Akool auth response:', JSON.stringify(data, null, 2));
     
-    if (data.code === 1000 && data.data?.token) {
-      authToken = data.data.token;
+    if (data.code === 1000 && data.token) {
+      authToken = data.token;
       // Tokens typically last 24 hours, set expiry for 23 hours
       tokenExpiresAt = Date.now() + (23 * 60 * 60 * 1000);
+      console.log('Akool authentication successful');
       return authToken;
     } else {
-      console.error('Auth failed with response:', data);
-      throw new Error(`Authentication failed: ${data.msg || 'Unknown error'}`);
+      throw new Error(`Authentication failed: ${data.msg || data.message || 'Unknown error'}`);
     }
   } catch (error) {
     console.error('Failed to get Akool auth token:', error);
@@ -79,40 +72,17 @@ export async function createResumeKnowledgeBase(): Promise<string> {
   
   try {
     // Create knowledge base with resume content
-    const response = await fetch('https://openapi.akool.com/api/open/v4/knowledge/create', {
+    const response = await fetch('https://openapi.akool.com/api/open/v3/knowledge/create', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        name: 'Sameer Chopra Resume Knowledge Base',
-        prologue: 'Hello! I\'m Sameer Chopra\'s AI assistant. I can answer questions about his 17+ years of technology leadership experience.',
-        prompt: `You are an AI assistant representing Sameer Chopra, a technology leader with 17+ years of experience. 
-        
-        Key Background:
-        - Current Director of Technology at Avanti Residential (Jan 2022 - Present)
-        - Achieved 25% increase in operational efficiency, improved security score from D+ to A
-        - Implemented AI automation with 9000% ROI, oversaw 32 physical sites
-        - Previously Manager of Systems Engineering at Four Winds Interactive (Jan 2018 - Dec 2022)
-        - Enhanced team vision, created technical SOPs, streamlined onboarding processes
-        - Systems Engineer II at Four Winds Interactive (Jan 2017 - Dec 2018)
-        - Managed $5M budget for 20K+ Western Union locations
-        - Implementation Engineer at Entrust Datacard (Jan 2015 - Dec 2017)
-        - Infrastructure Support Analyst at The Broe Group/OmniTRAX (Jan 2013 - Dec 2015)
-        
-        Education: Bachelor's in Computer Information Systems from University of Phoenix
-        
-        Core Skills: AI/ML Implementation, Cybersecurity, Cloud Infrastructure, Team Leadership, Process Optimization
-        
-        LinkedIn: https://www.linkedin.com/in/sameer-chopra-78721116/
-        Email: sameer.s.chopra@gmail.com
-        Location: Denver, Colorado
-        
-        Please answer questions professionally and focus on career-related topics. If asked about non-professional topics, politely redirect to career and technology leadership questions.`,
-        urls: [
-          'https://www.linkedin.com/in/sameer-chopra-78721116/'
-        ]
+        name: 'Sameer Chopra Resume',
+        prologue: 'Hello! I am Sameer Chopra\'s AI assistant. I can answer questions about his technology leadership experience.',
+        prompt: 'You are an AI assistant representing Sameer Chopra, a technology leader with 17+ years of experience. Answer questions professionally about his career and technical expertise.',
+        urls: []
       }),
     });
 
