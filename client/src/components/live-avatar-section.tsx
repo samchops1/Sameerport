@@ -42,7 +42,7 @@ export default function LiveAvatarSection() {
   // Create avatar session
   const createSessionMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest('/api/avatar/session/create', 'POST');
+      const response = await apiRequest('POST', '/api/avatar/session/create');
       return response;
     },
     onSuccess: (data: any) => {
@@ -62,7 +62,7 @@ export default function LiveAvatarSection() {
     mutationFn: async (messageText: string) => {
       if (!currentSession) throw new Error("No active session");
       
-      const response = await apiRequest('/api/avatar/message', 'POST', {
+      const response = await apiRequest('POST', '/api/avatar/message', {
         sessionId: currentSession._id,
         message: messageText
       });
@@ -81,7 +81,7 @@ export default function LiveAvatarSection() {
     mutationFn: async () => {
       if (!currentSession) return;
       
-      const response = await apiRequest('/api/avatar/session/close', 'POST', {
+      const response = await apiRequest('POST', '/api/avatar/session/close', {
         sessionId: currentSession._id
       });
       return response;

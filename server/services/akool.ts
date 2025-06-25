@@ -38,6 +38,11 @@ async function getAuthToken(): Promise<string> {
   }
 
   try {
+    console.log('Attempting Akool authentication with:', {
+      clientId: AKOOL_CLIENT_ID,
+      clientSecretLength: AKOOL_CLIENT_SECRET.length
+    });
+
     const response = await fetch('https://openapi.akool.com/api/open/v3/getToken', {
       method: 'POST',
       headers: {
@@ -49,7 +54,9 @@ async function getAuthToken(): Promise<string> {
       }),
     });
 
+    console.log('Akool auth response status:', response.status);
     const data = await response.json();
+    console.log('Akool auth response:', JSON.stringify(data, null, 2));
     
     if (data.code === 1000 && data.data?.token) {
       authToken = data.data.token;
@@ -57,7 +64,8 @@ async function getAuthToken(): Promise<string> {
       tokenExpiresAt = Date.now() + (23 * 60 * 60 * 1000);
       return authToken;
     } else {
-      throw new Error(`Authentication failed: ${data.msg}`);
+      console.error('Auth failed with response:', data);
+      throw new Error(`Authentication failed: ${data.msg || 'Unknown error'}`);
     }
   } catch (error) {
     console.error('Failed to get Akool auth token:', error);
