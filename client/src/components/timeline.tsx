@@ -50,7 +50,7 @@ export default function Timeline() {
                     <>
                       <div className="w-5/12 pr-8"></div>
                       <div className="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-blue-600 rounded-full border-4 border-white z-10"></div>
-                      <div className="w-5/12 pl-12">
+                      <div className="w-5/12 pl-24">
                         <TimelineCard experience={exp} />
                       </div>
                     </>
