@@ -85,7 +85,48 @@ The application follows a monorepo structure with clear separation between clien
 
 Preferred communication style: Simple, everyday language.
 
+## Key Features
+
+### Interactive Portfolio Sections
+- **Hero Section**: Professional introduction with key statistics and call-to-action
+- **Timeline**: Interactive career journey with detailed experience cards
+- **Skills Section**: Categorized technical expertise and competencies  
+- **AI Chat Assistant**: Gemini-powered chatbot with complete resume knowledge
+- **LinkedIn Integration**: Professional network showcase and recent activity
+- **Contact Section**: Direct communication form and contact information
+
+### AI Assistant Capabilities
+- Trained on complete resume data from the attached PDF
+- Responds only to career and professional questions
+- Redirects non-professional inquiries appropriately
+- Includes LinkedIn presence and thought leadership context
+- Powered by Google Gemini 2.5-flash for accurate responses
+
+### LinkedIn Integration Features
+- Professional profile overview with connection stats
+- Recent post activity simulation
+- Direct LinkedIn profile linking
+- Engagement metrics display
+- Call-to-action for professional networking
+
+## Creative LinkedIn Integration Ideas Implemented
+
+1. **Professional Stats Dashboard**: Display connection count, followers, profile views, and post impressions
+2. **Recent Activity Feed**: Showcase recent LinkedIn posts with engagement metrics
+3. **Thought Leadership Section**: Highlight industry insights and professional perspectives
+4. **Network Growth Visualization**: Visual representation of professional network expansion
+5. **Direct Profile Integration**: Seamless linking to actual LinkedIn profile
+6. **Engagement Metrics**: Display likes, comments, and shares on recent posts
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+AI Integration: Use Gemini instead of OpenAI for more personalized responses
+LinkedIn Integration: Showcase professional networking and thought leadership
+
 ## Changelog
 
-Changelog:
-- June 25, 2025. Initial setup
+- June 25, 2025: Initial setup with OpenAI integration
+- June 25, 2025: Migrated to Google Gemini AI with complete resume context
+- June 25, 2025: Added LinkedIn integration section with professional networking features
+- June 25, 2025: Enhanced AI assistant with LinkedIn presence context and career-focused responses
