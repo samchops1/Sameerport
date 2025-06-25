@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
 
 // Create transporter - using SMTP configuration
-const transporter = nodemailer.createTransporter({
+const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com',
   port: 587,
   secure: false,
@@ -67,6 +67,6 @@ Please reply directly to ${formData.email} to respond to this inquiry.
     return { success: true, messageId: info.messageId };
   } catch (error) {
     console.error('Email sending failed:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
   }
 }

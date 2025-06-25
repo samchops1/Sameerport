@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertChatMessageSchema, insertContactFormSchema } from "@shared/schema";
 import { generateChatResponse } from "./services/gemini";
-import { sendContactEmail } from "./services/email";
+import { sendContactFormEmail } from "./services/email";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -53,7 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Send email notification
       try {
-        await sendContactEmail(contactData);
+        await sendContactFormEmail(contactData);
       } catch (emailError) {
         console.error("Failed to send email notification:", emailError);
         // Continue with success response even if email fails
