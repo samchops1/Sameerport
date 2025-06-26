@@ -109,12 +109,32 @@ export default function LiveAvatarSection() {
       }
     },
     onError: (error: any) => {
-      console.error("Failed to create avatar session:", error);
-      const errorMessage = error?.response?.error || error?.message || error?.toString() || "Unknown error";
-      if (errorMessage.includes("credit")) {
-        setConnectionStatus("Insufficient credits - please check Akool account");
+      console.error("Failed to start avatar session:", error);
+      console.error("Avatar session error details:", error?.message || error);
+      
+      const errorMessage = error?.message || error?.error || error?.toString() || "Unknown error";
+      
+      if (errorMessage.includes("credit") || errorMessage.includes("not enough")) {
+        setConnectionStatus("Insufficient Akool credits - avatar feature temporarily unavailable");
+        toast({
+          title: "Avatar Session Unavailable",
+          description: "The live avatar feature requires Akool API credits. This is a demonstration of the technology integration.",
+          variant: "destructive"
+        });
+      } else if (errorMessage.includes("Failed to create avatar session")) {
+        setConnectionStatus("Avatar service temporarily unavailable");
+        toast({
+          title: "Service Unavailable", 
+          description: "The avatar service is currently unavailable. Please try again later.",
+          variant: "destructive"
+        });
       } else {
-        setConnectionStatus("Failed to create session");
+        setConnectionStatus("Connection failed");
+        toast({
+          title: "Connection Failed",
+          description: "Unable to connect to avatar service.",
+          variant: "destructive"
+        });
       }
     }
   });
