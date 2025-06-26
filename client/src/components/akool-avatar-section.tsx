@@ -127,11 +127,11 @@ export default function AkoolAvatarSection() {
         }
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to create avatar session');
-      }
-
       const sessionData = await response.json();
+      
+      if (!response.ok || sessionData.error) {
+        throw new Error(sessionData.error || 'Failed to create avatar session');
+      }
       
       if (!sessionData.success || !sessionData.session) {
         throw new Error('Invalid session response');
@@ -193,21 +193,15 @@ export default function AkoolAvatarSection() {
       setConnectionStatus("Service temporarily unavailable");
       setIsLoading(false);
       
-      // Check if it's a credit issue
+      // Provide detailed error information
       const errorMessage = error instanceof Error ? error.message : String(error);
-      if (errorMessage.includes('credit') || errorMessage.includes('not enough')) {
-        toast({
-          title: "Avatar Service Temporarily Unavailable",
-          description: "The live avatar feature has reached its usage limit. Please use the AI Chat section above for intelligent conversations about my professional background.",
-          variant: "default"
-        });
-      } else {
-        toast({
-          title: "Connection Issue",
-          description: "Unable to start avatar session. Please try the AI Chat section for intelligent conversations.",
-          variant: "destructive"
-        });
-      }
+      console.error('Avatar session error details:', errorMessage);
+      
+      toast({
+        title: "Avatar Connection Issue",
+        description: "Unable to start avatar session. Checking connection and trying again...",
+        variant: "destructive"
+      });
     }
   };
 

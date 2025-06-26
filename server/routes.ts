@@ -83,7 +83,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true, session });
     } catch (error) {
       console.error("Failed to create avatar session:", error);
-      res.status(500).json({ error: "Failed to create avatar session" });
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      res.status(500).json({ 
+        error: "Failed to create avatar session",
+        details: errorMessage 
+      });
     }
   });
 
