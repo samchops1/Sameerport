@@ -288,26 +288,11 @@ export default function LiveAvatarSection() {
           }
         } catch (error) {
           console.error("Error parsing stream message:", error);
-          // Try to handle raw text messages
-          if (typeof data === 'string' && data.trim()) {
-            const avatarMessage: ChatMessage = {
-              id: `avatar_${Date.now()}`,
-              message: data.trim(),
-              sender: "avatar",
-              timestamp: new Date()
-            };
-            setChatHistory(prev => [...prev, avatarMessage]);
-          }
         }
       });
 
-      // Handle data channel messages (alternative method)
-      client.on("channel-message", (uid, data) => {
-        console.log("Received channel message:", { uid, data });
-      });
-
       // Handle user joining (avatar connecting)
-      client.on("user-joined", (user) => {
+      client.on("user-joined", (user: any) => {
         console.log("Avatar user joined:", user.uid);
       });
 
