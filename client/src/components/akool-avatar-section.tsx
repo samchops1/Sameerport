@@ -329,7 +329,7 @@ export default function AkoolAvatarSection() {
                           disabled={isLoading}
                           className="bg-blue-600 hover:bg-blue-700 text-white"
                         >
-                          {isLoading ? "Loading..." : "Try Avatar (Coming Soon)"}
+                          {isLoading ? "Connecting..." : "Start Avatar Session"}
                         </Button>
                       ) : (
                         <Button
@@ -371,7 +371,7 @@ export default function AkoolAvatarSection() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {connectionStatus.includes("Coming Soon") || connectionStatus.includes("SDK Not Available") || connectionStatus.includes("Demo Mode") || connectionStatus.includes("temporarily unavailable") ? (
+                      {!connectionStatus.includes("Ready to connect") && !isConnected ? (
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                           <p className="text-blue-800 text-sm font-medium mb-2">
                             Live Avatar Feature Coming Soon
@@ -383,9 +383,14 @@ export default function AkoolAvatarSection() {
                         </div>
                       ) : (
                         <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                          <p className="text-green-800 text-sm">
-                            Avatar session is active! Ask questions about professional experience, 
-                            technology leadership, and career insights using text or voice input.
+                          <p className="text-green-800 text-sm font-medium mb-2">
+                            {isConnected ? "Avatar Session Active" : "Avatar Ready"}
+                          </p>
+                          <p className="text-green-700 text-sm">
+                            {isConnected 
+                              ? "Ask questions about professional experience, technology leadership, and career insights using text or voice input."
+                              : "Click 'Start Avatar Session' to begin an interactive conversation with an AI avatar that has access to complete professional background and resume data."
+                            }
                           </p>
                         </div>
                       )}
