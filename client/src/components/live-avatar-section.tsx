@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Video, VideoOff, Mic, MicOff, MessageSquare } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import AgoraRTC, { 
   IAgoraRTCClient, 
   IAgoraRTCRemoteUser, 
@@ -42,6 +43,8 @@ export default function LiveAvatarSection() {
   const [connectionStatus, setConnectionStatus] = useState<string>("Disconnected");
   const [isRecording, setIsRecording] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  
+  const { toast } = useToast();
   
   const clientRef = useRef<IAgoraRTCClient | null>(null);
   const localVideoTrackRef = useRef<ICameraVideoTrack | null>(null);
