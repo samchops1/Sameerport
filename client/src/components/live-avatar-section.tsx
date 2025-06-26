@@ -150,29 +150,23 @@ export default function LiveAvatarSection() {
         }
       };
       
-      const messageString = JSON.stringify(messageData);
+      // Send message directly to avatar via API (Akool handles the stream messaging internally)
+      const response = await fetch("/api/avatar/message", {
+        method: "POST",
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          sessionId: currentSession._id,
+          message: messageText
+        })
+      });
       
-      // Send message through Agora data stream
-      try {
-        const messageBuffer = new TextEncoder().encode(messageString);
-        await clientRef.current.sendStreamMessage(messageBuffer);
-        console.log("Message sent via Agora stream:", messageText);
-      } catch (streamError) {
-        console.error("Stream message failed, using API fallback:", streamError);
-        
-        // Fallback to direct API call
-        const response = await apiRequest("/api/avatar/message", {
-          method: "POST",
-          body: JSON.stringify({
-            sessionId: currentSession._id,
-            message: messageText
-          })
-        });
-        
-        if (!response.ok) {
-          throw new Error("Failed to send message via API");
-        }
+      if (!response.ok) {
+        throw new Error("Failed to send message to avatar");
       }
+      
+      console.log("Message sent to avatar successfully:", messageText);
       
       // Save to database for history
       try {
