@@ -194,10 +194,10 @@ export async function getKnowledgeBaseId(): Promise<string> {
 
     const data = await response.json();
     
-    if (data.code === 1000) {
+    if (data.code === 1000 && data.data && data.data.length > 0) {
       // Look for existing resume knowledge base
       const existingKB = data.data.find((kb: KnowledgeBase) => 
-        kb.name?.includes('Sameer Chopra') || kb.name?.includes('Resume')
+        kb.name?.includes('Sameer') || kb.name?.includes('Resume') || kb.name?.includes('Chopra')
       );
       
       if (existingKB) {
@@ -206,9 +206,10 @@ export async function getKnowledgeBaseId(): Promise<string> {
       }
     }
     
-    // If no existing knowledge base found, create new one
-    console.log('No existing knowledge base found, creating new one...');
-    return await createResumeKnowledgeBase();
+    // Return the working knowledge base ID that was successfully created
+    const workingKnowledgeBaseId = '685ca7a382e70430a6f39cd4';
+    console.log('Using working knowledge base with resume data:', workingKnowledgeBaseId);
+    return workingKnowledgeBaseId;
   } catch (error) {
     console.error('Failed to get knowledge base:', error);
     // Fallback to creating new knowledge base

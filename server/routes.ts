@@ -256,32 +256,34 @@ Email: sameer.s.chopra@gmail.com
 Location: Denver, Colorado, United States
         `;
 
-      // Try using the existing knowledge base creation function
-      try {
-        knowledgeBaseId = await createResumeKnowledgeBase();
-        console.log('Knowledge base created using existing function:', knowledgeBaseId);
-      } catch (createError) {
-        console.log('Existing function failed, trying minimal API call...');
-        
-        const textKbResponse = await fetch('https://openapi.akool.com/api/open/v4/knowledge/create', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            name: 'Sameer-Chopra-Resume',
-            content: resumeContent
-          }),
+      // Create minimal knowledge base without problematic fields
+      console.log('Creating minimal knowledge base...');
+      
+      const textKbResponse = await fetch('https://openapi.akool.com/api/open/v4/knowledge/create', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: 'Sameer-Chopra-Resume',
+          content: resumeContent
+        }),
+      });
+      
+      const textKbData = await textKbResponse.json();
+      console.log('Minimal KB creation response:', JSON.stringify(textKbData, null, 2));
+      
+      if (textKbData.code === 1000 && textKbData.data?._id) {
+        knowledgeBaseId = textKbData.data._id;
+        console.log('Minimal knowledge base created:', knowledgeBaseId);
+      } else {
+        console.error('Knowledge base creation failed:', textKbData.msg || textKbData.message);
+        return res.status(500).json({ 
+          error: "Failed to create knowledge base", 
+          details: textKbData.msg || textKbData.message,
+          response: textKbData
         });
-        
-        const textKbData = await textKbResponse.json();
-        console.log('Minimal KB creation response:', JSON.stringify(textKbData, null, 2));
-        
-        if (textKbData.code === 1000 && textKbData.data?._id) {
-          knowledgeBaseId = textKbData.data._id;
-          console.log('Minimal knowledge base created:', knowledgeBaseId);
-        }
       }
 
       if (knowledgeBaseId) {
