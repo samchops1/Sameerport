@@ -222,20 +222,26 @@ export async function createAvatarSession(): Promise<AvatarSession> {
   const token = await getAuthToken();
   
   try {
+    const knowledgeId = await getKnowledgeBaseId();
+    const requestBody = {
+      avatar_id: AVATAR_ID,
+      duration: 3600, // 1 hour session
+      knowledge_id: knowledgeId // Include resume knowledge base
+    };
+    
+    console.log('Creating avatar session with:', requestBody);
+    
     const response = await fetch('https://openapi.akool.com/api/open/v4/liveAvatar/session/create', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        avatar_id: AVATAR_ID,
-        duration: 3600, // 1 hour session
-        knowledge_id: await getKnowledgeBaseId() // Include resume knowledge base
-      }),
+      body: JSON.stringify(requestBody),
     });
 
     const data = await response.json();
+    console.log('Avatar session response:', data);
     
     if (data.code === 1000) {
       console.log('Avatar session created successfully:', data.data._id);
