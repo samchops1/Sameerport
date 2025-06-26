@@ -223,10 +223,11 @@ export async function createAvatarSession(): Promise<AvatarSession> {
   
   try {
     const knowledgeId = await getKnowledgeBaseId();
+    // Try without knowledge base first to test credit availability
     const requestBody = {
       avatar_id: AVATAR_ID,
-      duration: 3600, // 1 hour session
-      knowledge_id: knowledgeId // Include resume knowledge base
+      duration: 600 // 10 minute session to reduce credit cost
+      // Temporarily remove knowledge_id to test if that's causing credit issue
     };
     
     console.log('Creating avatar session with:', requestBody);

@@ -193,15 +193,23 @@ export default function AkoolAvatarSection() {
       setConnectionStatus("Service temporarily unavailable");
       setIsLoading(false);
       
-      // Provide detailed error information
+      // Handle specific credit limitations for live avatar streaming
       const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error('Avatar session error details:', errorMessage);
       
-      toast({
-        title: "Avatar Connection Issue",
-        description: "Unable to start avatar session. Checking connection and trying again...",
-        variant: "destructive"
-      });
+      if (errorMessage.includes('credit') || errorMessage.includes('not enough')) {
+        setConnectionStatus("Premium feature - requires upgrade");
+        toast({
+          title: "Live Avatar Premium Feature",
+          description: "Interactive video avatars require premium credits. Please use the AI Chat section above for intelligent conversations about my professional background.",
+          variant: "default"
+        });
+      } else {
+        toast({
+          title: "Avatar Connection Issue", 
+          description: "Unable to start avatar session. Please try the AI Chat section for conversations.",
+          variant: "destructive"
+        });
+      }
     }
   };
 
@@ -374,14 +382,16 @@ export default function AkoolAvatarSection() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {!connectionStatus.includes("Ready to connect") && !isConnected ? (
+                      {connectionStatus.includes("Premium feature") || (!connectionStatus.includes("Ready to connect") && !isConnected) ? (
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                           <p className="text-blue-800 text-sm font-medium mb-2">
-                            Live Avatar Feature Coming Soon
+                            {connectionStatus.includes("Premium feature") ? "Live Avatar Premium Feature" : "Live Avatar Feature Coming Soon"}
                           </p>
                           <p className="text-blue-700 text-sm">
-                            The interactive AI avatar with video streaming is currently being optimized for the best user experience. 
-                            Meanwhile, you can use the AI Chat section above for intelligent conversations about my professional background and expertise.
+                            {connectionStatus.includes("Premium feature") 
+                              ? "Interactive video avatars require premium streaming credits. The AI Chat section above provides the same intelligent conversations about my professional background using the complete resume knowledge base."
+                              : "The interactive AI avatar with video streaming is currently being optimized for the best user experience. Meanwhile, you can use the AI Chat section above for intelligent conversations about my professional background and expertise."
+                            }
                           </p>
                         </div>
                       ) : (
