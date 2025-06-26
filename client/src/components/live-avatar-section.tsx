@@ -25,10 +25,18 @@ interface AvatarSession {
   };
 }
 
+interface ChatMessage {
+  id: string;
+  message: string;
+  sender: "user" | "avatar";
+  timestamp: Date;
+}
+
 export default function LiveAvatarSection() {
   const [isConnected, setIsConnected] = useState(false);
   const [currentSession, setCurrentSession] = useState<AvatarSession | null>(null);
   const [message, setMessage] = useState("");
+  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [connectionStatus, setConnectionStatus] = useState<string>("Disconnected");
@@ -119,6 +127,15 @@ export default function LiveAvatarSection() {
     mutationFn: async (messageText: string) => {
       if (!currentSession || !clientRef.current) throw new Error("No active session or client");
       
+      // Add user message to chat history immediately
+      const userMessage: ChatMessage = {
+        id: `user_${Date.now()}`,
+        message: messageText,
+        sender: "user",
+        timestamp: new Date()
+      };
+      setChatHistory(prev => [...prev, userMessage]);
+      
       const messageData = {
         v: 2,
         type: "chat",
@@ -131,14 +148,26 @@ export default function LiveAvatarSection() {
       };
       
       const messageString = JSON.stringify(messageData);
-      const encoder = new TextEncoder();
-      const messageBytes = encoder.encode(messageString);
       
       // Send message through Agora data stream
       if (clientRef.current) {
-        await (clientRef.current as any).sendStreamMessage(messageString);
+        await (clientRef.current as any).sendStreamMessage(messageString, false);
       } else {
         throw new Error("Agora client not initialized");
+      }
+      
+      // Save to database for history
+      try {
+        await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessionId: currentSession._id,
+            message: messageText
+          })
+        });
+      } catch (error) {
+        console.warn('Failed to save chat history:', error);
       }
       
       return { success: true };
@@ -193,6 +222,26 @@ export default function LiveAvatarSection() {
       client.on("user-unpublished", (user) => {
         if (user.videoTrack) {
           user.videoTrack.stop();
+        }
+      });
+
+      // Handle stream messages from avatar
+      client.on("stream-message", (uid, data) => {
+        try {
+          const messageString = typeof data === 'string' ? data : new TextDecoder().decode(data);
+          const messageData = JSON.parse(messageString);
+          
+          if (messageData.type === "chat" && messageData.pld?.text) {
+            const avatarMessage: ChatMessage = {
+              id: `avatar_${Date.now()}`,
+              message: messageData.pld.text,
+              sender: "avatar",
+              timestamp: new Date()
+            };
+            setChatHistory(prev => [...prev, avatarMessage]);
+          }
+        } catch (error) {
+          console.error("Error parsing stream message:", error);
         }
       });
 
@@ -435,6 +484,34 @@ export default function LiveAvatarSection() {
                           technology leadership, and career insights.
                         </p>
                       </div>
+                      
+                      {/* Chat History */}
+                      {chatHistory.length > 0 && (
+                        <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-64 overflow-y-auto">
+                          <h4 className="text-sm font-medium text-gray-700 mb-3">Conversation History</h4>
+                          <div className="space-y-3">
+                            {chatHistory.map((chat) => (
+                              <div
+                                key={chat.id}
+                                className={`flex ${chat.sender === "user" ? "justify-end" : "justify-start"}`}
+                              >
+                                <div
+                                  className={`max-w-xs px-3 py-2 rounded-lg text-sm ${
+                                    chat.sender === "user"
+                                      ? "bg-blue-600 text-white"
+                                      : "bg-white border border-gray-200 text-gray-800"
+                                  }`}
+                                >
+                                  <p>{chat.message}</p>
+                                  <p className="text-xs opacity-75 mt-1">
+                                    {chat.timestamp.toLocaleTimeString()}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       
                       <form onSubmit={handleSendMessage} className="space-y-3">
                         <Input
