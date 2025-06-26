@@ -12,6 +12,12 @@ const AVATAR_ID = 'n1nD_6BDQenbjvXrcqBFG';
 let authToken: string = "";
 let tokenExpiresAt: number = 0;
 
+// Clear authentication cache to force fresh token
+export function clearAuthCache(): void {
+  authToken = "";
+  tokenExpiresAt = 0;
+}
+
 interface KnowledgeBase {
   _id: string;
   name: string;

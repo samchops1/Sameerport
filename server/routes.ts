@@ -79,6 +79,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create avatar session
   app.post("/api/avatar/session/create", async (req, res) => {
     try {
+      // Clear auth cache to force fresh token request
+      const { clearAuthCache } = await import('./services/akool');
+      clearAuthCache();
+      
       const session = await createAvatarSession();
       res.json({ success: true, session });
     } catch (error) {
