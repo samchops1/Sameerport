@@ -70,41 +70,38 @@ export default function AkoolAvatarSection() {
     }
   }, [avatarStream]);
 
-  // Initialize Akool Streaming Avatar
+  // Initialize Akool Streaming Avatar safely
   useEffect(() => {
-    const initializeAvatarSDK = () => {
-      if (window.StreamingAvatar && window.StreamEvents) {
-        console.log('Akool Streaming Avatar SDK loaded');
-      } else {
-        console.error('Akool Streaming Avatar SDK not loaded');
+    const initializeAvatarSDK = async () => {
+      try {
+        if (window.StreamingAvatar && window.StreamEvents) {
+          console.log('Akool Streaming Avatar SDK loaded successfully');
+          setConnectionStatus("SDK Ready");
+        } else {
+          console.log('Akool Streaming Avatar SDK not available - fallback mode active');
+          setConnectionStatus("SDK Not Available - Demo Mode");
+        }
+      } catch (error) {
+        console.error('Error checking SDK:', error);
+        setConnectionStatus("SDK Error - Demo Mode");
       }
     };
 
-    // Check if SDK is already loaded
-    if (window.StreamingAvatar) {
+    // Simple timeout to check SDK availability without breaking the app
+    setTimeout(() => {
       initializeAvatarSDK();
-    } else {
-      // Wait for SDK to load
-      const checkSDK = setInterval(() => {
-        if (window.StreamingAvatar) {
-          initializeAvatarSDK();
-          clearInterval(checkSDK);
-        }
-      }, 100);
-
-      // Cleanup interval after 10 seconds
-      setTimeout(() => clearInterval(checkSDK), 10000);
-    }
+    }, 1000);
   }, []);
 
-  // Start avatar session
+  // Start avatar session with fallback
   const startAvatarSession = async () => {
     if (!window.StreamingAvatar) {
       toast({
-        title: "SDK Not Ready",
-        description: "Akool Streaming Avatar SDK is still loading. Please try again in a moment.",
-        variant: "destructive"
+        title: "Avatar Feature Temporarily Unavailable",
+        description: "The live avatar feature is currently being optimized. Please use the AI Chat section for intelligent conversations about my professional background.",
+        variant: "default"
       });
+      setConnectionStatus("Feature temporarily unavailable");
       return;
     }
 
@@ -188,7 +185,7 @@ export default function AkoolAvatarSection() {
       
       toast({
         title: "Connection Failed",
-        description: "Unable to connect to avatar. Please check your connection and try again.",
+        description: "Unable to connect to avatar. Please try the AI Chat section for intelligent conversations.",
         variant: "destructive"
       });
     }
@@ -363,12 +360,24 @@ export default function AkoolAvatarSection() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                        <p className="text-green-800 text-sm">
-                          Avatar session is active! Ask questions about professional experience, 
-                          technology leadership, and career insights using text or voice input.
-                        </p>
-                      </div>
+                      {connectionStatus.includes("SDK Not Available") ? (
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                          <p className="text-blue-800 text-sm font-medium mb-2">
+                            Live Avatar Feature Coming Soon
+                          </p>
+                          <p className="text-blue-700 text-sm">
+                            The interactive AI avatar with video streaming is currently being optimized for the best user experience. 
+                            Meanwhile, you can use the AI Chat section above for intelligent conversations about my professional background and expertise.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                          <p className="text-green-800 text-sm">
+                            Avatar session is active! Ask questions about professional experience, 
+                            technology leadership, and career insights using text or voice input.
+                          </p>
+                        </div>
+                      )}
                       
                       {/* Chat History */}
                       {chatHistory.length > 0 && (
