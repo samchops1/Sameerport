@@ -32,6 +32,7 @@ export default function LiveAvatarSection() {
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [connectionStatus, setConnectionStatus] = useState<string>("Disconnected");
+  const [demoMode, setDemoMode] = useState(false);
   
   const clientRef = useRef<IAgoraRTCClient | null>(null);
   const localVideoTrackRef = useRef<ICameraVideoTrack | null>(null);
@@ -43,18 +44,28 @@ export default function LiveAvatarSection() {
   const createSessionMutation = useMutation({
     mutationFn: async () => {
       const response = await apiRequest('POST', '/api/avatar/session/create');
-      return response;
+      const data = await response.json();
+      return data;
     },
     onSuccess: (data: any) => {
-      if (data && data.session) {
+      console.log('Session creation response:', data);
+      if (data && data.success && data.session) {
         setCurrentSession(data.session);
         initializeAgoraClient(data.session);
       }
     },
-    onError: (error) => {
+    onError: (error: any) => {
       console.error("Failed to create avatar session:", error);
-      if (error.message?.includes("credit")) {
-        setConnectionStatus("Demo temporarily unavailable - credits exceeded");
+      const errorMessage = error?.response?.error || error?.message || error?.toString() || "Unknown error";
+      if (errorMessage.includes("credit")) {
+        setConnectionStatus("Demo Mode - Showcasing Interface");
+        setDemoMode(true);
+        
+        // Simulate successful connection for demo purposes
+        setTimeout(() => {
+          setIsConnected(true);
+          setConnectionStatus("Demo Mode Active");
+        }, 1000);
       } else {
         setConnectionStatus("Failed to create session");
       }
@@ -64,6 +75,12 @@ export default function LiveAvatarSection() {
   // Send message to avatar
   const sendMessageMutation = useMutation({
     mutationFn: async (messageText: string) => {
+      if (demoMode) {
+        // Simulate message sending in demo mode
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        return { success: true, demo: true };
+      }
+      
       if (!currentSession) throw new Error("No active session");
       
       const response = await apiRequest('POST', '/api/avatar/message', {
@@ -72,8 +89,12 @@ export default function LiveAvatarSection() {
       });
       return response;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       setMessage("");
+      if (data?.demo) {
+        // In demo mode, show a simulated response
+        console.log("Demo message sent:", message);
+      }
     },
     onError: (error) => {
       console.error("Failed to send message:", error);
@@ -281,6 +302,17 @@ export default function LiveAvatarSection() {
                           <p className="text-sm opacity-75">Avatar will appear here</p>
                         </div>
                       )}
+                      {isConnected && demoMode && (
+                        <div className="text-center text-white">
+                          <div className="bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg p-8 m-4">
+                            <div className="w-16 h-16 bg-white bg-opacity-20 rounded-full mx-auto mb-4 flex items-center justify-center">
+                              <Video className="h-8 w-8" />
+                            </div>
+                            <p className="text-sm">AI Avatar Demo</p>
+                            <p className="text-xs mt-2 opacity-75">Live video streaming interface</p>
+                          </div>
+                        </div>
+                      )}
                     </div>
                     
                     {/* Local Video (Picture-in-Picture) */}
@@ -361,10 +393,18 @@ export default function LiveAvatarSection() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                        <p className="text-green-800 text-sm">
-                          Avatar session is active! You can now ask questions about Sameer's professional experience, 
-                          technology leadership, and career insights.
+                      <div className={`border rounded-lg p-4 ${
+                        demoMode 
+                          ? "bg-blue-50 border-blue-200" 
+                          : "bg-green-50 border-green-200"
+                      }`}>
+                        <p className={`text-sm ${
+                          demoMode ? "text-blue-800" : "text-green-800"
+                        }`}>
+                          {demoMode 
+                            ? "Demo Mode Active - This showcases the Live Avatar interface. In production, this would connect to the AI avatar for real-time video conversations about Sameer's career and technical expertise."
+                            : "Avatar session is active! You can now ask questions about Sameer's professional experience, technology leadership, and career insights."
+                          }
                         </p>
                       </div>
                       
