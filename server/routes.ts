@@ -133,7 +133,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get knowledge base ID
+  // Get knowledge base ID and details
   app.get("/api/avatar/knowledge-base", async (req, res) => {
     try {
       const knowledgeId = await getKnowledgeBaseId();
@@ -141,6 +141,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Failed to get knowledge base:", error);
       res.status(500).json({ error: "Failed to get knowledge base" });
+    }
+  });
+
+  // List all knowledge bases
+  app.get("/api/avatar/knowledge-bases", async (req, res) => {
+    try {
+      const token = await getAuthToken();
+      
+      const response = await fetch('https://openapi.akool.com/api/open/v4/knowledge/list?page=1&size=100', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("Failed to list knowledge bases:", error);
+      res.status(500).json({ error: "Failed to list knowledge bases" });
     }
   });
 

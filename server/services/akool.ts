@@ -71,8 +71,8 @@ export async function createResumeKnowledgeBase(): Promise<string> {
   const token = await getAuthToken();
   
   try {
-    // Create knowledge base with resume content
-    const response = await fetch('https://openapi.akool.com/api/open/v3/knowledge/create', {
+    // Create knowledge base with resume content  
+    const response = await fetch('https://openapi.akool.com/api/open/v4/knowledge/create', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -84,8 +84,8 @@ export async function createResumeKnowledgeBase(): Promise<string> {
         prompt: 'You are an AI assistant representing Sameer Chopra, an accomplished technology executive with 17+ years of experience in software development, team leadership, and business growth. Answer questions professionally about his career based on his complete resume. Focus on his experience with enterprise software, team management, technical architecture, and business impact.',
         docs: [
           {
-            name: 'Sameer Chopra Professional Resume',
-            url: 'https://docs.google.com/document/d/1XYZ-resume-link/export?format=pdf'
+            name: 'Resume-Sameer-Chopra-Madison-Davis-LLC',
+            url: 'https://firebasestorage.googleapis.com/v0/b/replit-assets.appspot.com/o/uploads%2FResume-Sameer-Chopra-Madison-Davis%2C-LLC_1750879767993.pdf?alt=media'
           }
         ],
         urls: []
