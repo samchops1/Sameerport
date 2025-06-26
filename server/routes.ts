@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { insertChatMessageSchema, insertContactFormSchema } from "@shared/schema";
 import { generateChatResponse } from "./services/gemini";
 import { sendContactFormEmail } from "./services/email";
-import { createAvatarSession, getSessionStatus, sendAvatarMessage, closeAvatarSession, getKnowledgeBaseId, getAuthToken } from "./services/akool";
+import { createAvatarSession, getSessionStatus, sendAvatarMessage, closeAvatarSession, getKnowledgeBaseId, getAuthToken, createResumeKnowledgeBase } from "./services/akool";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -256,35 +256,32 @@ Email: sameer.s.chopra@gmail.com
 Location: Denver, Colorado, United States
         `;
 
-      const textKbResponse = await fetch('https://openapi.akool.com/api/open/v4/knowledge/create', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: 'Sameer-Chopra-Resume-KB-Text',
-          prologue: 'Hello! I am Sameer Chopra\'s AI assistant. I can answer questions about his 17+ years of technology leadership experience, including his work with Amazon and MGM, his expertise in AI automation, cybersecurity, and his achievement of 9000% ROI on infrastructure projects.',
-          prompt: 'You are an AI assistant representing Sameer Chopra, a highly accomplished Director of Technology with 17+ years of experience. Answer questions professionally about his career, focusing on his technology leadership, AI automation expertise, cybersecurity experience, and business impact.',
-          content: resumeContent,
-          docs: [],
-          urls: []
-        }),
-      });
-
-      const textKbData = await textKbResponse.json();
-      console.log('Knowledge base creation response:', JSON.stringify(textKbData, null, 2));
-      
-      if (textKbData.code === 1000 && textKbData.data?._id) {
-        knowledgeBaseId = textKbData.data._id;
-        console.log('Text-based knowledge base created:', knowledgeBaseId);
-      } else {
-        console.error('Knowledge base creation failed:', textKbData.msg || textKbData.message);
-        return res.status(500).json({ 
-          error: "Failed to create knowledge base", 
-          details: textKbData.msg || textKbData.message,
-          response: textKbData
+      // Try using the existing knowledge base creation function
+      try {
+        knowledgeBaseId = await createResumeKnowledgeBase();
+        console.log('Knowledge base created using existing function:', knowledgeBaseId);
+      } catch (createError) {
+        console.log('Existing function failed, trying minimal API call...');
+        
+        const textKbResponse = await fetch('https://openapi.akool.com/api/open/v4/knowledge/create', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: 'Sameer-Chopra-Resume',
+            content: resumeContent
+          }),
         });
+        
+        const textKbData = await textKbResponse.json();
+        console.log('Minimal KB creation response:', JSON.stringify(textKbData, null, 2));
+        
+        if (textKbData.code === 1000 && textKbData.data?._id) {
+          knowledgeBaseId = textKbData.data._id;
+          console.log('Minimal knowledge base created:', knowledgeBaseId);
+        }
       }
 
       if (knowledgeBaseId) {
