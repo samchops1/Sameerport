@@ -99,7 +99,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Send message to avatar (fallback for stream messaging)
+  // Send message to avatar with Gemini fallback
   app.post("/api/avatar/message", async (req, res) => {
     try {
       const { sessionId, message } = req.body;
@@ -108,8 +108,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Session ID and message are required" });
       }
 
-      await sendAvatarMessage(sessionId, message);
-      res.json({ success: true });
+      try {
+        // Try Akool avatar messaging first
+        await sendAvatarMessage(sessionId, message);
+        res.json({ success: true });
+      } catch (akoolError) {
+        console.log("Akool messaging failed, using Gemini fallback:", akoolError);
+        
+        // Fallback to Gemini AI with resume context
+        const { generateChatResponse } = await import("./services/gemini");
+        const response = await generateChatResponse(message);
+        
+        res.json({ 
+          success: true, 
+          response: response,
+          fallback: true 
+        });
+      }
     } catch (error) {
       console.error("Failed to send avatar message:", error);
       res.status(500).json({ error: "Failed to send message" });

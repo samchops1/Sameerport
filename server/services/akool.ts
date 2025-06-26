@@ -278,24 +278,45 @@ export async function sendAvatarMessage(sessionId: string, message: string): Pro
   const token = await getAuthToken();
   
   try {
-    const response = await fetch('https://openapi.akool.com/api/open/v4/liveAvatar/sendMsg', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        session_id: sessionId,
-        text: message,
-      }),
-    });
-
-    const data = await response.json();
-    console.log('Avatar message response:', data);
+    // Try multiple API endpoints to ensure compatibility
+    const endpoints = [
+      'https://openapi.akool.com/api/open/v4/liveAvatar/sendMsg',
+      'https://openapi.akool.com/api/open/v3/liveAvatar/sendMsg',
+      'https://openapi.akool.com/api/open/v4/liveAvatar/message'
+    ];
     
-    if (data.code !== 1000) {
-      throw new Error(`Failed to send message: ${data.msg || data.message || 'Unknown error'}`);
+    let lastError;
+    for (const endpoint of endpoints) {
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            sessionId: sessionId,
+            session_id: sessionId,
+            message: message,
+            text: message,
+          }),
+        });
+        
+        const data = await response.json();
+        console.log(`Avatar message response from ${endpoint}:`, data);
+        
+        if (response.ok && data.code === 1000) {
+          console.log('Message sent successfully via', endpoint);
+          return;
+        }
+        lastError = data;
+      } catch (error) {
+        console.log(`Failed with endpoint ${endpoint}:`, error);
+        lastError = error;
+      }
     }
+
+    throw new Error(`All avatar messaging endpoints failed. Last error: ${JSON.stringify(lastError)}`);
   } catch (error) {
     console.error('Failed to send avatar message:', error);
     throw error;
