@@ -32,7 +32,6 @@ export default function LiveAvatarSection() {
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [connectionStatus, setConnectionStatus] = useState<string>("Disconnected");
-  const [demoMode, setDemoMode] = useState(false);
   
   const clientRef = useRef<IAgoraRTCClient | null>(null);
   const localVideoTrackRef = useRef<ICameraVideoTrack | null>(null);
@@ -58,14 +57,7 @@ export default function LiveAvatarSection() {
       console.error("Failed to create avatar session:", error);
       const errorMessage = error?.response?.error || error?.message || error?.toString() || "Unknown error";
       if (errorMessage.includes("credit")) {
-        setConnectionStatus("Demo Mode - Showcasing Interface");
-        setDemoMode(true);
-        
-        // Simulate successful connection for demo purposes
-        setTimeout(() => {
-          setIsConnected(true);
-          setConnectionStatus("Demo Mode Active");
-        }, 1000);
+        setConnectionStatus("Insufficient credits - please check Akool account");
       } else {
         setConnectionStatus("Failed to create session");
       }
@@ -75,12 +67,6 @@ export default function LiveAvatarSection() {
   // Send message to avatar
   const sendMessageMutation = useMutation({
     mutationFn: async (messageText: string) => {
-      if (demoMode) {
-        // Simulate message sending in demo mode
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        return { success: true, demo: true };
-      }
-      
       if (!currentSession) throw new Error("No active session");
       
       const response = await apiRequest('POST', '/api/avatar/message', {
@@ -89,12 +75,8 @@ export default function LiveAvatarSection() {
       });
       return response;
     },
-    onSuccess: (data: any) => {
+    onSuccess: () => {
       setMessage("");
-      if (data?.demo) {
-        // In demo mode, show a simulated response
-        console.log("Demo message sent:", message);
-      }
     },
     onError: (error) => {
       console.error("Failed to send message:", error);
@@ -302,17 +284,7 @@ export default function LiveAvatarSection() {
                           <p className="text-sm opacity-75">Avatar will appear here</p>
                         </div>
                       )}
-                      {isConnected && demoMode && (
-                        <div className="text-center text-white">
-                          <div className="bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg p-8 m-4">
-                            <div className="w-16 h-16 bg-white bg-opacity-20 rounded-full mx-auto mb-4 flex items-center justify-center">
-                              <Video className="h-8 w-8" />
-                            </div>
-                            <p className="text-sm">AI Avatar Demo</p>
-                            <p className="text-xs mt-2 opacity-75">Live video streaming interface</p>
-                          </div>
-                        </div>
-                      )}
+
                     </div>
                     
                     {/* Local Video (Picture-in-Picture) */}
@@ -380,31 +352,19 @@ export default function LiveAvatarSection() {
                       </p>
                       {connectionStatus.includes("credit") && (
                         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm">
-                          <p className="text-yellow-800 font-medium mb-2">Demo Currently Limited</p>
+                          <p className="text-yellow-800 font-medium mb-2">Credit Issue</p>
                           <p className="text-yellow-700">
-                            The live avatar feature uses Akool's premium API which requires credits. 
-                            For production deployment, additional API credits would be needed.
-                          </p>
-                          <p className="text-yellow-700 mt-2">
-                            You can still use the regular AI chat assistant for career questions.
+                            Unable to create avatar session. Please check your Akool account credits.
                           </p>
                         </div>
                       )}
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className={`border rounded-lg p-4 ${
-                        demoMode 
-                          ? "bg-blue-50 border-blue-200" 
-                          : "bg-green-50 border-green-200"
-                      }`}>
-                        <p className={`text-sm ${
-                          demoMode ? "text-blue-800" : "text-green-800"
-                        }`}>
-                          {demoMode 
-                            ? "Demo Mode Active - This showcases the Live Avatar interface. In production, this would connect to the AI avatar for real-time video conversations about Sameer's career and technical expertise."
-                            : "Avatar session is active! You can now ask questions about Sameer's professional experience, technology leadership, and career insights."
-                          }
+                      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <p className="text-green-800 text-sm">
+                          Avatar session is active! You can now ask questions about Sameer's professional experience, 
+                          technology leadership, and career insights.
                         </p>
                       </div>
                       
