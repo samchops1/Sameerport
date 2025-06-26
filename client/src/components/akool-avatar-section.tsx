@@ -108,11 +108,10 @@ export default function AkoolAvatarSection() {
   const startAvatarSession = async () => {
     if (!window.StreamingAvatar) {
       toast({
-        title: "Avatar Feature Temporarily Unavailable",
-        description: "The live avatar feature is currently being optimized. Please use the AI Chat section for intelligent conversations about my professional background.",
+        title: "Avatar SDK Not Ready",
+        description: "Please wait a moment for the avatar system to load, then try again.",
         variant: "default"
       });
-      setConnectionStatus("Feature temporarily unavailable");
       return;
     }
 
@@ -191,14 +190,24 @@ export default function AkoolAvatarSection() {
 
     } catch (error) {
       console.error('Failed to start avatar session:', error);
-      setConnectionStatus("Connection failed");
+      setConnectionStatus("Service temporarily unavailable");
       setIsLoading(false);
       
-      toast({
-        title: "Connection Failed",
-        description: "Unable to connect to avatar. Please try the AI Chat section for intelligent conversations.",
-        variant: "destructive"
-      });
+      // Check if it's a credit issue
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      if (errorMessage.includes('credit') || errorMessage.includes('not enough')) {
+        toast({
+          title: "Avatar Service Temporarily Unavailable",
+          description: "The live avatar feature has reached its usage limit. Please use the AI Chat section above for intelligent conversations about my professional background.",
+          variant: "default"
+        });
+      } else {
+        toast({
+          title: "Connection Issue",
+          description: "Unable to start avatar session. Please try the AI Chat section for intelligent conversations.",
+          variant: "destructive"
+        });
+      }
     }
   };
 
