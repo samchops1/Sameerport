@@ -139,3 +139,4 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - June 25, 2025: Fixed page scroll restoration to start at top on refresh
 - June 25, 2025: Improved timeline card spacing and bullet point alignment for better visual hierarchy
 - June 25, 2025: Successfully integrated Akool live AI avatar with Agora video streaming for real-time conversations
+- June 25, 2025: Added graceful error handling for Akool API credit limitations with user-friendly messaging

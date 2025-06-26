@@ -53,7 +53,11 @@ export default function LiveAvatarSection() {
     },
     onError: (error) => {
       console.error("Failed to create avatar session:", error);
-      setConnectionStatus("Failed to create session");
+      if (error.message?.includes("credit")) {
+        setConnectionStatus("Demo temporarily unavailable - credits exceeded");
+      } else {
+        setConnectionStatus("Failed to create session");
+      }
     }
   });
 
@@ -249,8 +253,8 @@ export default function LiveAvatarSection() {
             Live AI Avatar Chat
           </h2>
           <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            Connect with my AI avatar for real-time conversations about technology leadership, 
-            career insights, and professional experience. Powered by advanced AI and live video streaming.
+            Experience cutting-edge AI avatar technology for interactive career conversations. 
+            This prototype demonstrates real-time video streaming integration with professional AI assistance.
           </p>
         </motion.div>
 
@@ -335,13 +339,25 @@ export default function LiveAvatarSection() {
                       <Button
                         onClick={() => createSessionMutation.mutate()}
                         disabled={createSessionMutation.isPending}
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        className="bg-blue-600 hover:bg-blue-700 text-white mb-4"
                       >
                         {createSessionMutation.isPending ? "Connecting..." : "Start Avatar Session"}
                       </Button>
-                      <p className="text-sm text-gray-600 mt-4">
-                        Click to begin a live conversation with the AI avatar
+                      <p className="text-sm text-gray-600 mb-4">
+                        Experience live AI avatar conversations with real-time video streaming
                       </p>
+                      {connectionStatus.includes("credit") && (
+                        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm">
+                          <p className="text-yellow-800 font-medium mb-2">Demo Currently Limited</p>
+                          <p className="text-yellow-700">
+                            The live avatar feature uses Akool's premium API which requires credits. 
+                            For production deployment, additional API credits would be needed.
+                          </p>
+                          <p className="text-yellow-700 mt-2">
+                            You can still use the regular AI chat assistant for career questions.
+                          </p>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="space-y-4">
