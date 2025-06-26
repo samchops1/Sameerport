@@ -79,7 +79,7 @@ export default function AkoolAvatarSection() {
           setConnectionStatus("SDK Ready");
         } else {
           console.log('Akool Streaming Avatar SDK not available - fallback mode active');
-          setConnectionStatus("SDK Not Available - Demo Mode");
+          setConnectionStatus("Coming Soon - Feature in Development");
         }
       } catch (error) {
         console.error('Error checking SDK:', error);
@@ -318,7 +318,7 @@ export default function AkoolAvatarSection() {
                           disabled={isLoading}
                           className="bg-blue-600 hover:bg-blue-700 text-white"
                         >
-                          {isLoading ? "Connecting..." : "Start Avatar Session"}
+                          {isLoading ? "Loading..." : "Try Avatar (Coming Soon)"}
                         </Button>
                       ) : (
                         <Button
@@ -331,7 +331,7 @@ export default function AkoolAvatarSection() {
                     </div>
                     
                     <div className="text-sm text-gray-600">
-                      Status: {connectionStatus}
+                      Status: {connectionStatus.includes("Coming Soon") ? "Coming Soon" : connectionStatus}
                     </div>
                   </div>
                 </div>
@@ -360,7 +360,7 @@ export default function AkoolAvatarSection() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {connectionStatus.includes("SDK Not Available") ? (
+                      {connectionStatus.includes("Coming Soon") || connectionStatus.includes("SDK Not Available") || connectionStatus.includes("Demo Mode") || connectionStatus.includes("temporarily unavailable") ? (
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                           <p className="text-blue-800 text-sm font-medium mb-2">
                             Live Avatar Feature Coming Soon
