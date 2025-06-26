@@ -3,7 +3,7 @@ import HeroSection from "@/components/hero-section";
 import Timeline from "@/components/timeline";
 import SkillsSection from "@/components/skills-section";
 import AiChatSection from "@/components/ai-chat-section";
-import AkoolAvatarSection from "@/components/akool-avatar-section";
+import LiveAvatarSection from "@/components/live-avatar-section";
 import LinkedInSection from "@/components/linkedin-section";
 import ContactSection from "@/components/contact-section";
 import { contactInfo } from "@/lib/resume-data";
@@ -17,7 +17,7 @@ export default function Home() {
       <Timeline />
       <SkillsSection />
       <AiChatSection />
-      <AkoolAvatarSection />
+      <LiveAvatarSection />
       <LinkedInSection />
       <ContactSection />
       

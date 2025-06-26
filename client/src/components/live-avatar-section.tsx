@@ -14,14 +14,6 @@ import AgoraRTC, {
   IMicrophoneAudioTrack 
 } from "agora-rtc-sdk-ng";
 
-// Akool Streaming Avatar SDK types
-declare global {
-  interface Window {
-    StreamingAvatar: any;
-    StreamEvents: any;
-  }
-}
-
 interface AvatarSession {
   _id: string;
   status: number;
