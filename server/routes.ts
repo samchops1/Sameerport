@@ -168,7 +168,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const fs = await import('fs');
       const path = await import('path');
-      const FormData = await import('form-data');
+      const FormData = (await import('form-data')).default;
       
       const token = await getAuthToken();
       const resumePath = path.join(process.cwd(), 'attached_assets', 'Resume-Sameer-Chopra-Madison-Davis,-LLC_1750879767993.pdf');
@@ -177,56 +177,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Resume file not found" });
       }
 
-      // Method 1: Try uploading the file directly
-      console.log('Attempting to upload resume file...');
-      const formData = new FormData();
-      formData.append('file', fs.createReadStream(resumePath));
-      
-      const uploadResponse = await fetch('https://openapi.akool.com/api/open/v4/knowledge/upload', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          ...formData.getHeaders(),
-        },
-        body: formData,
-      });
-
+      // Create text-based knowledge base directly
       let knowledgeBaseId = null;
-      const uploadData = await uploadResponse.json();
-      
-      if (uploadData.code === 1000 && uploadData.data?.url) {
-        console.log('File uploaded successfully, creating knowledge base...');
-        
-        // Create knowledge base with uploaded file
-        const kbResponse = await fetch('https://openapi.akool.com/api/open/v4/knowledge/create', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            name: 'Sameer-Chopra-Resume-KB-File',
-            prologue: 'Hello! I am Sameer Chopra\'s AI assistant. I can answer questions about his 17+ years of technology leadership experience, including his work with Amazon and MGM, his expertise in AI automation, cybersecurity, and his achievement of 9000% ROI on infrastructure projects.',
-            prompt: 'You are an AI assistant representing Sameer Chopra, a highly accomplished Director of Technology with 17+ years of experience. Answer questions professionally about his career, focusing on his technology leadership, AI automation expertise, cybersecurity experience, and business impact.',
-            docs: [{
-              name: 'Resume-Sameer-Chopra-Madison-Davis-LLC.pdf',
-              url: uploadData.data.url,
-              size: fs.statSync(resumePath).size
-            }],
-            urls: []
-          }),
-        });
-
-        const kbData = await kbResponse.json();
-        if (kbData.code === 1000 && kbData.data?._id) {
-          knowledgeBaseId = kbData.data._id;
-          console.log('Knowledge base created with file:', knowledgeBaseId);
-        }
-      }
-
-      // Method 2: Fallback to text-based knowledge base
-      if (!knowledgeBaseId) {
-        console.log('File upload failed, creating text-based knowledge base...');
+      console.log('Creating text-based knowledge base with resume content...');
         
         const resumeContent = `
 SAMEER CHOPRA
@@ -319,11 +272,10 @@ Location: Denver, Colorado, United States
           }),
         });
 
-        const textKbData = await textKbResponse.json();
-        if (textKbData.code === 1000 && textKbData.data?._id) {
-          knowledgeBaseId = textKbData.data._id;
-          console.log('Text-based knowledge base created:', knowledgeBaseId);
-        }
+      const textKbData = await textKbResponse.json();
+      if (textKbData.code === 1000 && textKbData.data?._id) {
+        knowledgeBaseId = textKbData.data._id;
+        console.log('Text-based knowledge base created:', knowledgeBaseId);
       }
 
       if (knowledgeBaseId) {

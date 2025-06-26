@@ -32,7 +32,7 @@ interface AvatarSession {
 }
 
 // Get authentication token
-async function getAuthToken(): Promise<string> {
+export async function getAuthToken(): Promise<string> {
   if (authToken && Date.now() < tokenExpiresAt) {
     return authToken;
   }
