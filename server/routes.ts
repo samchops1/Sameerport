@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { insertChatMessageSchema, insertContactFormSchema } from "@shared/schema";
 import { generateChatResponse } from "./services/gemini";
 import { sendContactFormEmail } from "./services/email";
-import { createAvatarSession, getSessionStatus, sendAvatarMessage, closeAvatarSession, getKnowledgeBaseId } from "./services/akool";
+import { createAvatarSession, getSessionStatus, sendAvatarMessage, closeAvatarSession, getKnowledgeBaseId, getAuthToken } from "./services/akool";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
