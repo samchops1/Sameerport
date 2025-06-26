@@ -153,10 +153,25 @@ export default function LiveAvatarSection() {
       const messageString = JSON.stringify(messageData);
       
       // Send message through Agora data stream
-      if (clientRef.current) {
-        await (clientRef.current as any).sendStreamMessage(messageString, false);
-      } else {
-        throw new Error("Agora client not initialized");
+      try {
+        const messageBuffer = new TextEncoder().encode(messageString);
+        await clientRef.current.sendStreamMessage(messageBuffer);
+        console.log("Message sent via Agora stream:", messageText);
+      } catch (streamError) {
+        console.error("Stream message failed, using API fallback:", streamError);
+        
+        // Fallback to direct API call
+        const response = await apiRequest("/api/avatar/message", {
+          method: "POST",
+          body: JSON.stringify({
+            sessionId: currentSession._id,
+            message: messageText
+          })
+        });
+        
+        if (!response.ok) {
+          throw new Error("Failed to send message via API");
+        }
       }
       
       // Save to database for history
@@ -212,12 +227,15 @@ export default function LiveAvatarSection() {
 
       // Handle remote user events
       client.on("user-published", async (user, mediaType) => {
+        console.log("Remote user published:", user.uid, mediaType);
         await client.subscribe(user, mediaType);
         
         if (mediaType === "video" && remoteVideoRef.current) {
+          console.log("Playing remote video");
           user.videoTrack?.play(remoteVideoRef.current);
         }
         if (mediaType === "audio") {
+          console.log("Playing remote audio");
           user.audioTrack?.play();
         }
       });
@@ -230,21 +248,39 @@ export default function LiveAvatarSection() {
 
       // Handle stream messages from avatar
       client.on("stream-message", (uid, data) => {
+        console.log("Received stream message:", { uid, data });
         try {
-          const messageString = typeof data === 'string' ? data : new TextDecoder().decode(data);
-          const messageData = JSON.parse(messageString);
+          // Handle different data formats
+          let messageData;
+          if (typeof data === 'string') {
+            messageData = JSON.parse(data);
+          } else if (data instanceof ArrayBuffer) {
+            const messageString = new TextDecoder().decode(data);
+            messageData = JSON.parse(messageString);
+          } else if (data instanceof Uint8Array) {
+            const messageString = new TextDecoder().decode(data);
+            messageData = JSON.parse(messageString);
+          } else {
+            messageData = data;
+          }
           
-          if (messageData.type === "chat" && messageData.pld?.text) {
-            const avatarMessage: ChatMessage = {
-              id: `avatar_${Date.now()}`,
-              message: messageData.pld.text,
-              sender: "avatar",
-              timestamp: new Date()
-            };
-            setChatHistory(prev => [...prev, avatarMessage]);
+          console.log("Parsed message data:", messageData);
+          
+          // Handle different message types from Akool avatar
+          if (messageData.type === "chat" || messageData.event === "chat") {
+            const text = messageData.pld?.text || messageData.text || messageData.message;
+            if (text) {
+              const avatarMessage: ChatMessage = {
+                id: `avatar_${Date.now()}`,
+                message: text,
+                sender: "avatar",
+                timestamp: new Date()
+              };
+              setChatHistory(prev => [...prev, avatarMessage]);
+            }
           }
         } catch (error) {
-          console.error("Error parsing stream message:", error);
+          console.error("Error parsing stream message:", error, data);
         }
       });
 
