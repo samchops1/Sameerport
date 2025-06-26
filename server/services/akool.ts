@@ -156,6 +156,7 @@ export async function createAvatarSession(): Promise<AvatarSession> {
       body: JSON.stringify({
         avatar_id: AVATAR_ID,
         duration: 3600, // 1 hour session
+        knowledge_id: await getKnowledgeBaseId() // Include resume knowledge base
       }),
     });
 
