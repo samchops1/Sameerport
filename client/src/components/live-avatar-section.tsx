@@ -114,16 +114,34 @@ export default function LiveAvatarSection() {
     }
   };
 
-  // Send message to avatar
+  // Send message to avatar via Agora stream
   const sendMessageMutation = useMutation({
     mutationFn: async (messageText: string) => {
-      if (!currentSession) throw new Error("No active session");
+      if (!currentSession || !clientRef.current) throw new Error("No active session or client");
       
-      const response = await apiRequest('POST', '/api/avatar/message', {
-        sessionId: currentSession._id,
-        message: messageText
-      });
-      return response;
+      const messageData = {
+        v: 2,
+        type: "chat",
+        mid: `msg_${Date.now()}`,
+        idx: 0,
+        fin: true,
+        pld: {
+          text: messageText
+        }
+      };
+      
+      const messageString = JSON.stringify(messageData);
+      const encoder = new TextEncoder();
+      const messageBytes = encoder.encode(messageString);
+      
+      // Send message through Agora data stream
+      if (clientRef.current) {
+        await (clientRef.current as any).sendStreamMessage(messageString);
+      } else {
+        throw new Error("Agora client not initialized");
+      }
+      
+      return { success: true };
     },
     onSuccess: () => {
       setMessage("");

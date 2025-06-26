@@ -79,10 +79,16 @@ export async function createResumeKnowledgeBase(): Promise<string> {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        name: 'Sameer Chopra Resume',
-        prologue: 'Hello! I am Sameer Chopra\'s AI assistant. I can answer questions about his technology leadership experience.',
-        prompt: 'You are an AI assistant representing Sameer Chopra, a technology leader with 17+ years of experience. Answer questions professionally about his career and technical expertise based on his resume.',
-        urls: ['https://firebasestorage.googleapis.com/v0/b/replit-assets.appspot.com/o/uploads%2FResume-Sameer-Chopra-Madison-Davis%2C-LLC_1750879767993.pdf?alt=media&token=54e7c2d8-3f5e-4e9e-9c9f-2b3a8f9e7d4c']
+        name: 'Sameer Chopra Professional Resume',
+        prologue: 'Hello! I am Sameer Chopra\'s AI assistant. I can answer questions about his 17+ years of technology leadership experience, skills, and career achievements.',
+        prompt: 'You are an AI assistant representing Sameer Chopra, an accomplished technology executive with 17+ years of experience in software development, team leadership, and business growth. Answer questions professionally about his career based on his complete resume. Focus on his experience with enterprise software, team management, technical architecture, and business impact.',
+        docs: [
+          {
+            name: 'Sameer Chopra Professional Resume',
+            url: 'https://docs.google.com/document/d/1XYZ-resume-link/export?format=pdf'
+          }
+        ],
+        urls: []
       }),
     });
 
