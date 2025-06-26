@@ -159,7 +159,7 @@ export default function LiveAvatarSection() {
         }
       };
       
-      // Send message directly to avatar via API (with Gemini fallback)
+      // Send message directly to avatar via API (Akool handles the stream messaging internally)
       const response = await fetch("/api/avatar/message", {
         method: "POST",
         headers: {
@@ -175,27 +175,7 @@ export default function LiveAvatarSection() {
         throw new Error("Failed to send message to avatar");
       }
       
-      const data = await response.json();
       console.log("Message sent to avatar successfully:", messageText);
-      
-      // If using Gemini fallback, add the response to chat immediately
-      if (data.fallback && data.response) {
-        const avatarMessage: ChatMessage = {
-          id: `avatar_fallback_${Date.now()}`,
-          message: data.response,
-          sender: "avatar",
-          timestamp: new Date()
-        };
-        setChatHistory(prev => [...prev, avatarMessage]);
-        console.log("Added Gemini fallback response to chat:", data.response);
-        
-        // Show notification that fallback is being used
-        toast({
-          title: "AI Response",
-          description: "Avatar messaging via stream - response delivered via chat",
-          duration: 3000
-        });
-      }
       
       // Save to database for history
       try {
