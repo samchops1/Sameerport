@@ -278,15 +278,15 @@ export async function sendAvatarMessage(sessionId: string, message: string): Pro
   const token = await getAuthToken();
   
   try {
-    const response = await fetch('https://openapi.akool.com/api/open/v3/liveAvatar/sendMsg', {
+    const response = await fetch('https://openapi.akool.com/api/open/v4/liveAvatar/sendMsg', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        sessionId: sessionId,
-        message: message,
+        session_id: sessionId,
+        text: message,
       }),
     });
 

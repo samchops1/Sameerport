@@ -67,6 +67,10 @@ export default function LiveAvatarSection() {
         recognition.onresult = (event: any) => {
           const transcript = event.results[0][0].transcript;
           setMessage(transcript);
+          // Auto-submit voice input
+          if (transcript.trim() && currentSession) {
+            sendMessageMutation.mutate(transcript.trim());
+          }
         };
         
         recognition.onerror = (event: any) => {
@@ -88,7 +92,12 @@ export default function LiveAvatarSection() {
   // Create avatar session
   const createSessionMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest('POST', '/api/avatar/session/create');
+      const response = await fetch('/api/avatar/session/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
       const data = await response.json();
       return data;
     },
@@ -242,9 +251,9 @@ export default function LiveAvatarSection() {
 
       // Handle stream messages from avatar
       client.on("stream-message", (uid, data) => {
-        console.log("Received stream message:", { uid, data });
+        console.log("Received stream message from UID:", uid, "Data:", data);
         try {
-          // Handle different data formats
+          // Handle different data formats from Akool avatar
           let messageData;
           if (typeof data === 'string') {
             messageData = JSON.parse(data);
@@ -258,24 +267,48 @@ export default function LiveAvatarSection() {
             messageData = data;
           }
           
-          console.log("Parsed message data:", messageData);
+          console.log("Parsed avatar message:", messageData);
           
-          // Handle different message types from Akool avatar
-          if (messageData.type === "chat" || messageData.event === "chat") {
-            const text = messageData.pld?.text || messageData.text || messageData.message;
-            if (text) {
-              const avatarMessage: ChatMessage = {
-                id: `avatar_${Date.now()}`,
-                message: text,
-                sender: "avatar",
-                timestamp: new Date()
-              };
-              setChatHistory(prev => [...prev, avatarMessage]);
-            }
+          // Handle various Akool avatar message formats
+          const responseText = messageData.text || 
+                              messageData.message || 
+                              messageData.content ||
+                              messageData.pld?.text ||
+                              messageData.response;
+          
+          if (responseText) {
+            const avatarMessage: ChatMessage = {
+              id: `avatar_${Date.now()}`,
+              message: responseText,
+              sender: "avatar",
+              timestamp: new Date()
+            };
+            setChatHistory(prev => [...prev, avatarMessage]);
+            console.log("Added avatar response to chat:", responseText);
           }
         } catch (error) {
-          console.error("Error parsing stream message:", error, data);
+          console.error("Error parsing stream message:", error);
+          // Try to handle raw text messages
+          if (typeof data === 'string' && data.trim()) {
+            const avatarMessage: ChatMessage = {
+              id: `avatar_${Date.now()}`,
+              message: data.trim(),
+              sender: "avatar",
+              timestamp: new Date()
+            };
+            setChatHistory(prev => [...prev, avatarMessage]);
+          }
         }
+      });
+
+      // Handle data channel messages (alternative method)
+      client.on("channel-message", (uid, data) => {
+        console.log("Received channel message:", { uid, data });
+      });
+
+      // Handle user joining (avatar connecting)
+      client.on("user-joined", (user) => {
+        console.log("Avatar user joined:", user.uid);
       });
 
       // Join channel
@@ -422,16 +455,17 @@ export default function LiveAvatarSection() {
             <Card className="shadow-lg">
               <CardContent className="p-6">
                 <div className="space-y-4">
-                  {/* Avatar Video */}
-                  <div className="relative bg-gray-900 rounded-lg overflow-hidden" style={{ aspectRatio: '16/9' }}>
+                  {/* Avatar Video - Full Size */}
+                  <div className="relative bg-gray-900 rounded-lg overflow-hidden" style={{ height: '70vh', minHeight: '500px' }}>
                     <div
                       ref={remoteVideoRef}
                       className="w-full h-full flex items-center justify-center text-white"
                     >
                       {!isConnected && (
                         <div className="text-center">
-                          <Video className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                          <p className="text-sm opacity-75">Avatar will appear here</p>
+                          <Video className="h-16 w-16 mx-auto mb-6 opacity-50" />
+                          <p className="text-lg opacity-75">Avatar will appear here</p>
+                          <p className="text-sm opacity-60 mt-2">Start session to begin conversation</p>
                         </div>
                       )}
 
@@ -559,12 +593,13 @@ export default function LiveAvatarSection() {
                           <Button
                             type="button"
                             onClick={isListening ? stopListening : startListening}
-                            disabled={!recognitionRef.current}
+                            disabled={!recognitionRef.current || !isConnected}
                             variant="outline"
                             className={`${isListening ? "bg-red-50 border-red-300 text-red-700" : ""}`}
-                            title={isListening ? "Stop voice input" : "Start voice input"}
+                            title={isListening ? "Stop voice input (auto-sends when done)" : "Start voice input"}
                           >
-                            <Mic className={`h-4 w-4 ${isListening ? "animate-pulse" : ""}`} />
+                            <Mic className={`h-4 w-4 ${isListening ? "animate-pulse text-red-500" : ""}`} />
+                            {isListening && <span className="ml-1 text-xs">Listening...</span>}
                           </Button>
                           <Button
                             type="submit"
