@@ -70,27 +70,38 @@ export default function AkoolAvatarSection() {
     }
   }, [avatarStream]);
 
-  // Initialize Akool Streaming Avatar safely
+  // Initialize Akool Streaming Avatar
   useEffect(() => {
-    const initializeAvatarSDK = async () => {
-      try {
-        if (window.StreamingAvatar && window.StreamEvents) {
-          console.log('Akool Streaming Avatar SDK loaded successfully');
-          setConnectionStatus("SDK Ready");
-        } else {
-          console.log('Akool Streaming Avatar SDK not available - fallback mode active');
-          setConnectionStatus("Coming Soon - Feature in Development");
+    const initializeAvatarSDK = () => {
+      // Check if SDK is available
+      if (typeof window !== 'undefined') {
+        const checkSDK = () => {
+          if (window.StreamingAvatar) {
+            console.log('Akool Streaming Avatar SDK loaded successfully');
+            setConnectionStatus("Ready to connect");
+            return true;
+          }
+          return false;
+        };
+
+        // Check immediately and a few times for SDK loading
+        if (!checkSDK()) {
+          let attempts = 0;
+          const interval = setInterval(() => {
+            attempts++;
+            if (checkSDK()) {
+              clearInterval(interval);
+            } else if (attempts >= 20) { // 2 seconds
+              console.log('SDK still loading, will try when user clicks start');
+              setConnectionStatus("SDK loading...");
+              clearInterval(interval);
+            }
+          }, 100);
         }
-      } catch (error) {
-        console.error('Error checking SDK:', error);
-        setConnectionStatus("SDK Error - Demo Mode");
       }
     };
 
-    // Simple timeout to check SDK availability without breaking the app
-    setTimeout(() => {
-      initializeAvatarSDK();
-    }, 1000);
+    initializeAvatarSDK();
   }, []);
 
   // Start avatar session with fallback
@@ -130,9 +141,9 @@ export default function AkoolAvatarSection() {
       // Initialize Akool Streaming Avatar with credentials
       const stream = new window.StreamingAvatar();
       
-      // Setup event listeners
-      stream.on(window.StreamEvents.READY, (event: any) => {
-        console.log("Avatar stream ready:", event.detail);
+      // Setup event listeners using the correct event names
+      stream.on('ready', (event: any) => {
+        console.log("Avatar stream ready:", event);
         setIsConnected(true);
         setConnectionStatus("Connected");
         setIsLoading(false);
@@ -144,31 +155,31 @@ export default function AkoolAvatarSection() {
         });
       });
 
-      stream.on(window.StreamEvents.ONMESSAGE, (event: any) => {
-        console.log("Avatar message received:", event.detail);
+      stream.on('message', (event: any) => {
+        console.log("Avatar message received:", event);
         const avatarMessage: ChatMessage = {
           id: `avatar_${Date.now()}`,
-          message: event.detail.text || event.detail.message || "Avatar response received",
+          message: event.text || event.message || "Avatar response received",
           sender: "avatar",
           timestamp: new Date()
         };
         setChatHistory(prev => [...prev, avatarMessage]);
       });
 
-      stream.on(window.StreamEvents.ERROR, (event: any) => {
-        console.error("Avatar error:", event.detail);
+      stream.on('error', (event: any) => {
+        console.error("Avatar error:", event);
         setConnectionStatus("Error occurred");
         setIsLoading(false);
         
         toast({
           title: "Avatar Error",
-          description: event.detail.msg || "An error occurred with the avatar connection",
+          description: event.msg || "An error occurred with the avatar connection",
           variant: "destructive"
         });
       });
 
-      stream.on(window.StreamEvents.CLOSED, (event: any) => {
-        console.log("Avatar stream closed:", event.detail);
+      stream.on('closed', (event: any) => {
+        console.log("Avatar stream closed:", event);
         setIsConnected(false);
         setConnectionStatus("Disconnected");
         setAvatarStream(null);
