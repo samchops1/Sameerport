@@ -196,22 +196,23 @@ export async function sendAvatarMessage(sessionId: string, message: string): Pro
   const token = await getAuthToken();
   
   try {
-    const response = await fetch('https://openapi.akool.com/api/open/v4/liveAvatar/stream/message', {
+    const response = await fetch('https://openapi.akool.com/api/open/v3/liveAvatar/chat', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        id: sessionId,
+        session_id: sessionId,
         message: message,
       }),
     });
 
     const data = await response.json();
+    console.log('Avatar message response:', data);
     
     if (data.code !== 1000) {
-      throw new Error(`Failed to send message: ${data.msg}`);
+      throw new Error(`Failed to send message: ${data.msg || data.message || 'Unknown error'}`);
     }
   } catch (error) {
     console.error('Failed to send avatar message:', error);
