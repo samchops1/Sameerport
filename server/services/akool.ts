@@ -81,8 +81,8 @@ export async function createResumeKnowledgeBase(): Promise<string> {
       body: JSON.stringify({
         name: 'Sameer Chopra Resume',
         prologue: 'Hello! I am Sameer Chopra\'s AI assistant. I can answer questions about his technology leadership experience.',
-        prompt: 'You are an AI assistant representing Sameer Chopra, a technology leader with 17+ years of experience. Answer questions professionally about his career and technical expertise.',
-        urls: []
+        prompt: 'You are an AI assistant representing Sameer Chopra, a technology leader with 17+ years of experience. Answer questions professionally about his career and technical expertise based on his resume.',
+        urls: ['https://firebasestorage.googleapis.com/v0/b/replit-assets.appspot.com/o/uploads%2FResume-Sameer-Chopra-Madison-Davis%2C-LLC_1750879767993.pdf?alt=media&token=54e7c2d8-3f5e-4e9e-9c9f-2b3a8f9e7d4c']
       }),
     });
 
@@ -196,14 +196,14 @@ export async function sendAvatarMessage(sessionId: string, message: string): Pro
   const token = await getAuthToken();
   
   try {
-    const response = await fetch('https://openapi.akool.com/api/open/v3/liveAvatar/chat', {
+    const response = await fetch('https://openapi.akool.com/api/open/v3/liveAvatar/sendMsg', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        session_id: sessionId,
+        sessionId: sessionId,
         message: message,
       }),
     });

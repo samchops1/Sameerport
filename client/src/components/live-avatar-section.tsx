@@ -44,29 +44,33 @@ export default function LiveAvatarSection() {
 
   // Initialize speech recognition
   useEffect(() => {
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const recognition = new SpeechRecognition();
-      
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-      
-      recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        setMessage(transcript);
-      };
-      
-      recognition.onerror = (event: any) => {
-        console.error('Speech recognition error:', event.error);
-        setIsListening(false);
-      };
-      
-      recognition.onend = () => {
-        setIsListening(false);
-      };
-      
-      recognitionRef.current = recognition;
+    if (typeof window !== 'undefined' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      try {
+        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+        
+        recognition.onresult = (event: any) => {
+          const transcript = event.results[0][0].transcript;
+          setMessage(transcript);
+        };
+        
+        recognition.onerror = (event: any) => {
+          console.error('Speech recognition error:', event.error);
+          setIsListening(false);
+        };
+        
+        recognition.onend = () => {
+          setIsListening(false);
+        };
+        
+        recognitionRef.current = recognition;
+      } catch (error) {
+        console.error('Speech recognition initialization failed:', error);
+      }
     }
   }, []);
 
@@ -424,6 +428,16 @@ export default function LiveAvatarSection() {
                           disabled={sendMessageMutation.isPending}
                         />
                         <div className="flex space-x-2">
+                          <Button
+                            type="button"
+                            onClick={isListening ? stopListening : startListening}
+                            disabled={!recognitionRef.current}
+                            variant="outline"
+                            className={`${isListening ? "bg-red-50 border-red-300 text-red-700" : ""}`}
+                            title={isListening ? "Stop voice input" : "Start voice input"}
+                          >
+                            <Mic className={`h-4 w-4 ${isListening ? "animate-pulse" : ""}`} />
+                          </Button>
                           <Button
                             type="submit"
                             disabled={!message.trim() || sendMessageMutation.isPending}
