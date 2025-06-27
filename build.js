@@ -14,9 +14,12 @@ await esbuild({
   format: 'esm',
   outdir: 'dist',
   packages: 'external',
-  target: 'node18',
-  // Simply remove the duplicate imports by not adding a banner
-  // The server/vite.ts already has the correct ES module compatibility
+  target: 'node20',
+  // Use Node.js 20.11+ native import.meta.dirname when available
+  define: {
+    '__dirname': 'import.meta.dirname',
+    '__filename': 'import.meta.filename'
+  }
 });
 
 console.log('✅ Build completed successfully!');

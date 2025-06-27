@@ -8,21 +8,10 @@ build({
   format: 'esm',
   outdir: 'dist',
   packages: 'external',
-  target: 'node18',
-  // Use string replacement for __dirname and __filename
+  target: 'node20',
+  // Use Node.js 20.11+ native import.meta.dirname when available
   define: {
     '__dirname': 'import.meta.dirname',
     '__filename': 'import.meta.filename'
-  },
-  // Inject compatibility for older Node.js versions
-  banner: {
-    js: `import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-if (!import.meta.dirname) {
-  import.meta.dirname = dirname(fileURLToPath(import.meta.url));
-}
-if (!import.meta.filename) {
-  import.meta.filename = fileURLToPath(import.meta.url);
-}`
   }
 }).catch(() => process.exit(1));
