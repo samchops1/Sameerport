@@ -62,32 +62,38 @@ if (fs.existsSync(outputFile)) {
   const hasUrlImport = content.includes('import { fileURLToPath } from "url"') || content.includes("import { fileURLToPath } from 'url'");
   const hasPathImport = content.includes('import { dirname } from "path"') || content.includes("import { dirname } from 'path'");
   
+  let importsAdded = 0;
+  let shimCode = '';
+  
   // If imports already exist, just add the variable definitions at the top
   if (hasUrlImport && hasPathImport) {
-    const shimCode = `// ES Module compatibility for __dirname and __filename
+    shimCode = `// ES Module compatibility for __dirname and __filename
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 `;
-    content = shimCode + content;
   } else {
     // Add missing imports and definitions
     let imports = [];
     if (!hasUrlImport) {
       imports.push('import { fileURLToPath } from "url";');
+      importsAdded++;
     }
     if (!hasPathImport) {
       imports.push('import { dirname } from "path";');
+      importsAdded++;
     }
     
-    const shimCode = `// ES Module compatibility for __dirname and __filename
+    shimCode = `// ES Module compatibility for __dirname and __filename
 ${imports.join('\n')}
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 `;
-    content = shimCode + content;
   }
+  
+  // Add the shim code at the top
+  content = shimCode + content;
   
   // Replace remaining __dirname and __filename references
   content = content.replace(/\b__dirname(?![\w_])/g, '__dirname');
@@ -96,7 +102,7 @@ const __dirname = dirname(__filename);
   fs.writeFileSync(outputFile, content);
   
   console.log(`✅ Fixed ${dirnameCount} __dirname and ${filenameCount} __filename references`);
-  console.log(`✅ Added ${imports.length} missing imports`);
+  console.log(`✅ Added ${importsAdded} missing imports`);
   console.log(`✅ Resolved variable conflicts`);
 } else {
   console.error('❌ Backend build output not found');
