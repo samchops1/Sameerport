@@ -15,14 +15,10 @@ await esbuild({
   outdir: 'dist',
   packages: 'external',
   target: 'node18',
-  // Inject ES module compatible __dirname and __filename
-  banner: {
-    js: `
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-    `
+  // Replace __dirname and __filename with ES module equivalents
+  define: {
+    '__dirname': 'import.meta.dirname',
+    '__filename': 'import.meta.filename'
   }
 });
 
