@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Bot, User, Send, Play, Video } from "lucide-react";
+import { Bot, User, Send } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -109,41 +109,13 @@ export default function AiChatSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-          {/* Video Avatar Placeholder */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="order-2 lg:order-1"
-          >
-            <Card className="shadow-2xl">
-              <CardContent className="p-8">
-                <div className="aspect-video bg-gradient-to-br from-blue-100 to-orange-100 rounded-xl flex items-center justify-center mb-6">
-                  <div className="text-center">
-                    <Video className="h-16 w-16 text-blue-600 mx-auto mb-4" />
-                    <p className="text-gray-700 font-medium mb-2">AI Video Avatar</p>
-                    <p className="text-sm text-gray-500">Interactive conversations coming soon</p>
-                  </div>
-                </div>
-                <div className="text-center">
-                  <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                    <Play className="h-4 w-4 mr-2" />
-                    Start Video Chat
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
+        <div className="max-w-4xl mx-auto">
           {/* Chat Interface */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="order-1 lg:order-2"
           >
             <Card className="shadow-2xl">
               {/* Chat Header */}
