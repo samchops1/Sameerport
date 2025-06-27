@@ -43,6 +43,7 @@ export default function LiveAvatarSection() {
   const [connectionStatus, setConnectionStatus] = useState<string>("Disconnected");
   const [isRecording, setIsRecording] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isAvatarVideoPlaying, setIsAvatarVideoPlaying] = useState(false);
   
   const { toast } = useToast();
   
@@ -235,6 +236,7 @@ export default function LiveAvatarSection() {
       cleanupAgoraClient();
       setCurrentSession(null);
       setIsConnected(false);
+      setIsAvatarVideoPlaying(false);
       setConnectionStatus("Disconnected");
     }
   });
@@ -256,6 +258,8 @@ export default function LiveAvatarSection() {
         if (mediaType === "video" && remoteVideoRef.current) {
           console.log("Playing remote video");
           user.videoTrack?.play(remoteVideoRef.current);
+          setIsAvatarVideoPlaying(true);
+          setConnectionStatus("Connected - Avatar Active");
         }
         if (mediaType === "audio") {
           console.log("Playing remote audio");
@@ -266,6 +270,7 @@ export default function LiveAvatarSection() {
       client.on("user-unpublished", (user) => {
         if (user.videoTrack) {
           user.videoTrack.stop();
+          setIsAvatarVideoPlaying(false);
         }
       });
 
@@ -490,7 +495,7 @@ export default function LiveAvatarSection() {
                       ref={remoteVideoRef}
                       className="w-full h-full flex items-center justify-center text-white"
                     >
-                      {!isConnected && (
+                      {!isAvatarVideoPlaying && (
                         <div className="text-center">
                           <Video className="h-16 w-16 mx-auto mb-6 opacity-50" />
                           <p className="text-lg opacity-75">Avatar will appear here</p>
