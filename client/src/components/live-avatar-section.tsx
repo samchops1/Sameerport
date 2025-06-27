@@ -270,7 +270,7 @@ export default function LiveAvatarSection() {
       });
 
       // Handle stream messages from avatar
-      client.on("stream-message", (uid, data) => {
+      client.on("stream-message", (uid: number, data: any) => {
         console.log("Received stream message from UID:", uid, "Data:", data);
         try {
           // Handle different data formats from Akool avatar
@@ -309,17 +309,15 @@ export default function LiveAvatarSection() {
         } catch (error) {
           console.error("Error parsing stream message:", error);
           // Try to handle raw text messages
-          if (typeof data === 'string' && data.length > 0) {
-            const trimmedData = data.trim();
-            if (trimmedData) {
-              const avatarMessage: ChatMessage = {
-                id: `avatar_${Date.now()}`,
-                message: trimmedData,
-                sender: "avatar",
-                timestamp: new Date()
-              };
-              setChatHistory(prev => [...prev, avatarMessage]);
-            }
+          const dataStr = String(data);
+          if (dataStr && dataStr.trim()) {
+            const avatarMessage: ChatMessage = {
+              id: `avatar_${Date.now()}`,
+              message: dataStr.trim(),
+              sender: "avatar",
+              timestamp: new Date()
+            };
+            setChatHistory(prev => [...prev, avatarMessage]);
           }
         }
       });
