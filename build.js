@@ -34,26 +34,12 @@ await build({
   packages: 'external',
   target: 'node20',
   minify: false,
-  sourcemap: false,
-  define: {
-    '__dirname': 'import.meta.dirname',
-    '__filename': 'import.meta.filename'
-  },
-  banner: {
-    js: `// ES Module compatibility for Node.js < 20.11
-if (typeof import.meta.dirname === 'undefined') {
-  const { fileURLToPath } = await import('url');
-  const { dirname } = await import('path');
-  import.meta.dirname = dirname(fileURLToPath(import.meta.url));
-  import.meta.filename = fileURLToPath(import.meta.url);
-}
-`
-  }
+  sourcemap: false
 });
 
 console.log('✅ Backend build completed');
 
-// Step 4: Post-process the built file to fix any remaining __dirname references
+// Step 4: Post-process the built file to fix ES module compatibility
 console.log('🔧 Applying post-build ES module fixes...');
 
 const outputFile = 'dist/index.js';
@@ -64,13 +50,48 @@ if (fs.existsSync(outputFile)) {
   const dirnameCount = (content.match(/\b__dirname\b/g) || []).length;
   const filenameCount = (content.match(/\b__filename\b/g) || []).length;
   
-  // Replace any remaining __dirname with import.meta.dirname
-  content = content.replace(/\b__dirname\b/g, 'import.meta.dirname');
-  content = content.replace(/\b__filename\b/g, 'import.meta.filename');
+  // Fix variable conflicts by renaming problematic declarations
+  content = content.replace(/var __filename,/g, 'var ___filename_local,');
+  content = content.replace(/var __dirname2,/g, 'var ___dirname_local,');
+  content = content.replace(/__filename = fileURLToPath\(import\.meta\.url\);/g, '___filename_local = fileURLToPath(import.meta.url);');
+  content = content.replace(/__dirname2 = path\.dirname\(__filename\);/g, '___dirname_local = path.dirname(___filename_local);');
+  
+  // Check if url and path imports already exist
+  const hasUrlImport = content.includes('import { fileURLToPath } from "url"') || content.includes("import { fileURLToPath } from 'url'");
+  const hasPathImport = content.includes('import { dirname } from "path"') || content.includes("import { dirname } from 'path'");
+  
+  // Create imports only if they don't exist
+  let imports = [];
+  if (!hasUrlImport) {
+    imports.push('import { fileURLToPath } from "url";');
+  }
+  if (!hasPathImport) {
+    imports.push('import { dirname } from "path";');
+  }
+  
+  // Create the shim code
+  const shimCode = `// ES Module compatibility for __dirname and __filename
+${imports.join('\n')}${imports.length > 0 ? '\n' : ''}
+// Global __dirname and __filename for the entire module
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+`;
+
+  // Replace remaining __dirname and __filename references with our global ones
+  content = content.replace(/\b__dirname(?![\w_])/g, '__dirname');
+  content = content.replace(/\b__filename(?![\w_])/g, '__filename');
+  
+  // Only prepend shim if we need to add imports or define variables
+  if (imports.length > 0 || dirnameCount > 0 || filenameCount > 0) {
+    content = shimCode + content;
+  }
   
   fs.writeFileSync(outputFile, content);
   
   console.log(`✅ Fixed ${dirnameCount} __dirname and ${filenameCount} __filename references`);
+  console.log(`✅ Added ${imports.length} missing imports`);
+  console.log(`✅ Resolved variable conflicts`);
 } else {
   console.error('❌ Backend build output not found');
   process.exit(1);
