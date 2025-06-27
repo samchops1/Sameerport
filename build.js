@@ -58,36 +58,40 @@ if (fs.existsSync(outputFile)) {
   content = content.replace(/__filename = fileURLToPath\(import\.meta\.url\);/g, '// __filename handled globally');
   content = content.replace(/__dirname2 = path\.dirname\(__filename\);/g, '// __dirname handled globally');
   
-  // Check if url and path imports already exist
+  // Check if imports already exist in the bundled code
   const hasUrlImport = content.includes('import { fileURLToPath } from "url"') || content.includes("import { fileURLToPath } from 'url'");
   const hasPathImport = content.includes('import { dirname } from "path"') || content.includes("import { dirname } from 'path'");
   
-  // Create imports only if they don't exist
-  let imports = [];
-  if (!hasUrlImport) {
-    imports.push('import { fileURLToPath } from "url";');
-  }
-  if (!hasPathImport) {
-    imports.push('import { dirname } from "path";');
-  }
-  
-  // Create the shim code
-  const shimCode = `// ES Module compatibility for __dirname and __filename
-${imports.join('\n')}${imports.length > 0 ? '\n' : ''}
-// Global __dirname and __filename for the entire module
+  // If imports already exist, just add the variable definitions at the top
+  if (hasUrlImport && hasPathImport) {
+    const shimCode = `// ES Module compatibility for __dirname and __filename
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 `;
+    content = shimCode + content;
+  } else {
+    // Add missing imports and definitions
+    let imports = [];
+    if (!hasUrlImport) {
+      imports.push('import { fileURLToPath } from "url";');
+    }
+    if (!hasPathImport) {
+      imports.push('import { dirname } from "path";');
+    }
+    
+    const shimCode = `// ES Module compatibility for __dirname and __filename
+${imports.join('\n')}
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
-  // Replace remaining __dirname and __filename references with our global ones
-  content = content.replace(/\b__dirname(?![\w_])/g, '__dirname');
-  content = content.replace(/\b__filename(?![\w_])/g, '__filename');
-  
-  // Only prepend shim if we need to add imports or define variables
-  if (imports.length > 0 || dirnameCount > 0 || filenameCount > 0) {
+`;
     content = shimCode + content;
   }
+  
+  // Replace remaining __dirname and __filename references
+  content = content.replace(/\b__dirname(?![\w_])/g, '__dirname');
+  content = content.replace(/\b__filename(?![\w_])/g, '__filename');
   
   fs.writeFileSync(outputFile, content);
   
