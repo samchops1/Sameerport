@@ -309,20 +309,23 @@ export default function LiveAvatarSection() {
         } catch (error) {
           console.error("Error parsing stream message:", error);
           // Try to handle raw text messages
-          if (typeof data === 'string' && data.trim()) {
-            const avatarMessage: ChatMessage = {
-              id: `avatar_${Date.now()}`,
-              message: data.trim(),
-              sender: "avatar",
-              timestamp: new Date()
-            };
-            setChatHistory(prev => [...prev, avatarMessage]);
+          if (typeof data === 'string' && data.length > 0) {
+            const trimmedData = data.trim();
+            if (trimmedData) {
+              const avatarMessage: ChatMessage = {
+                id: `avatar_${Date.now()}`,
+                message: trimmedData,
+                sender: "avatar",
+                timestamp: new Date()
+              };
+              setChatHistory(prev => [...prev, avatarMessage]);
+            }
           }
         }
       });
 
       // Handle data channel messages (alternative method)
-      client.on("channel-message", (uid, data) => {
+      client.on("channel-message", (uid: number, data: any) => {
         console.log("Received channel message:", { uid, data });
       });
 
@@ -459,8 +462,7 @@ export default function LiveAvatarSection() {
             Live AI Avatar Chat
           </h2>
           <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            Experience cutting-edge AI avatar technology for interactive career conversations. 
-            This prototype demonstrates real-time video streaming integration with professional AI assistance.
+            Thinking of hiring me? See if I'd be a good fit with a quick chat with my AI Avatar.
           </p>
         </motion.div>
 
