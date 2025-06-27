@@ -151,3 +151,6 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - June 27, 2025: Updated live avatar section messaging to focus on hiring evaluation: "Thinking of hiring me? See if I'd be a good fit with a quick chat with my AI Avatar"
 - June 27, 2025: Fixed connection status display to show "Connected - Avatar Active" when video stream is playing despite local device errors
 - June 27, 2025: Fixed placeholder text "Avatar will appear here" to properly disappear when avatar video stream starts playing
+- June 27, 2025: Fixed ES module deployment issues by creating custom esbuild configuration with proper __dirname compatibility
+- June 27, 2025: Resolved "Application is configured as ES module but uses CommonJS syntax" deployment error
+- June 27, 2025: Created comprehensive build script (build.js) that handles both frontend and backend builds with ES module support
