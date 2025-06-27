@@ -15,13 +15,8 @@ await esbuild({
   outdir: 'dist',
   packages: 'external',
   target: 'node18',
-  // Banner to inject ES module compatibility at the top of the bundle
-  banner: {
-    js: `import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);`
-  }
+  // Simply remove the duplicate imports by not adding a banner
+  // The server/vite.ts already has the correct ES module compatibility
 });
 
 console.log('✅ Build completed successfully!');
