@@ -50,11 +50,13 @@ if (fs.existsSync(outputFile)) {
   const dirnameCount = (content.match(/\b__dirname\b/g) || []).length;
   const filenameCount = (content.match(/\b__filename\b/g) || []).length;
   
-  // Fix variable conflicts by renaming problematic declarations
-  content = content.replace(/var __filename,/g, 'var ___filename_local,');
-  content = content.replace(/var __dirname2,/g, 'var ___dirname_local,');
-  content = content.replace(/__filename = fileURLToPath\(import\.meta\.url\);/g, '___filename_local = fileURLToPath(import.meta.url);');
-  content = content.replace(/__dirname2 = path\.dirname\(__filename\);/g, '___dirname_local = path.dirname(___filename_local);');
+  // Remove problematic variable declarations and assignments
+  content = content.replace(/var __filename,/g, 'var');
+  content = content.replace(/var __dirname2,/g, 'var');
+  content = content.replace(/,\s*__filename,/g, ',');
+  content = content.replace(/,\s*__dirname2,/g, ',');
+  content = content.replace(/__filename = fileURLToPath\(import\.meta\.url\);/g, '// __filename handled globally');
+  content = content.replace(/__dirname2 = path\.dirname\(__filename\);/g, '// __dirname handled globally');
   
   // Check if url and path imports already exist
   const hasUrlImport = content.includes('import { fileURLToPath } from "url"') || content.includes("import { fileURLToPath } from 'url'");
