@@ -340,24 +340,33 @@ export default function LiveAvatarSection() {
         session.credentials.agora_uid
       );
 
-      // Create and publish local tracks
-      if (isVideoEnabled) {
-        const videoTrack = await AgoraRTC.createCameraVideoTrack();
-        localVideoTrackRef.current = videoTrack;
-        if (localVideoRef.current) {
-          videoTrack.play(localVideoRef.current);
+      // Create and publish local tracks (optional for avatar-only sessions)
+      try {
+        if (isVideoEnabled) {
+          const videoTrack = await AgoraRTC.createCameraVideoTrack();
+          localVideoTrackRef.current = videoTrack;
+          if (localVideoRef.current) {
+            videoTrack.play(localVideoRef.current);
+          }
+          await client.publish(videoTrack);
         }
-        await client.publish(videoTrack);
+      } catch (videoError) {
+        console.log("Local video not available, continuing with avatar-only session");
+        setIsVideoEnabled(false);
       }
 
-      if (isAudioEnabled) {
-        const audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
-        localAudioTrackRef.current = audioTrack;
-        await client.publish(audioTrack);
+      try {
+        if (isAudioEnabled) {
+          const audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
+          localAudioTrackRef.current = audioTrack;
+          await client.publish(audioTrack);
+        }
+      } catch (audioError) {
+        console.log("Local audio not available, continuing with avatar session");
       }
 
       setIsConnected(true);
-      setConnectionStatus("Connected");
+      setConnectionStatus("Connected - Avatar Ready");
     } catch (error) {
       console.error("Failed to initialize Agora client:", error);
       setConnectionStatus("Connection failed");
