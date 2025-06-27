@@ -9,11 +9,20 @@ build({
   outdir: 'dist',
   packages: 'external',
   target: 'node18',
-  // Banner to inject ES module compatibility at the top of the bundle
+  // Use string replacement for __dirname and __filename
+  define: {
+    '__dirname': 'import.meta.dirname',
+    '__filename': 'import.meta.filename'
+  },
+  // Inject compatibility for older Node.js versions
   banner: {
     js: `import { fileURLToPath } from 'url';
 import { dirname } from 'path';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);`
+if (!import.meta.dirname) {
+  import.meta.dirname = dirname(fileURLToPath(import.meta.url));
+}
+if (!import.meta.filename) {
+  import.meta.filename = fileURLToPath(import.meta.url);
+}`
   }
 }).catch(() => process.exit(1));
