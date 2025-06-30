@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+
 // Fast build script optimized for deployment
 import { build as viteBuild } from 'vite';
 import { build as esbuild } from 'esbuild';

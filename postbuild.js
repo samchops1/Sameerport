@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Post-build script to fix ES module compatibility issues
 import fs from 'fs';
 import path from 'path';

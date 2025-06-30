@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+
 // Direct deployment fix for ES module compatibility
 import { execSync } from 'child_process';
 import fs from 'fs';

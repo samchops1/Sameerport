@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+
 import { build } from 'esbuild';
 import fs from 'fs';
 
