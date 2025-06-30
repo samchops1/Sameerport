@@ -115,19 +115,26 @@ try {
     minify: false,
     sourcemap: false,
     banner: {
-      js: `// ES Module compatibility
-const __filename = import.meta.url;
-const __dirname = new URL('.', import.meta.url).pathname;
-globalThis.__dirname = __dirname;
-globalThis.__filename = __filename;`
+      js: `// ES Module compatibility - safe global setup
+if (typeof globalThis.__dirname === 'undefined') {
+  globalThis.__dirname = new URL('.', import.meta.url).pathname;
+  globalThis.__filename = import.meta.url;
+}`
     }
   });
 
-  // Fix any remaining __dirname issues
+  // Fix any remaining __dirname issues with safer regex
   console.log('🔧 Applying ES module compatibility fixes...');
   let content = fs.readFileSync('dist/index.js', 'utf8');
-  content = content.replace(/(?<!globalThis\.)(?<!const\s+)__dirname(?!\w)/g, 'globalThis.__dirname');
-  content = content.replace(/(?<!globalThis\.)(?<!const\s+)__filename(?!\w)/g, 'globalThis.__filename');
+  
+  // Fix problematic variable declarations
+  content = content.replace(/var globalThis\.__filename/g, 'var __filename');
+  content = content.replace(/var globalThis\.__dirname/g, 'var __dirname');
+  
+  // Replace remaining __dirname and __filename references
+  content = content.replace(/\b__dirname\b(?![\w\.])/g, 'globalThis.__dirname');
+  content = content.replace(/\b__filename\b(?![\w\.])/g, 'globalThis.__filename');
+  
   fs.writeFileSync('dist/index.js', content);
 
   // Create production package.json
