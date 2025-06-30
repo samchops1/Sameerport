@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+
 // Pre-build script to prepare esbuild with ES module compatibility
 import fs from 'fs';
 
