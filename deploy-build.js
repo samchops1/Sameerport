@@ -1,50 +1,26 @@
-#!/usr/bin/env node
-import { build } from 'esbuild';
-import fs from 'fs';
+// CommonJS wrapper for ES module build script
+const { spawn } = require('child_process');
+const path = require('path');
 
-console.log('Creating deployment build...');
+console.log('🚀 Starting deployment build wrapper...');
 
-// Clean build directory
-if (fs.existsSync('dist')) {
-  fs.rmSync('dist', { recursive: true, force: true });
-}
-fs.mkdirSync('dist', { recursive: true });
+// Execute the ES module build script
+const buildProcess = spawn('node', ['build.js'], {
+  stdio: 'inherit',
+  cwd: process.cwd()
+});
 
-// Build with esbuild - keep all packages external to avoid import conflicts
-await build({
-  entryPoints: ['server/index.ts'],
-  bundle: true,
-  platform: 'node',
-  format: 'esm',
-  outfile: 'dist/index.js',
-  packages: 'external',
-  target: 'node20',
-  minify: false,
-  banner: {
-    js: `import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);`
+buildProcess.on('close', (code) => {
+  if (code === 0) {
+    console.log('✅ Build completed successfully');
+    process.exit(0);
+  } else {
+    console.error('❌ Build failed with exit code:', code);
+    process.exit(code);
   }
 });
 
-// Read and fix the built file
-let content = fs.readFileSync('dist/index.js', 'utf8');
-
-// Replace __dirname usage with our defined variables
-content = content.replace(/\bprocess\.cwd\(\)/g, '__dirname');
-
-fs.writeFileSync('dist/index.js', content);
-
-// Create production package.json
-const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-fs.writeFileSync('dist/package.json', JSON.stringify({
-  name: pkg.name,
-  version: pkg.version,
-  type: "module",
-  main: "index.js",
-  engines: { "node": ">=20.0.0" },
-  dependencies: pkg.dependencies
-}, null, 2));
-
-console.log('Deployment build completed');
+buildProcess.on('error', (error) => {
+  console.error('❌ Failed to start build process:', error.message);
+  process.exit(1);
+});

@@ -1,5 +1,4 @@
 
-#!/usr/bin/env node
 import { build as esbuild } from 'esbuild';
 import fs from 'fs';
 import { execSync } from 'child_process';
