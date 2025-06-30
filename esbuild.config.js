@@ -1,40 +1,49 @@
 
+
 import { build } from 'esbuild';
 import fs from 'fs';
 
-console.log('Building for deployment with ES module compatibility...');
+console.log('Building for deployment with clean ES module compatibility...');
 
+// Clean any existing dist
+if (fs.existsSync('dist')) {
+  fs.rmSync('dist', { recursive: true, force: true });
+}
+fs.mkdirSync('dist', { recursive: true });
+
+// Build without any banner to avoid import conflicts
 await build({
   entryPoints: ['server/index.ts'],
   bundle: true,
   platform: 'node',
   format: 'esm',
-  outfile: 'dist/index.js',
+  outfile: 'dist/server-bundle.js',
   packages: 'external',
   target: 'node20',
   minify: false,
-  banner: {
-    js: `// ES Module compatibility for __dirname and __filename
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// Make available globally for any remaining references
-globalThis.__dirname = __dirname;
-globalThis.__filename = __filename;
-`
+  define: {
+    '__dirname': 'globalThis.__dirname',
+    '__filename': 'globalThis.__filename'
   }
 });
 
-// Post-process to fix any remaining __dirname references
-let content = fs.readFileSync('dist/index.js', 'utf8');
+// Create a clean entry point that sets up ES module compatibility
+const entryPoint = `// Clean ES Module Entry Point
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 
-// Replace any remaining problematic __dirname references
-content = content.replace(/(?<!global\w*\.|import\.meta\.)\b__dirname\b/g, 'globalThis.__dirname');
-content = content.replace(/(?<!global\w*\.|import\.meta\.)\b__filename\b/g, 'globalThis.__filename');
+// Set up global compatibility
+globalThis.__filename = fileURLToPath(import.meta.url);
+globalThis.__dirname = dirname(globalThis.__filename);
 
-fs.writeFileSync('dist/index.js', content);
+// Import and run the server
+import('./server-bundle.js').catch(error => {
+  console.error('Server startup failed:', error);
+  process.exit(1);
+});
+`;
 
-console.log('✅ Backend build completed with ES module compatibility');
+fs.writeFileSync('dist/index.js', entryPoint);
+
+console.log('✅ Clean deployment build completed');
+
