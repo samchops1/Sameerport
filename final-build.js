@@ -79,62 +79,58 @@ try {
     sourcemap: false
   });
 
-  // Post-process the build to fix all ES module issues
+  // Post-process the build to fix all ES module issues comprehensively
   console.log('🔧 Applying comprehensive ES module fixes...');
   let content = fs.readFileSync('dist/index.js', 'utf8');
   
-  // Completely reconstruct the file to fix all issues
+  // Apply careful regex replacements to fix conflicts without breaking syntax
   const lines = content.split('\n');
   const processedLines = [];
-  let skipNextLines = 0;
   
-  for (let i = 0; i < lines.length; i++) {
-    if (skipNextLines > 0) {
-      skipNextLines--;
+  for (let line of lines) {
+    // Skip duplicate imports
+    if (line.trim().match(/^import\s+\{[^}]*fileURLToPath[^}]*\}\s+from\s+["']url["'];?\s*$/) ||
+        line.trim().match(/^import\s+\{[^}]*dirname[^}]*\}\s+from\s+["']path["'];?\s*$/) ||
+        line.trim().match(/^import\s+.*path.*from\s+["']path["'];?\s*$/)) {
       continue;
     }
     
-    const line = lines[i];
-    const trimmed = line.trim();
-    
-    // Skip duplicate or problematic import statements
-    if (trimmed.startsWith('import ') && (
-        trimmed.includes('fileURLToPath') || 
-        trimmed.includes('dirname')
-    )) {
+    // Skip problematic variable declarations
+    if (line.includes('var __filename') || line.includes('var __dirname2')) {
       continue;
     }
     
-    // Fix variable declarations that cause conflicts
-    if (trimmed.includes('var __filename, __dirname2')) {
-      processedLines.push(line.replace('var __filename, __dirname2', 'var __dirname2'));
+    // Skip problematic assignments
+    if (line.includes('__filename') && line.includes('= fileURLToPath')) {
+      continue;
+    }
+    if (line.includes('__dirname2') && line.includes('= path.dirname')) {
       continue;
     }
     
-    // Skip problematic __filename assignments
-    if (trimmed.includes('__filename = fileURLToPath(import.meta.url)')) {
-      continue;
-    }
+    // Fix numbered imports
+    line = line.replace(/fileURLToPath\d+/g, 'fileURLToPath');
+    line = line.replace(/path\d+\./g, 'path.');
+    line = line.replace(/import\s+path\d+\s+from\s+["']path["'];?/g, '');
     
-    // Fix __dirname2 assignments
-    if (trimmed.includes('__dirname2 = path.dirname(__filename)')) {
-      processedLines.push(line.replace('__dirname2 = path.dirname(__filename)', '__dirname2 = import.meta.dirname || (() => { const { fileURLToPath } = require("url"); const { dirname } = require("path"); return dirname(fileURLToPath(import.meta.url)); })()'));
-      continue;
-    }
-    
-    // Replace __dirname2 with proper ES module equivalent
-    if (line.includes('__dirname2')) {
-      processedLines.push(line.replace(/\b__dirname2\b/g, '(import.meta.dirname || (() => { const { fileURLToPath } = require("url"); const { dirname } = require("path"); return dirname(fileURLToPath(import.meta.url)); })())'));
-      continue;
+    // Only replace __dirname/__filename when they're being used, not declared
+    if (!line.includes('var ') && !line.includes('= path.dirname') && !line.includes('= fileURLToPath')) {
+      line = line.replace(/\b__dirname2\b/g, '(import.meta.dirname || dirname(fileURLToPath(import.meta.url)))');
+      line = line.replace(/\b__dirname\b/g, '(import.meta.dirname || dirname(fileURLToPath(import.meta.url)))');
+      line = line.replace(/\b__filename2\b/g, '(import.meta.filename || fileURLToPath(import.meta.url))');
+      line = line.replace(/\b__filename\b/g, '(import.meta.filename || fileURLToPath(import.meta.url))');
     }
     
     processedLines.push(line);
   }
   
+  content = processedLines.join('\n');
+  
   // Create final content with proper ES module header
   const finalContent = `// ES Module compatibility
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import path from 'path';
 
 // ES module polyfills for Node.js compatibility
 if (typeof import.meta.dirname === 'undefined') {
@@ -144,7 +140,7 @@ if (typeof import.meta.filename === 'undefined') {
   import.meta.filename = fileURLToPath(import.meta.url);
 }
 
-${processedLines.join('\n')}`;
+${content}`;
 
   fs.writeFileSync('dist/index.js', finalContent);
 
