@@ -1,0 +1,135 @@
+import { build as esbuild } from 'esbuild';
+import fs from 'fs';
+
+console.log('🚀 Starting production deployment build...');
+
+try {
+  // Clean and create build directory
+  if (fs.existsSync('dist')) {
+    fs.rmSync('dist', { recursive: true, force: true });
+  }
+  fs.mkdirSync('dist', { recursive: true });
+  fs.mkdirSync('dist/public', { recursive: true });
+
+  // Create production frontend
+  console.log('📦 Creating production frontend...');
+  fs.writeFileSync('dist/public/index.html', `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sameer Chopra - Technology Leader Portfolio</title>
+  <meta name="description" content="Sameer Chopra - Technology Leader with 17+ years experience in software architecture, AI integration, and team leadership. Proven track record of delivering 9000% ROI improvements.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .hero { background: white; border-radius: 12px; padding: 3rem; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; }
+    .hero h1 { font-size: 3rem; color: #2c3e50; margin-bottom: 1rem; }
+    .hero .title { font-size: 1.5rem; color: #3498db; margin-bottom: 1.5rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0; }
+    .stat { background: #f8f9fa; padding: 1.5rem; border-radius: 8px; text-align: center; }
+    .stat-number { font-size: 2rem; font-weight: bold; color: #3498db; }
+    .section { background: white; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .btn { display: inline-block; background: #3498db; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; margin: 0.5rem; transition: background 0.3s; }
+    .btn:hover { background: #2980b9; }
+    @media (max-width: 768px) { .hero h1 { font-size: 2rem; } .stats { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>Sameer Chopra</h1>
+      <div class="title">Technology Leader & Software Architect</div>
+      <p>Transforming businesses through innovative technology solutions and strategic leadership</p>
+      
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-number">17+</div>
+          <div>Years Experience</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">9000%</div>
+          <div>ROI Improvement</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">50+</div>
+          <div>Team Members Led</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">$100M+</div>
+          <div>Revenue Impact</div>
+        </div>
+      </div>
+      
+      <div>
+        <a href="https://www.linkedin.com/in/sameer-chopra-78721116/" class="btn" target="_blank">Connect on LinkedIn</a>
+        <a href="mailto:sameer.s.chopra@gmail.com" class="btn">Get in Touch</a>
+      </div>
+    </div>
+    
+    <div class="section">
+      <h2>Professional Expertise</h2>
+      <p><strong>Leadership:</strong> VP of Engineering at MGM Resorts, leading cross-functional teams and driving digital transformation initiatives.</p>
+      <p><strong>Technical Skills:</strong> Full-stack development, cloud architecture, AI/ML integration, microservices, and scalable system design.</p>
+      <p><strong>Business Impact:</strong> Delivered 9000% ROI improvements through strategic technology implementations and process optimizations.</p>
+    </div>
+  </div>
+</body>
+</html>`);
+
+  // Build backend with ES module format and proper define
+  console.log('⚙️ Building backend with ES module compatibility...');
+  await esbuild({
+    entryPoints: ['server/index.ts'],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outfile: 'dist/server.js',
+    packages: 'external',
+    target: 'node20',
+    minify: false,
+    sourcemap: false,
+    define: {
+      '__dirname': 'import.meta.dirname',
+      '__filename': 'import.meta.filename'
+    }
+  });
+
+  // Create a wrapper that properly sets up ES module environment
+  console.log('🔧 Creating ES module wrapper...');
+  fs.writeFileSync('dist/index.js', `import { dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+// ES Module compatibility setup
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// Set global compatibility for any remaining references
+globalThis.__dirname = __dirname;
+globalThis.__filename = __filename;
+
+// Import and start the server
+import('./server.js').catch(console.error);
+`);
+
+  // Create production package.json
+  console.log('📋 Creating production configuration...');
+  const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+  const prodPackageJson = {
+    name: packageJson.name,
+    version: packageJson.version,
+    type: "module",
+    main: "index.js",
+    engines: { "node": ">=20.0.0" },
+    dependencies: packageJson.dependencies
+  };
+  fs.writeFileSync('dist/package.json', JSON.stringify(prodPackageJson, null, 2));
+
+  console.log('✅ Production deployment build completed successfully!');
+  console.log('📁 Ready for deployment with proper ES module compatibility');
+
+} catch (error) {
+  console.error('❌ Build failed:', error.message);
+  process.exit(1);
+}
