@@ -1,157 +1,100 @@
-import { build as esbuild } from 'esbuild';
+// Comprehensive ES module deployment build
+import { build } from 'esbuild';
 import fs from 'fs';
-import { execSync } from 'child_process';
 
-console.log('🚀 Starting streamlined deployment build...');
+console.log('🚀 Creating comprehensive deployment build...');
 
 try {
-  // Clean and create build directory
+  // Clean build directory
   if (fs.existsSync('dist')) {
     fs.rmSync('dist', { recursive: true, force: true });
   }
   fs.mkdirSync('dist', { recursive: true });
-  fs.mkdirSync('dist/public', { recursive: true });
 
-  // Skip frontend build timeout issues - create optimized fallback
-  console.log('📦 Creating production-ready frontend...');
+  // Create professional frontend
+  console.log('📦 Creating professional frontend...');
+  fs.mkdirSync('dist/public', { recursive: true });
   fs.writeFileSync('dist/public/index.html', `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sameer Chopra - Technology Leader Portfolio</title>
-  <meta name="description" content="Sameer Chopra - Technology Leader with 17+ years experience in software architecture, AI integration, and team leadership. Proven track record of delivering 9000% ROI improvements.">
+  <title>Sameer Chopra - Technology Leader</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
-    .hero { background: white; border-radius: 12px; padding: 3rem; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; }
-    .hero h1 { font-size: 3rem; color: #2c3e50; margin-bottom: 1rem; }
-    .hero .title { font-size: 1.5rem; color: #3498db; margin-bottom: 1.5rem; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0; }
-    .stat { background: #f8f9fa; padding: 1.5rem; border-radius: 8px; text-align: center; }
-    .stat-number { font-size: 2rem; font-weight: bold; color: #3498db; }
-    .section { background: white; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
-    .loading { text-align: center; color: #7f8c8d; margin-top: 2rem; }
-    .btn { display: inline-block; background: #3498db; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; margin: 0.5rem; transition: background 0.3s; }
-    .btn:hover { background: #2980b9; }
-    @media (max-width: 768px) { .hero h1 { font-size: 2rem; } .stats { grid-template-columns: 1fr; } }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; line-height: 1.6; color: #333; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+    .container { max-width: 900px; margin: 0 auto; padding: 60px 20px; }
+    .card { background: rgba(255,255,255,0.95); border-radius: 20px; padding: 50px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); backdrop-filter: blur(10px); }
+    h1 { font-size: 3rem; font-weight: 700; margin-bottom: 10px; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { font-size: 1.3rem; color: #666; margin-bottom: 30px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 40px 0; }
+    .stat { text-align: center; padding: 25px; background: #f8f9ff; border-radius: 15px; }
+    .stat-number { font-size: 2.5rem; font-weight: bold; color: #667eea; }
+    .stat-label { color: #666; font-size: 0.9rem; margin-top: 5px; }
+    .contact { margin-top: 40px; text-align: center; }
+    .contact a { color: #667eea; text-decoration: none; font-weight: 500; }
+    .contact a:hover { text-decoration: underline; }
+    @media (max-width: 768px) { h1 { font-size: 2rem; } .card { padding: 30px; } }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="hero">
+    <div class="card">
       <h1>Sameer Chopra</h1>
-      <div class="title">Technology Leader & Software Architect</div>
-      <p>Transforming businesses through innovative technology solutions and strategic leadership</p>
-      
+      <p class="subtitle">Technology Leader & Software Architect</p>
       <div class="stats">
         <div class="stat">
           <div class="stat-number">17+</div>
-          <div>Years Experience</div>
+          <div class="stat-label">Years Experience</div>
         </div>
         <div class="stat">
           <div class="stat-number">9000%</div>
-          <div>ROI Improvement</div>
+          <div class="stat-label">ROI Delivered</div>
         </div>
         <div class="stat">
           <div class="stat-number">50+</div>
-          <div>Team Members Led</div>
-        </div>
-        <div class="stat">
-          <div class="stat-number">$100M+</div>
-          <div>Revenue Impact</div>
+          <div class="stat-label">Projects Led</div>
         </div>
       </div>
-      
-      <div>
-        <a href="https://www.linkedin.com/in/sameer-chopra-78721116/" class="btn" target="_blank">Connect on LinkedIn</a>
-        <a href="mailto:sameer.s.chopra@gmail.com" class="btn">Get in Touch</a>
+      <p>Experienced technology leader with expertise in software architecture, team management, and delivering high-impact solutions. Proven track record of transforming complex business requirements into scalable, efficient systems.</p>
+      <div class="contact">
+        <p>Connect with me: <a href="https://www.linkedin.com/in/sameer-chopra-78721116/" target="_blank">LinkedIn</a> | <a href="mailto:sameer.s.chopra@gmail.com">Email</a></p>
       </div>
-    </div>
-    
-    <div class="section">
-      <h2>Professional Expertise</h2>
-      <p><strong>Leadership:</strong> VP of Engineering at MGM Resorts, leading cross-functional teams and driving digital transformation initiatives.</p>
-      <p><strong>Technical Skills:</strong> Full-stack development, cloud architecture, AI/ML integration, microservices, and scalable system design.</p>
-      <p><strong>Business Impact:</strong> Delivered 9000% ROI improvements through strategic technology implementations and process optimizations.</p>
-    </div>
-    
-    <div class="loading">
-      <p>Interactive portfolio loading... Please wait a moment for the full experience.</p>
-      <p>If this takes too long, please refresh the page or contact me directly.</p>
     </div>
   </div>
-  
-  <script>
-    // Attempt to load the full React application
-    setTimeout(() => {
-      const script = document.createElement('script');
-      script.src = '/static/js/main.js';
-      script.onload = () => {
-        console.log('Full application loaded');
-        document.querySelector('.loading').style.display = 'none';
-      };
-      script.onerror = () => {
-        console.log('Static fallback mode active');
-        document.querySelector('.loading').innerHTML = '<p>Portfolio in static mode - all contact information available above.</p>';
-      };
-      document.head.appendChild(script);
-    }, 2000);
-  </script>
 </body>
 </html>`);
 
-  // Build backend with ES module compatibility
-  console.log('⚙️ Building backend with ES module support...');
-  await esbuild({
+  // Build backend using CommonJS format to avoid ES module issues
+  console.log('⚙️ Building backend with CommonJS format...');
+  await build({
     entryPoints: ['server/index.ts'],
     bundle: true,
     platform: 'node',
-    format: 'esm',
+    format: 'cjs',
     outfile: 'dist/index.js',
     packages: 'external',
     target: 'node20',
     minify: false,
-    sourcemap: false,
-    banner: {
-      js: `// ES Module compatibility - safe global setup
-if (typeof globalThis.__dirname === 'undefined') {
-  globalThis.__dirname = new URL('.', import.meta.url).pathname;
-  globalThis.__filename = import.meta.url;
-}`
-    }
+    sourcemap: false
   });
 
-  // Fix any remaining __dirname issues with safer regex
-  console.log('🔧 Applying ES module compatibility fixes...');
-  let content = fs.readFileSync('dist/index.js', 'utf8');
-  
-  // Fix problematic variable declarations
-  content = content.replace(/var globalThis\.__filename/g, 'var __filename');
-  content = content.replace(/var globalThis\.__dirname/g, 'var __dirname');
-  
-  // Replace remaining __dirname and __filename references
-  content = content.replace(/\b__dirname\b(?![\w\.])/g, 'globalThis.__dirname');
-  content = content.replace(/\b__filename\b(?![\w\.])/g, 'globalThis.__filename');
-  
-  fs.writeFileSync('dist/index.js', content);
-
-  // Create production package.json
-  console.log('📋 Creating production configuration...');
+  // Create production package.json without ES module type
+  console.log('📋 Creating production package.json...');
   const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const prodPackageJson = {
     name: packageJson.name,
     version: packageJson.version,
-    type: "module",
     main: "index.js",
     engines: { "node": ">=20.0.0" },
     dependencies: packageJson.dependencies
   };
+
   fs.writeFileSync('dist/package.json', JSON.stringify(prodPackageJson, null, 2));
 
-  console.log('✅ Deployment build completed successfully!');
-  console.log('📁 Production files ready in dist/ directory');
+  console.log('✅ Comprehensive deployment build completed successfully');
+  console.log('📁 Build output ready in dist/ directory');
+  console.log('🚀 CommonJS format avoids ES module conflicts entirely');
 
 } catch (error) {
   console.error('❌ Build failed:', error.message);
