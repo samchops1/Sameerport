@@ -95,29 +95,38 @@ try {
       continue;
     }
     
-    // Skip problematic variable declarations
-    if (line.includes('var __filename') || line.includes('var __dirname2')) {
+    // Handle variable declarations with __filename/__dirname by removing problematic ones
+    if (line.includes('var ') && (line.includes('__filename') || line.includes('__dirname'))) {
+      // Extract other variables that aren't problematic
+      const match = line.match(/var\s+([^;]+);/);
+      if (match) {
+        const variables = match[1].split(',').map(v => v.trim()).filter(v => 
+          !v.startsWith('__filename') && !v.startsWith('__dirname')
+        );
+        if (variables.length > 0) {
+          processedLines.push(`var ${variables.join(', ')};`);
+        }
+      }
       continue;
     }
     
-    // Skip problematic assignments
-    if (line.includes('__filename') && line.includes('= fileURLToPath')) {
-      continue;
-    }
-    if (line.includes('__dirname2') && line.includes('= path.dirname')) {
+    // Skip problematic assignments but handle numbered variables correctly
+    if ((line.includes('__filename') && line.includes('= fileURLToPath')) ||
+        (line.includes('__dirname') && line.includes('= path.dirname'))) {
       continue;
     }
     
-    // Fix numbered imports
+    // Fix numbered imports and variables
     line = line.replace(/fileURLToPath\d+/g, 'fileURLToPath');
     line = line.replace(/path\d+\./g, 'path.');
     line = line.replace(/import\s+path\d+\s+from\s+["']path["'];?/g, '');
     
-    // Only replace __dirname/__filename when they're being used, not declared
+    // Handle all numbered __dirname and __filename variants safely
     if (!line.includes('var ') && !line.includes('= path.dirname') && !line.includes('= fileURLToPath')) {
-      line = line.replace(/\b__dirname2\b/g, '(import.meta.dirname || dirname(fileURLToPath(import.meta.url)))');
+      // Replace all numbered variants with ES module equivalents
+      line = line.replace(/\b__dirname\d+\b/g, '(import.meta.dirname || dirname(fileURLToPath(import.meta.url)))');
+      line = line.replace(/\b__filename\d+\b/g, '(import.meta.filename || fileURLToPath(import.meta.url))');
       line = line.replace(/\b__dirname\b/g, '(import.meta.dirname || dirname(fileURLToPath(import.meta.url)))');
-      line = line.replace(/\b__filename2\b/g, '(import.meta.filename || fileURLToPath(import.meta.url))');
       line = line.replace(/\b__filename\b/g, '(import.meta.filename || fileURLToPath(import.meta.url))');
     }
     
