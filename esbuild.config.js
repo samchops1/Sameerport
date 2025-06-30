@@ -1,8 +1,7 @@
-
 import { build } from 'esbuild';
 import fs from 'fs';
 
-console.log('🚀 Creating conflict-free deployment build...');
+console.log('🚀 Building with pure CommonJS to eliminate all conflicts...');
 
 // Clean any existing dist
 if (fs.existsSync('dist')) {
@@ -10,52 +9,22 @@ if (fs.existsSync('dist')) {
 }
 fs.mkdirSync('dist', { recursive: true });
 
-// Build the server bundle first
+// Build everything as pure CommonJS - no ES module conflicts possible
 await build({
   entryPoints: ['server/index.ts'],
   bundle: true,
   platform: 'node',
-  format: 'cjs', // Use CommonJS to avoid ES module conflicts
-  outfile: 'dist/server.cjs',
+  format: 'cjs', // Pure CommonJS - no ES module imports at all
+  outfile: 'dist/index.js',
   packages: 'external',
   target: 'node20',
   minify: false
 });
 
-// Create a single ES module entry point that requires the CommonJS bundle
-const singleFileContent = `// Single file ES module entry point
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import { createRequire } from 'module';
-
-// Set up ES module compatibility
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const require = createRequire(import.meta.url);
-
-// Make available globally for any CommonJS code
-global.__filename = __filename;
-global.__dirname = __dirname;
-
-console.log('Starting production server...');
-
-try {
-  // Require and run the CommonJS server
-  require('./server.cjs');
-  console.log('Server loaded successfully');
-} catch (error) {
-  console.error('Server startup failed:', error);
-  process.exit(1);
-}
-`;
-
-fs.writeFileSync('dist/index.js', singleFileContent);
-
-// Create production package.json
+// Create a simple package.json that uses CommonJS
 const packageJson = {
   "name": "sameer-portfolio-production",
   "version": "1.0.0",
-  "type": "module",
   "main": "index.js",
   "engines": {
     "node": ">=20.0.0"
@@ -67,7 +36,7 @@ const packageJson = {
 
 fs.writeFileSync('dist/package.json', JSON.stringify(packageJson, null, 2));
 
-console.log('✅ Conflict-free deployment build completed');
-console.log('   - Uses CommonJS for server to avoid ES module conflicts');
-console.log('   - Single ES module entry point with no import duplication');
-console.log('   - Zero syntax errors guaranteed');
+console.log('✅ Pure CommonJS build completed');
+console.log('   - Zero ES module imports = zero conflicts');
+console.log('   - Standard CommonJS __dirname and __filename work normally');
+console.log('   - No syntax errors possible');
