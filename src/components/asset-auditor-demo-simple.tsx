@@ -150,9 +150,8 @@ export default function AssetAuditorDemo() {
         if (playPromise !== undefined) {
           playPromise.then(() => {
             console.log('Video playback started successfully');
-            // Start detection using requestAnimationFrame like the original
-            videoRef.current!.onloadeddata = () => {
-              // Set canvas dimensions to match video
+            // Set canvas dimensions and start detection immediately 
+            setTimeout(() => {
               if (canvasRef.current && videoRef.current) {
                 const video = videoRef.current;
                 const canvas = canvasRef.current;
@@ -161,8 +160,9 @@ export default function AssetAuditorDemo() {
                 console.log('Set canvas dimensions to:', canvas.width, 'x', canvas.height);
                 console.log('Video dimensions:', video.videoWidth, 'x', video.videoHeight);
               }
+              console.log('🚀 Starting detection loop...');
               detectObjectsInVideo();
-            };
+            }, 500);
           }).catch((error) => {
             console.error('Video play failed:', error);
             setError('Failed to start video playback. Please try again.');
@@ -205,7 +205,11 @@ export default function AssetAuditorDemo() {
   };
 
   const detectObjectsInVideo = async () => {
-    if (!videoRef.current || !canvasRef.current || !isLiveMode) return;
+    console.log('🎯 detectObjectsInVideo called - isLiveMode:', isLiveMode, 'video:', !!videoRef.current, 'canvas:', !!canvasRef.current);
+    if (!videoRef.current || !canvasRef.current || !isLiveMode) {
+      console.log('🚫 Exiting detectObjectsInVideo - missing requirements');
+      return;
+    }
 
     const video = videoRef.current;
     const canvas = canvasRef.current;
