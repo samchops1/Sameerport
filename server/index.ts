@@ -76,8 +76,8 @@ process.on('unhandledRejection', (reason, promise) => {
       log('Static file serving setup completed');
     }
 
-    // Enhanced port binding with conflict resolution
-    const preferredPort = Number(process.env.PORT) || 5000;
+    // Enhanced port binding with conflict resolution - prioritize port 80 for deployment
+    const preferredPort = Number(process.env.PORT) || (app.get("env") === "production" ? 80 : 5000);
     
     const startServerWithRetry = async (attemptPort: number, maxAttempts: number = 10): Promise<void> => {
       return new Promise((resolve, reject) => {

@@ -81,23 +81,40 @@ async function killPortProcesses(port) {
 
 async function startServer() {
   try {
-    // In production, always try port 5000 first (required for Replit)
-    let targetPort = 5000;
+    // For deployment, prioritize port 80, then fallback to others
+    let targetPort = Number(process.env.PORT) || 80;
     
     if (process.env.NODE_ENV === 'development') {
-      // In development, kill existing processes and find available port
+      // In development, use port 5000 as default
+      targetPort = 5000;
       await killPortProcesses(5000);
       targetPort = await findAvailablePort(5000);
       if (targetPort !== 5000) {
         console.log(\`Port 5000 busy, using port \${targetPort}\`);
       }
     } else {
-      // In production, check if 5000 is available, otherwise use any available port
-      const isAvailable = await isPortAvailable(5000);
+      // In production, try port 80 first for deployment
+      console.log(\`Attempting to bind to port \${targetPort} for deployment...\`);
+      const isAvailable = await isPortAvailable(targetPort);
       if (!isAvailable) {
-        console.log('Port 5000 is busy, finding alternative...');
-        targetPort = await findAvailablePort(5001);
-        console.log(\`Using port \${targetPort} instead\`);
+        console.log(\`Port \${targetPort} is busy, finding alternative...\`);
+        // Try common deployment ports: 80, 8080, 3000, 5000
+        const deploymentPorts = [80, 8080, 3000, 5000, 5001, 5002];
+        let foundPort = false;
+        
+        for (const port of deploymentPorts) {
+          if (await isPortAvailable(port)) {
+            targetPort = port;
+            foundPort = true;
+            console.log(\`Using port \${targetPort} for deployment\`);
+            break;
+          }
+        }
+        
+        if (!foundPort) {
+          targetPort = await findAvailablePort(8000);
+          console.log(\`Using fallback port \${targetPort}\`);
+        }
       }
     }
     
