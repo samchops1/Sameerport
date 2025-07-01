@@ -78,6 +78,8 @@ export default function AssetAuditorDemo() {
   const startLiveDetection = async () => {
     try {
       setError(null);
+      setIsLiveMode(true); // Set this first to show the camera container
+      
       const mediaStream = await navigator.mediaDevices.getUserMedia({ 
         video: { 
           width: { ideal: 640 }, 
@@ -87,24 +89,27 @@ export default function AssetAuditorDemo() {
       });
       
       setStream(mediaStream);
-      setIsLiveMode(true);
       
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
         
-        // Wait for video to load before starting detection
-        videoRef.current.onloadedmetadata = () => {
-          if (videoRef.current) {
-            videoRef.current.play();
-            
-            // Start continuous detection after video is ready
+        // Force play the video
+        const playPromise = videoRef.current.play();
+        
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            console.log('Video playback started successfully');
+            // Start continuous detection after video is playing
             setTimeout(() => {
               detectionIntervalRef.current = setInterval(() => {
                 captureAndAnalyze();
               }, 3000); // Analyze every 3 seconds
-            }, 1000); // Wait 1 second for video to stabilize
-          }
-        };
+            }, 2000); // Wait 2 seconds for video to stabilize
+          }).catch((error) => {
+            console.error('Video play failed:', error);
+            setError('Failed to start video playback. Please try again.');
+          });
+        }
       }
 
     } catch (err) {
@@ -328,7 +333,7 @@ export default function AssetAuditorDemo() {
               ) : (
                 <Button
                   onClick={stopLiveDetection}
-                  className="bg-red-600 hover:bg-red-700"
+                  className="bg-blue-600 hover:bg-blue-700"
                 >
                   <VideoOff className="mr-2 h-4 w-4" />
                   Stop Live Detection
@@ -346,19 +351,28 @@ export default function AssetAuditorDemo() {
 
             {/* Live Camera View */}
             {isLiveMode ? (
-              <div className="relative bg-black rounded-lg overflow-hidden">
+              <div className="relative bg-gray-900 rounded-lg overflow-hidden min-h-[300px] flex items-center justify-center">
                 <video
                   ref={videoRef}
                   autoPlay
                   muted
                   playsInline
-                  className="w-full h-auto max-h-96 object-contain"
+                  className="w-full h-auto max-h-96 object-cover rounded-lg"
+                  style={{ minHeight: '200px' }}
                 />
                 <canvas
                   ref={canvasRef}
                   className="absolute top-0 left-0 w-full h-full pointer-events-none"
                   style={{ mixBlendMode: 'normal' }}
                 />
+                {!stream && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-white text-center">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto mb-2"></div>
+                      <p>Starting camera...</p>
+                    </div>
+                  </div>
+                )}
                 {isAnalyzing && (
                   <div className="absolute top-4 left-4 bg-blue-600 text-white px-3 py-1 rounded-full text-sm flex items-center gap-2">
                     <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
@@ -437,12 +451,12 @@ export default function AssetAuditorDemo() {
             <div className="mt-6 p-4 bg-blue-50 rounded-lg">
               <h4 className="font-semibold text-blue-800 mb-2">Advanced Property Management Features:</h4>
               <ul className="text-sm text-blue-700 space-y-1">
-                <li>• AI-powered HVAC system identification and condition assessment</li>
                 <li>• Automated appliance inventory with model and age detection</li>
                 <li>• Smart maintenance scheduling based on asset condition</li>
                 <li>• Property compliance monitoring and safety assessments</li>
                 <li>• Integration with work order management systems</li>
                 <li>• Tenant satisfaction optimization through proactive maintenance</li>
+                <li>• Real-time asset condition monitoring and reporting</li>
               </ul>
             </div>
           </div>

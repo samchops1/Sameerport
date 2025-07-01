@@ -24,12 +24,12 @@ For each item you detect, provide:
 6. Bounding box coordinates [x, y, width, height] as pixel coordinates relative to image size
 
 Focus especially on:
-- HVAC equipment (AC units, heaters, thermostats, vents)
 - Major appliances (refrigerators, washers, dryers, ovens, microwaves)
 - Plumbing fixtures (sinks, toilets, faucets, showers)
 - Electrical components (outlets, switches, light fixtures)
 - Security equipment (cameras, alarms, locks)
 - Property features (windows, doors, flooring, walls)
+- Furniture and fixtures (cabinets, countertops, lighting)
 
 Respond with a JSON array of objects with this structure:
 {
