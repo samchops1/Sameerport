@@ -256,7 +256,7 @@ export default function AssetAuditorDemo() {
 
     // Continue detection loop
     if (isLiveMode) {
-      requestAnimationFrame(detectObjectsInVideo);
+      animationRef.current = requestAnimationFrame(detectObjectsInVideo);
     }
   };
 
