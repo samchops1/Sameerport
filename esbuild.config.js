@@ -1,9 +1,4 @@
 import { build } from 'esbuild';
-import { fileURLToPath } from 'url';
-import path from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // Build the server with proper ES module compatibility
 build({
@@ -11,20 +6,21 @@ build({
   bundle: true,
   platform: 'node',
   format: 'esm',
-  outdir: 'dist',
+  outfile: 'dist/server.js',
   packages: 'external',
-  define: {
-    // Replace __dirname and __filename with ES module equivalents
-    '__dirname': 'import.meta.dirname',
-    '__filename': 'import.meta.filename'
-  },
   // Inject import.meta polyfills for Node.js compatibility
   banner: {
-    js: `
-import { fileURLToPath } from 'url';
+    js: `import { fileURLToPath } from 'url';
 import path from 'path';
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-`
+const __dirname = path.dirname(__filename);`
+  },
+  define: {
+    // Replace __dirname and __filename with the injected variables
+    '__dirname': '__dirname',
+    '__filename': '__filename'
   }
-}).catch(() => process.exit(1));
+}).catch((error) => {
+  console.error('Build failed:', error);
+  process.exit(1);
+});
