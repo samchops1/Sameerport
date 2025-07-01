@@ -1,0 +1,1096 @@
+This is an ambitious and excellent plan! Building these detailed AI showcases for a portfolio, especially with wireframes and simulated data/integrations, will truly make your profile stand out in the multifamily real estate tech space.
+Given the depth you're asking for, I'll provide a comprehensive outline for each project, including:
+ * Project Title & AI Concept
+ * Problem Solved (Multifamily Context)
+ * User Story(ies)
+ * Core AI Functionality
+ * Simulated Data (What you'd need to create)
+ * Wireframes (Textual description / ASCII art - imagine these in a tool like Figma or Excalidraw)
+ * Technologies
+ * Code Structure & Key Snippets (High-level, pseudo-code/JavaScript)
+ * Hosting Notes (Replit/Vite/General)
+ * Portfolio Description Focus
+General Setup for All Projects (Replit/Vite):
+For Replit, you can simply create a new "HTML, CSS, JS" repl.
+For Vite, you'd typically run npm create vite@latest my-project -- --template vanilla (for vanilla JS) or npm create vite@latest my-react-project -- --template react (if using React/Vue). Then cd my-project && npm install && npm run dev.
+All these will primarily use HTML, CSS, JavaScript (vanilla or with a framework like React/Vue for more complex UIs). TensorFlow.js will be the core AI library for client-side ML.
+Project 1: Object Detection (General AI Showcase)
+Project Title: Intelligent Asset Auditor
+AI Concept: Object Detection (Computer Vision)
+Problem Solved (Multifamily Context):
+Automatically identify and categorize common assets or issues within a property through images. This can assist in property inspections, inventory management, or even identifying potential maintenance needs.
+User Story(ies):
+ * As a property manager, I want to upload an image of a vacant unit so that the system can automatically identify appliances (fridge, oven, washer, dryer) and note their presence.
+ * As a maintenance technician, I want to take a photo of a broken fixture (e.g., sink, light) so the system can identify the object type for faster repair logging.
+Core AI Functionality:
+ * Input: Image (from webcam or file upload).
+ * Processing: Client-side object detection using a pre-trained model (e.g., COCO-SSD from TensorFlow.js).
+ * Output: Bounding boxes around detected objects, with their class labels and confidence scores, overlaid on the input image.
+Simulated Data:
+N/A - This uses a pre-trained general object detection model. You might use sample images of rooms, appliances, or common property elements.
+Wireframes:
++----------------------------------------+
+| Intelligent Asset Auditor              |
+|----------------------------------------|
+| [Webcam Feed / Image Upload Area]      |
+|                                        |
+|   +--------------------------------+   |
+|   |   [Video Stream / Image]       |   |
+|   |   (Overlayed with bounding     |   |
+|   |   boxes and labels)            |   |
+|   +--------------------------------+   |
+|                                        |
+| [ ] Use Webcam   [Upload Image]        |
+|                                        |
+|----------------------------------------|
+| Detected Objects:                      |
+| - Refrigerator (98%)                   |
+| - Oven (95%)                           |
+| - Washer (92%)                         |
+| - Dryer (90%)                          |
+| - Sink (85%)                           |
+|----------------------------------------|
+| [Status Message: "Model loaded, ready"]|
++----------------------------------------+
+
+Technologies:
+ * HTML, CSS, JavaScript
+ * TensorFlow.js
+ * @tensorflow-models/coco-ssd (for the pre-trained object detection model)
+Code Structure & Key Snippets:
+// index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Asset Auditor</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Intelligent Asset Auditor</h1>
+        <div class="video-container">
+            <video id="webcam" autoplay muted playsinline></video>
+            <canvas id="canvas"></canvas>
+            <img id="uploadedImage" style="display: none;">
+        </div>
+        <div class="controls">
+            <button id="startWebcam">Use Webcam</button>
+            <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+            <button id="uploadBtn">Upload Image</button>
+        </div>
+        <div id="status">Loading model...</div>
+        <div class="results">
+            <h2>Detected Objects:</h2>
+            <ul id="objectList"></ul>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+
+// style.css (Basic styling)
+body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background-color: #f0f2f5; margin: 0; }
+.container { background-color: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 600px; }
+.video-container { position: relative; width: 100%; max-width: 580px; height: 400px; margin: 20px auto; border: 1px solid #ccc; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+video, canvas, #uploadedImage { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; } /* Use contain to prevent stretching */
+canvas { z-index: 10; }
+.controls button { margin: 10px; padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 5px; }
+.controls button:hover { background-color: #0056b3; }
+.results { margin-top: 20px; text-align: left; }
+#objectList { list-style: none; padding: 0; }
+#objectList li { padding: 5px 0; border-bottom: 1px dashed #eee; }
+
+// script.js
+const webcam = document.getElementById('webcam');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const startWebcamBtn = document.getElementById('startWebcam');
+const uploadBtn = document.getElementById('uploadBtn');
+const imageUpload = document.getElementById('imageUpload');
+const uploadedImage = document.getElementById('uploadedImage');
+const statusDiv = document.getElementById('status');
+const objectList = document.getElementById('objectList');
+
+let model;
+let videoStream;
+
+async function loadModel() {
+    statusDiv.textContent = 'Loading COCO-SSD model...';
+    model = await cocoSsd.load();
+    statusDiv.textContent = 'Model loaded. Ready to detect!';
+    startWebcamBtn.disabled = false;
+    uploadBtn.disabled = false;
+}
+
+async function startWebcam() {
+    if (videoStream) {
+        videoStream.getTracks().forEach(track => track.stop());
+    }
+    objectList.innerHTML = ''; // Clear previous results
+    uploadedImage.style.display = 'none';
+    webcam.style.display = 'block';
+
+    try {
+        videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        webcam.srcObject = videoStream;
+        webcam.addEventListener('loadeddata', predictWebcam);
+    } catch (err) {
+        console.error('Error accessing webcam:', err);
+        statusDiv.textContent = 'Error accessing webcam. Please allow camera access.';
+    }
+}
+
+let lastDetectionTime = 0;
+const detectionInterval = 100; // ms to limit detections
+
+async function predictWebcam() {
+    if (model && webcam.srcObject) {
+        const now = Date.now();
+        if (now - lastDetectionTime > detectionInterval) {
+            lastDetectionTime = now;
+
+            const predictions = await model.detect(webcam);
+            drawPredictions(predictions, webcam);
+        }
+        requestAnimationFrame(predictWebcam);
+    }
+}
+
+async function handleImageUpload(event) {
+    if (videoStream) { // Stop webcam if active
+        videoStream.getTracks().forEach(track => track.stop());
+        webcam.srcObject = null;
+        webcam.style.display = 'none';
+    }
+    objectList.innerHTML = ''; // Clear previous results
+    canvas.width = 0; // Clear canvas
+    canvas.height = 0;
+
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            uploadedImage.src = e.target.result;
+            uploadedImage.style.display = 'block';
+
+            uploadedImage.onload = async () => {
+                const predictions = await model.detect(uploadedImage);
+                drawPredictions(predictions, uploadedImage);
+            };
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function drawPredictions(predictions, sourceElement) {
+    const aspectRatio = sourceElement.naturalWidth / sourceElement.naturalHeight;
+    let displayWidth = sourceElement.clientWidth;
+    let displayHeight = sourceElement.clientHeight;
+
+    // Adjust canvas size to match the aspect ratio of the source element
+    if (sourceElement.naturalWidth > sourceElement.naturalHeight) {
+        displayHeight = displayWidth / aspectRatio;
+    } else {
+        displayWidth = displayHeight * aspectRatio;
+    }
+    
+    canvas.width = sourceElement.naturalWidth; // Set canvas resolution to image/video resolution
+    canvas.height = sourceElement.naturalHeight;
+
+    // Calculate scaling factors
+    const scaleX = canvas.width / sourceElement.naturalWidth;
+    const scaleY = canvas.height / sourceElement.naturalHeight;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    objectList.innerHTML = '';
+
+    predictions.forEach(prediction => {
+        const [x, y, width, height] = prediction.bbox;
+        const score = Math.round(prediction.score * 100);
+
+        // Draw bounding box
+        ctx.beginPath();
+        ctx.rect(x * scaleX, y * scaleY, width * scaleX, height * scaleY);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#00FF00'; // Green
+        ctx.fillStyle = '#00FF00';
+        ctx.stroke();
+
+        // Draw label background
+        const text = `${prediction.class} (${score}%)`;
+        ctx.font = '16px Arial';
+        const textWidth = ctx.measureText(text).width;
+        ctx.fillRect(x * scaleX, y * scaleY, textWidth + 8, 20);
+
+        // Draw label text
+        ctx.fillStyle = 'black';
+        ctx.fillText(text, x * scaleX + 4, y * scaleY + 16);
+
+        // Add to list
+        const li = document.createElement('li');
+        li.textContent = `${prediction.class} (${score}%)`;
+        objectList.appendChild(li);
+    });
+}
+
+// Event Listeners
+startWebcamBtn.addEventListener('click', startWebcam);
+uploadBtn.addEventListener('click', () => imageUpload.click());
+imageUpload.addEventListener('change', handleImageUpload);
+
+// Load model on page load
+loadModel();
+
+Hosting Notes:
+ * Replit: Just paste these files into a new "HTML, CSS, JS" repl. It will run directly.
+ * Vite: Create a vanilla JS project (npm create vite@latest my-app -- --template vanilla), put index.html, style.css, script.js in the public or src folder (adjust paths as necessary for Vite's module system). You'll need to run npm install and then npm run dev to see it. Ensure TensorFlow.js scripts are properly included in index.html.
+Portfolio Description Focus:
+"This project showcases real-time object detection, a powerful computer vision technique. For multifamily properties, this AI could revolutionize tasks like automated property inspections (identifying appliances, furniture, or damage), inventory management, and even safety compliance by detecting specific items in images or video streams. It demonstrates my ability to integrate client-side machine learning models for practical applications."
+Project 2: AI-Powered Amenity Recommender
+Project Title: Smart Amenity Matcher
+AI Concept: Simple Recommendation Engine (Rule-based / Content-based filtering simulation)
+Problem Solved (Multifamily Context):
+Helps prospective residents find properties with amenities best suited to their lifestyle, enhancing lead conversion and resident satisfaction. Reduces time for leasing agents to manually match preferences.
+User Story(ies):
+ * As a prospective tenant, I want to input my preferences so I can get a tailored list of amenities that would be important to me in a multifamily property.
+ * As a leasing agent, I want a tool to quickly show prospects how different amenity offerings align with their expressed needs.
+Core AI Functionality:
+ * Input: User selections for lifestyle preferences (e.g., "pets," "fitness," "social," "work-from-home").
+ * Processing: A scoring system that matches user preferences to a pre-defined "amenity profile" dataset.
+ * Output: A prioritized list of recommended amenities with a brief explanation.
+Simulated Data:
+You'll define a list of amenities and assign them tags/scores based on categories.
+amenities.js (Simulated Amenity Data):
+const AMENITIES_DATA = [
+    { id: 'pool', name: 'Swimming Pool', tags: ['fitness', 'social', 'leisure', 'family'], description: 'Relax or exercise in our outdoor swimming pool.' },
+    { id: 'gym', name: 'Fitness Center', tags: ['fitness', 'health', 'active'], description: 'State-of-the-art gym with cardio and weight training equipment.' },
+    { id: 'pet-park', name: 'Pet Park/Run', tags: ['pets', 'outdoor', 'community'], description: 'Dedicated space for your furry friends to play.' },
+    { id: 'co-working', name: 'Co-working Space', tags: ['work-from-home', 'productivity', 'quiet'], description: 'Professional environment for remote work and collaboration.' },
+    { id: 'clubhouse', name: 'Clubhouse/Lounge', tags: ['social', 'community', 'leisure'], description: 'Spacious lounge ideal for gatherings and relaxation.' },
+    { id: 'package-lockers', name: 'Package Lockers', tags: ['convenience', 'security'], description: 'Secure 24/7 access to your deliveries.' },
+    { id: 'ev-charging', name: 'EV Charging Stations', tags: ['eco-friendly', 'convenience'], description: 'On-site charging for electric vehicles.' },
+    { id: 'balcony', name: 'Private Balcony/Patio', tags: ['outdoor', 'privacy'], description: 'Enjoy private outdoor space with your unit.' },
+    { id: 'smart-home', name: 'Smart Home Technology', tags: ['convenience', 'tech'], description: 'Smart thermostats, locks, and lighting included.' },
+    { id: 'playground', name: 'Children\'s Playground', tags: ['family', 'outdoor', 'community'], description: 'Safe and fun play area for kids.' }
+];
+
+const PREFERENCE_TAGS = {
+    'pets-yes': ['pets'],
+    'fitness-important': ['fitness', 'health'],
+    'social-active': ['social', 'community'],
+    'work-from-home-friendly': ['work-from-home', 'productivity', 'quiet'],
+    'convenience-priority': ['convenience', 'security', 'tech'],
+    'outdoor-space': ['outdoor', 'privacy'],
+    'family-friendly': ['family', 'community']
+};
+
+Wireframes:
++----------------------------------------+
+| Smart Amenity Matcher                  |
+|----------------------------------------|
+| Tell us about your preferences:        |
+|                                        |
+| [ ] I have pets.                       |
+| [ ] Fitness is important to me.        |
+| [ ] I like social activities/community.|
+| [ ] I often work from home.            |
+| [ ] Convenience & tech are priorities. |
+| [ ] I enjoy outdoor spaces.            |
+| [ ] I'm looking for family-friendly    |
+|     features.                          |
+|                                        |
+| [Find My Amenities] Button            |
+|----------------------------------------|
+| Your Top Amenity Recommendations:      |
+|                                        |
+| 1. [Amenity Icon/Name]                 |
+|    - Brief description.                |
+| 2. [Amenity Icon/Name]                 |
+|    - Brief description.                |
+| 3. [Amenity Icon/Name]                 |
+|    - Brief description.                |
+| ...                                    |
+| (Scrollable list)                      |
++----------------------------------------+
+
+Technologies:
+ * HTML, CSS, JavaScript
+ * Basic JavaScript for scoring/filtering logic. No external ML library strictly needed for this basic version, but you could use a small one for a more complex scoring model.
+Code Structure & Key Snippets:
+// index.html (similar to prev, add amenity-specific elements)
+<div class="container">
+    <h1>Smart Amenity Matcher</h1>
+    <div class="preferences">
+        <h2>Tell us about your preferences:</h2>
+        <div class="checkbox-group">
+            <label><input type="checkbox" id="pref-pets"> I have pets.</label>
+            <label><input type="checkbox" id="pref-fitness"> Fitness is important to me.</label>
+            <label><input type="checkbox" id="pref-social"> I like social activities/community.</label>
+            <label><input type="checkbox" id="pref-wfh"> I often work from home.</label>
+            <label><input type="checkbox" id="pref-convenience"> Convenience & tech are priorities.</label>
+            <label><input type="checkbox" id="pref-outdoor"> I enjoy outdoor spaces.</label>
+            <label><input type="checkbox" id="pref-family"> I'm looking for family-friendly features.</label>
+        </div>
+        <button id="findAmenitiesBtn">Find My Amenities</button>
+    </div>
+    <div class="recommendations">
+        <h2>Your Top Amenity Recommendations:</h2>
+        <ul id="amenityList">
+            </ul>
+    </div>
+</div>
+<script src="amenities.js"></script>
+<script src="script.js"></script>
+// script.js
+document.addEventListener('DOMContentLoaded', () => {
+    const findAmenitiesBtn = document.getElementById('findAmenitiesBtn');
+    const amenityList = document.getElementById('amenityList');
+
+    findAmenitiesBtn.addEventListener('click', () => {
+        const selectedPreferences = [];
+        document.querySelectorAll('.checkbox-group input[type="checkbox"]:checked').forEach(checkbox => {
+            selectedPreferences.push(checkbox.id.replace('pref-', ''));
+        });
+
+        const recommendedAmenities = calculateRecommendations(selectedPreferences);
+        displayRecommendations(recommendedAmenities);
+    });
+
+    function calculateRecommendations(preferences) {
+        const amenityScores = {};
+
+        AMENITIES_DATA.forEach(amenity => {
+            amenityScores[amenity.id] = 0;
+            amenity.tags.forEach(amenityTag => {
+                for (const prefKey in PREFERENCE_TAGS) {
+                    if (preferences.includes(prefKey)) {
+                        if (PREFERENCE_TAGS[prefKey].includes(amenityTag)) {
+                            amenityScores[amenity.id]++;
+                        }
+                    }
+                }
+            });
+        });
+
+        // Convert to array and sort by score (descending)
+        const sortedAmenities = Object.keys(amenityScores)
+            .map(id => ({
+                ...AMENITIES_DATA.find(a => a.id === id),
+                score: amenityScores[id]
+            }))
+            .sort((a, b) => b.score - a.score)
+            .filter(a => a.score > 0); // Only show amenities with a positive match
+
+        return sortedAmenities;
+    }
+
+    function displayRecommendations(recommendations) {
+        amenityList.innerHTML = '';
+        if (recommendations.length === 0) {
+            amenityList.innerHTML = '<li>No specific recommendations based on your selections. Try different combinations!</li>';
+            return;
+        }
+
+        recommendations.forEach(amenity => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <strong>${amenity.name}</strong> (Match Score: ${amenity.score})<br>
+                <em>${amenity.description}</em>
+            `;
+            amenityList.appendChild(li);
+        });
+    }
+});
+
+Hosting Notes:
+ * Replit/Vite: Straightforward HTML/CSS/JS. Ensure amenities.js is correctly linked before script.js.
+Portfolio Description Focus:
+"This interactive tool demonstrates a content-based recommendation engine for multifamily amenities. By understanding prospective residents' preferences, it intelligently suggests amenities that align with their lifestyle. This AI could empower leasing teams to provide highly personalized tours, improve lead qualification, and ultimately increase lease conversion rates by showcasing the most relevant features of a property. It highlights my ability to design user-centric AI applications that enhance the leasing experience."
+Project 3: Tenant Churn Prediction & Intervention Simulator
+Project Title: Resident Retention Predictor
+AI Concept: Classification Model (Simulated) for Churn Prediction
+Problem Solved (Multifamily Context):
+Proactively identify residents at risk of not renewing their lease, allowing property management to intervene with targeted retention strategies and minimize vacancy loss.
+User Story(ies):
+ * As a property manager, I want to see a list of residents at high risk of non-renewal so I can prioritize outreach efforts.
+ * As an asset manager, I want to understand the common factors contributing to churn across my portfolio to inform operational improvements.
+Core AI Functionality:
+ * Input: Simulated tenant data (lease end date, maintenance issues, payment history, etc.).
+ * Processing: A simulated classification model that outputs a "churn probability" score.
+ * Output: A list of tenants with their churn probability and suggested interventions based on risk level.
+Simulated Data:
+You'll need a data.js file with a small array of "tenant" objects.
+// data.js
+const SIMULATED_TENANTS = [
+    { id: 1, name: 'Alice Smith', leaseEnd: '2025-09-30', maintenanceRequests: 8, paymentDelays: 1, surveyScore: 3, lastInteraction: '2025-06-15', tenantType: 'Family', rentIncreaseInterest: 'High' },
+    { id: 2, name: 'Bob Johnson', leaseEnd: '2025-11-30', maintenanceRequests: 1, paymentDelays: 0, surveyScore: 5, lastInteraction: '2025-05-01', tenantType: 'Young Prof', rentIncreaseInterest: 'Low' },
+    { id: 3, name: 'Charlie Brown', leaseEnd: '2025-08-31', maintenanceRequests: 5, paymentDelays: 0, surveyScore: 2, lastInteraction: '2025-06-28', tenantType: 'Student', rentIncreaseInterest: 'Medium' },
+    { id: 4, name: 'Diana Prince', leaseEnd: '2026-01-31', maintenanceRequests: 0, paymentDelays: 0, surveyScore: 4, lastInteraction: '2025-06-01', tenantType: 'Retiree', rentIncreaseInterest: 'Low' },
+    { id: 5, name: 'Eve Adams', leaseEnd: '2025-07-31', maintenanceRequests: 12, paymentDelays: 2, surveyScore: 1, lastInteraction: '2025-06-29', tenantType: 'Family', rentIncreaseInterest: 'High' },
+    { id: 6, name: 'Frank White', leaseEnd: '2025-10-31', maintenanceRequests: 3, paymentDelays: 0, surveyScore: 4, lastInteraction: '2025-06-10', tenantType: 'Young Prof', rentIncreaseInterest: 'Medium' },
+    // Add more dummy tenants...
+];
+
+// Simple rule-based churn prediction (for this demo)
+function calculateChurnRisk(tenant) {
+    let score = 0;
+    const leaseRemainingDays = Math.ceil((new Date(tenant.leaseEnd) - new Date()) / (1000 * 60 * 60 * 24));
+
+    if (leaseRemainingDays < 90) score += 30; // Closer to lease end, higher risk
+    if (tenant.maintenanceRequests > 7) score += 20; // High maintenance
+    if (tenant.paymentDelays > 0) score += 25; // Payment issues
+    if (tenant.surveyScore < 3) score += 30; // Low satisfaction
+    if (tenant.rentIncreaseInterest === 'High') score += 15;
+
+    // Cap score at 100
+    return Math.min(100, score);
+}
+
+function getInterventions(churnRisk) {
+    if (churnRisk >= 75) {
+        return ["Offer significant renewal incentive (e.g., 1 month free)", "Personal call from property manager to address concerns", "Review recent maintenance history for unresolved issues"];
+    } else if (churnRisk >= 50) {
+        return ["Offer modest renewal incentive (e.g., small gift card)", "Personalized email check-in", "Promote upcoming community events"];
+    } else {
+        return ["Standard renewal offer", "Highlight property improvements", "N/A - Low Risk"];
+    }
+}
+
+Wireframes:
++----------------------------------------+
+| Resident Retention Predictor           |
+|----------------------------------------|
+| [Refresh Data] Button                  |
+|                                        |
+| High-Risk Residents:                   |
+|----------------------------------------|
+| Name: Alice Smith                      |
+| Lease End: 2025-09-30                  |
+| Churn Risk: 85%                        |
+|                                        |
+| AI Recommended Interventions:          |
+| - Offer renewal incentive: 1 month free|
+| - Personal call from property manager  |
+| - Review recent maintenance history    |
+|----------------------------------------|
+| Name: Eve Adams                        |
+| Lease End: 2025-07-31                  |
+| Churn Risk: 95%                        |
+|                                        |
+| AI Recommended Interventions:          |
+| - Offer significant renewal incentive  |
+| - Urgent call from property manager    |
+| - Expedite outstanding maintenance     |
+|----------------------------------------|
+| Other Residents (click for details)    |
+| - Bob Johnson (10%)                    |
+| - Charlie Brown (60%) [Click to expand]|
+| ...                                    |
++----------------------------------------+
+
+Technologies:
+ * HTML, CSS, JavaScript
+ * Basic JavaScript for the churn risk calculation. For a true ML model, you could use Brain.js for a small neural network or even TensorFlow.js to simulate a classification model, but a rule-based system is sufficient for a demo.
+Code Structure & Key Snippets:
+// index.html (add relevant elements for tenant list)
+<div class="container">
+    <h1>Resident Retention Predictor</h1>
+    <button id="refreshDataBtn">Refresh Data</button>
+    <div class="tenant-list">
+        <h2>High-Risk Residents:</h2>
+        <div id="highRiskTenants"></div>
+        <h2>Other Residents:</h2>
+        <ul id="otherTenants"></ul>
+    </div>
+</div>
+<script src="data.js"></script> <script src="script.js"></script>
+// style.css (add styling for tenant cards, etc.)
+.tenant-card { background-color: #f9f9f9; border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 5px; text-align: left; }
+.tenant-card.high-risk { border-left: 5px solid #dc3545; }
+.tenant-card h3 { margin-top: 0; color: #007bff; }
+.tenant-card ul { list-style: none; padding-left: 0; }
+.tenant-card ul li { margin-bottom: 5px; }
+
+// script.js
+document.addEventListener('DOMContentLoaded', () => {
+    const refreshDataBtn = document.getElementById('refreshDataBtn');
+    const highRiskTenantsDiv = document.getElementById('highRiskTenants');
+    const otherTenantsList = document.getElementById('otherTenants');
+
+    function renderTenantData() {
+        highRiskTenantsDiv.innerHTML = '';
+        otherTenantsList.innerHTML = '';
+
+        SIMULATED_TENANTS.forEach(tenant => {
+            const churnRisk = calculateChurnRisk(tenant); // From data.js
+            const interventions = getInterventions(churnRisk); // From data.js
+
+            const tenantCard = document.createElement('div');
+            tenantCard.classList.add('tenant-card');
+            if (churnRisk >= 50) { // Define "high risk" threshold
+                tenantCard.classList.add('high-risk');
+            }
+
+            let interventionsHtml = interventions.map(i => `<li>${i}</li>`).join('');
+
+            tenantCard.innerHTML = `
+                <h3>${tenant.name}</h3>
+                <p><strong>Lease End:</strong> ${tenant.leaseEnd}</p>
+                <p><strong>Churn Risk:</strong> <span style="font-weight: bold; color: ${churnRisk >= 75 ? 'red' : (churnRisk >= 50 ? 'orange' : 'green')}">${churnRisk}%</span></p>
+                <div class="interventions">
+                    <h4>AI Recommended Interventions:</h4>
+                    <ul>${interventionsHtml}</ul>
+                </div>
+            `;
+
+            if (churnRisk >= 50) {
+                highRiskTenantsDiv.appendChild(tenantCard);
+            } else {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${tenant.name}</strong> (Risk: ${churnRisk}%)`;
+                // Optional: add click listener to expand details for low-risk tenants
+                otherTenantsList.appendChild(li);
+            }
+        });
+    }
+
+    refreshDataBtn.addEventListener('click', renderTenantData);
+    renderTenantData(); // Initial render
+});
+
+Hosting Notes:
+ * Replit/Vite: Straightforward HTML/CSS/JS. Ensure data.js is linked.
+Portfolio Description Focus:
+"This Resident Retention Predictor demonstrates how AI, leveraging simulated historical tenant data (e.g., from property management systems like Entrata or Yardi), can identify residents at high risk of non-renewal. The system provides actionable, AI-recommended interventions, enabling property managers to proactively engage with tenants and reduce costly churn. This project highlights my ability to apply predictive analytics to critical business challenges in multifamily real estate, driving revenue retention and operational efficiency."
+Project 4: Dynamic Pricing & Concession Optimizer (Simulation)
+Project Title: RevenueWise Pricing Optimizer
+AI Concept: Regression Model (Simulated) for Price Prediction
+Problem Solved (Multifamily Context):
+Optimizes rental pricing and concession strategies to maximize revenue and minimize vacancy periods by reacting to simulated market conditions and unit attributes.
+User Story(ies):
+ * As a revenue manager, I want to input unit details and simulated market conditions to get an AI-driven optimal rent recommendation.
+ * As a property owner, I want to understand how different renovation levels impact potential rent increases.
+Core AI Functionality:
+ * Input: Unit attributes (beds, baths, size, floor, view) and simulated market demand.
+ * Processing: A simplified linear regression model that predicts an optimal rent. The "model" can be a hardcoded function for the demo.
+ * Output: Recommended optimal rent and a suggestion for concessions.
+Simulated Data (for a simplified regression):
+The "model" will be a function based on these insights.
+// data.js (Add to or create this file)
+// This will simulate the logic of a regression model.
+function calculateOptimalRent(unit) {
+    let baseRent = 1500; // Starting point
+
+    // Adjust based on beds/baths
+    if (unit.beds === 1 && unit.baths === 1) baseRent += 200;
+    else if (unit.beds === 2 && unit.baths === 1) baseRent += 400;
+    else if (unit.beds === 2 && unit.baths === 2) baseRent += 600;
+    else if (unit.beds === 3) baseRent += 900;
+
+    // Adjust based on size (simplified)
+    baseRent += unit.sqft * 0.5;
+
+    // Adjust based on floor
+    baseRent += unit.floor * 15; // Higher floors = higher rent
+
+    // Adjust based on view
+    if (unit.view === 'city') baseRent += 100;
+    else if (unit.view === 'park') baseRent += 75;
+    else if (unit.view === 'pool') baseRent += 50;
+
+    // Adjust based on amenities/upgrades (simulation)
+    if (unit.amenityTier === 'Premium') baseRent += 150;
+    else if (unit.amenityTier === 'StandardPlus') baseRent += 75;
+
+    // Adjust based on simulated market demand
+    if (unit.marketDemand === 'High') baseRent *= 1.05;
+    else if (unit.marketDemand === 'Low') baseRent *= 0.95;
+
+    return Math.round(baseRent / 10) * 10; // Round to nearest 10
+}
+
+function getConcessionRecommendation(predictedRent, marketDemand) {
+    if (marketDemand === 'Low') {
+        return "Offer 1 month free or 50% off first 2 months";
+    } else if (marketDemand === 'Medium') {
+        return "Consider a small move-in gift or waived application fee";
+    } else { // High demand
+        return "No concessions recommended, consider a slight premium";
+    }
+}
+
+Wireframes:
++----------------------------------------+
+| RevenueWise Pricing Optimizer          |
+|----------------------------------------|
+| Configure Unit & Market:               |
+|                                        |
+| Beds: [1] [2] [3+] (Radio buttons)     |
+| Baths: [1] [1.5] [2] (Radio buttons)   |
+| Sq. Ft.: [_____] (Input field)         |
+| Floor: [1] [2] [3]... (Dropdown)       |
+| View: [City] [Park] [Pool] [None]      |
+| Amenity Tier: [Basic] [Standard] [Premium]|
+|                                        |
+| Simulated Market Demand:               |
+| [Low] [Medium] [High] (Radio buttons)  |
+|                                        |
+| [Optimize Rent] Button                 |
+|----------------------------------------|
+| AI Recommended Pricing:                |
+|                                        |
+| Optimal Rent: $ [2,150] / month        |
+| Recommended Concession:                |
+|   "Offer 1 month free or 50% off first |
+|    2 months to attract tenants quickly."|
+|                                        |
+| Factors Considered:                    |
+| - Market Demand: Low                   |
+| - Unit Features: 2 Bed / 2 Bath        |
+| - Upgrades: Premium Appliances         |
++----------------------------------------+
+
+Technologies:
+ * HTML, CSS, JavaScript
+ * Basic JavaScript for the calculation function. If you wanted to involve a true ML library, you could use TensorFlow.js for a very simple linear regression trained on a small dummy dataset in the browser, but it's overkill for a quick demo of this concept.
+Code Structure & Key Snippets:
+// index.html (add elements for unit configuration and output)
+<div class="container">
+    <h1>RevenueWise Pricing Optimizer</h1>
+    <div class="configuration">
+        <h2>Configure Unit & Market:</h2>
+        <div class="input-group">
+            <label>Beds:</label>
+            <input type="radio" name="beds" value="1" checked> 1
+            <input type="radio" name="beds" value="2"> 2
+            <input type="radio" name="beds" value="3"> 3+
+        </div>
+        <div class="input-group">
+            <label>Baths:</label>
+            <input type="radio" name="baths" value="1" checked> 1
+            <input type="radio" name="baths" value="2"> 2
+        </div>
+        <div class="input-group">
+            <label for="sqft">Sq. Ft.:</label>
+            <input type="number" id="sqft" value="800">
+        </div>
+        <div class="input-group">
+            <label for="floor">Floor:</label>
+            <select id="floor">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5+</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="view">View:</label>
+            <select id="view">
+                <option value="none" selected>No specific view</option>
+                <option value="city">City</option>
+                <option value="park">Park</option>
+                <option value="pool">Pool</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="amenityTier">Amenity Tier:</label>
+            <select id="amenityTier">
+                <option value="Basic">Basic</option>
+                <option value="Standard" selected>Standard</option>
+                <option value="Premium">Premium</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Simulated Market Demand:</label>
+            <input type="radio" name="marketDemand" value="Low"> Low
+            <input type="radio" name="marketDemand" value="Medium" checked> Medium
+            <input type="radio" name="marketDemand" value="High"> High
+        </div>
+        <button id="optimizeBtn">Optimize Rent</button>
+    </div>
+    <div class="results">
+        <h2>AI Recommended Pricing:</h2>
+        <p><strong>Optimal Rent:</strong> $<span id="optimalRent">--</span> / month</p>
+        <p><strong>Recommended Concession:</strong> <span id="concessionAdvice">--</span></p>
+        <p><em>(Factors based on simulated data and model logic.)</em></p>
+    </div>
+</div>
+<script src="data.js"></script> <script src="script.js"></script>
+// script.js
+document.addEventListener('DOMContentLoaded', () => {
+    const optimizeBtn = document.getElementById('optimizeBtn');
+    const optimalRentSpan = document.getElementById('optimalRent');
+    const concessionAdviceSpan = document.getElementById('concessionAdvice');
+
+    optimizeBtn.addEventListener('click', () => {
+        const unit = {
+            beds: parseInt(document.querySelector('input[name="beds"]:checked').value),
+            baths: parseInt(document.querySelector('input[name="baths"]:checked').value),
+            sqft: parseInt(document.getElementById('sqft').value),
+            floor: parseInt(document.getElementById('floor').value),
+            view: document.getElementById('view').value,
+            amenityTier: document.getElementById('amenityTier').value,
+            marketDemand: document.querySelector('input[name="marketDemand"]:checked').value
+        };
+
+        const predictedRent = calculateOptimalRent(unit); // From data.js
+        const concession = getConcessionRecommendation(predictedRent, unit.marketDemand); // From data.js
+
+        optimalRentSpan.textContent = predictedRent.toLocaleString();
+        concessionAdviceSpan.textContent = concession;
+    });
+});
+
+Hosting Notes:
+ * Replit/Vite: Standard setup.
+Portfolio Description Focus:
+"This RevenueWise Pricing Optimizer demonstrates an AI-driven approach to dynamic rental pricing and concession strategies. By simulating unit attributes and market demand (data points that would typically be pulled from systems like Yardi or Entrata), the system recommends an optimal rent and relevant concessions. This project highlights my ability to develop analytical AI solutions that can significantly impact revenue management, reduce vacancy, and improve profitability for multifamily real estate portfolios."
+Project 5: Predictive Maintenance Scheduling & Cost Estimator (Simulation)
+Project Title: Smart Maintenance Forecaster
+AI Concept: Time-Series Prediction (Simulated) / Rule-based System for Maintenance
+Problem Solved (Multifamily Context):
+Shifts property maintenance from reactive to proactive, reducing emergency repairs, extending asset lifespan, and optimizing maintenance team scheduling.
+User Story(ies):
+ * As a maintenance manager, I want to see a forecast of upcoming equipment failures so I can schedule preventive maintenance.
+ * As a property owner, I want to estimate the future maintenance costs for specific assets.
+Core AI Functionality:
+ * Input: Simulated asset data (installation date, last service, common failure patterns).
+ * Processing: Logic that determines a "next predicted service date" or "risk of failure" based on age and simulated usage/issues. Provides estimated repair cost.
+ * Output: A list of assets with predicted service dates and estimated costs.
+Simulated Data:
+// data.js (Add to or create this file)
+const SIMULATED_ASSETS = [
+    { id: 'hvac-101', name: 'HVAC Unit (Unit 101)', type: 'HVAC', installDate: '2015-03-01', lastService: '2024-04-10', reportedIssues: 2, condition: 'Fair' },
+    { id: 'water-heater-203', name: 'Water Heater (Unit 203)', type: 'Water Heater', installDate: '2018-06-15', lastService: '2023-01-20', reportedIssues: 0, condition: 'Good' },
+    { id: 'fridge-305', name: 'Refrigerator (Unit 305)', type: 'Appliance', installDate: '2020-09-01', lastService: 'N/A', reportedIssues: 1, condition: 'Good' },
+    { id: 'roof-section-a', name: 'Roof Section A', type: 'Roofing', installDate: '2010-11-01', lastService: '2023-08-05', reportedIssues: 3, condition: 'Poor' },
+    { id: 'elevator-1', name: 'Elevator #1', type: 'Elevator', installDate: '2005-01-01', lastService: '2025-05-20', reportedIssues: 5, condition: 'Critical' },
+    // Add more dummy assets
+];
+
+const MAINTENANCE_COSTS = {
+    'HVAC': { min: 200, max: 800, major: 2500 },
+    'Water Heater': { min: 150, max: 500, major: 1200 },
+    'Appliance': { min: 100, max: 400, major: 900 },
+    'Roofing': { min: 500, max: 2000, major: 10000 },
+    'Elevator': { min: 300, max: 1500, major: 8000 }
+};
+
+function predictNextService(asset) {
+    const installDate = new Date(asset.installDate);
+    const lastServiceDate = asset.lastService !== 'N/A' ? new Date(asset.lastService) : installDate;
+    const now = new Date();
+
+    let monthsSinceInstall = (now.getFullYear() - installDate.getFullYear()) * 12 + (now.getMonth() - installDate.getMonth());
+    let monthsSinceLastService = (now.getFullYear() - lastServiceDate.getFullYear()) * 12 + (now.getMonth() - lastServiceDate.getMonth());
+
+    let riskScore = 0;
+    let recommendedAction = "Routine Check";
+
+    switch (asset.type) {
+        case 'HVAC':
+            if (monthsSinceInstall > 8 * 12) riskScore += 40; // Older than 8 years
+            if (monthsSinceLastService > 12) riskScore += 20; // Last serviced over a year ago
+            if (asset.reportedIssues > 1) riskScore += 25; // Frequent issues
+            if (asset.condition === 'Fair') riskScore += 15;
+            if (asset.condition === 'Poor') riskScore += 30;
+
+            if (riskScore > 60) recommendedAction = "Urgent Inspection & Repair";
+            else if (riskScore > 30) recommendedAction = "Scheduled Preventive Maintenance";
+            break;
+        case 'Water Heater':
+            if (monthsSinceInstall > 7 * 12) riskScore += 50;
+            if (monthsSinceLastService > 24) riskScore += 20;
+            if (asset.reportedIssues > 0) riskScore += 30;
+            if (riskScore > 50) recommendedAction = "Replacement Recommended";
+            else if (riskScore > 20) recommendedAction = "Drain & Flush Service";
+            break;
+        // ... add more logic for other asset types
+        case 'Roofing':
+             if (monthsSinceInstall > 15 * 12) riskScore += 70; // Over 15 years
+             if (asset.reportedIssues > 2) riskScore += 40;
+             if (asset.condition === 'Poor') riskScore += 50;
+             if (riskScore > 80) recommendedAction = "Major Repair / Replacement";
+             else if (riskScore > 40) recommendedAction = "Detailed Inspection";
+             break;
+        case 'Elevator':
+             if (monthsSinceInstall > 10 * 12) riskScore += 60; // Over 10 years
+             if (asset.reportedIssues > 3) riskScore += 50; // Frequent breakdowns
+             if (asset.condition === 'Critical') riskScore += 80;
+             if (riskScore > 70) recommendedAction = "Immediate Service & Modernization Quote";
+             break;
+        default:
+            break;
+    }
+    
+    // Add some random variability for demo feel
+    riskScore += Math.floor(Math.random() * 10); 
+    riskScore = Math.min(100, riskScore);
+
+    return {
+        risk: riskScore,
+        action: recommendedAction,
+        estimatedCost: estimateCost(asset.type, riskScore)
+    };
+}
+
+function estimateCost(assetType, riskScore) {
+    const costs = MAINTENANCE_COSTS[assetType];
+    if (!costs) return 'N/A';
+
+    if (riskScore >= 70) return `~$${costs.major.toLocaleString()} (Major Repair)`;
+    if (riskScore >= 40) return `~$${costs.max.toLocaleString()} (Significant Repair)`;
+    return `~$${costs.min.toLocaleString()} (Minor/Preventive)`;
+}
+
+Wireframes:
++----------------------------------------+
+| Smart Maintenance Forecaster           |
+|----------------------------------------|
+| [Refresh Forecast] Button              |
+|                                        |
+| Predicted Maintenance Needs:           |
+|----------------------------------------|
+| Asset: HVAC Unit (Unit 101)            |
+| Type: HVAC                             |
+| Condition: Fair                        |
+| Predicted Risk: 75% (High)             |
+| Recommended Action: Urgent Inspection & Repair|
+| Estimated Cost: ~$2,500 (Major Repair) |
+|----------------------------------------|
+| Asset: Elevator #1                     |
+| Type: Elevator                         |
+| Condition: Critical                    |
+| Predicted Risk: 98% (Critical)         |
+| Recommended Action: Immediate Service & Modernization Quote |
+| Estimated Cost: ~$8,000 (Major Repair) |
+|----------------------------------------|
+| Asset: Water Heater (Unit 203)         |
+| Type: Water Heater                     |
+| Condition: Good                        |
+| Predicted Risk: 20% (Low)              |
+| Recommended Action: Drain & Flush Service |
+| Estimated Cost: ~$150 (Minor/Preventive)|
+| ...                                    |
+| (Scrollable list)                      |
++----------------------------------------+
+
+Technologies:
+ * HTML, CSS, JavaScript
+ * Basic JavaScript for predictive logic and cost estimation.
+Code Structure & Key Snippets:
+// index.html (add elements for asset list and details)
+<div class="container">
+    <h1>Smart Maintenance Forecaster</h1>
+    <button id="refreshForecastBtn">Refresh Forecast</button>
+    <div class="asset-list">
+        <h2>Predicted Maintenance Needs:</h2>
+        <div id="maintenanceForecast"></div>
+    </div>
+</div>
+<script src="data.js"></script>
+<script src="script.js"></script>
+// style.css (add styling for asset cards)
+.asset-card { background-color: #f9f9f9; border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 5px; text-align: left; }
+.asset-card.high-risk { border-left: 5px solid #dc3545; }
+.asset-card.medium-risk { border-left: 5px solid #ffc107; }
+.asset-card h3 { margin-top: 0; color: #007bff; }
+
+// script.js
+document.addEventListener('DOMContentLoaded', () => {
+    const refreshForecastBtn = document.getElementById('refreshForecastBtn');
+    const maintenanceForecastDiv = document.getElementById('maintenanceForecast');
+
+    function renderMaintenanceForecast() {
+        maintenanceForecastDiv.innerHTML = '';
+
+        SIMULATED_ASSETS.forEach(asset => {
+            const prediction = predictNextService(asset); // From data.js
+
+            const assetCard = document.createElement('div');
+            assetCard.classList.add('asset-card');
+            if (prediction.risk >= 70) {
+                assetCard.classList.add('high-risk');
+            } else if (prediction.risk >= 40) {
+                assetCard.classList.add('medium-risk');
+            }
+
+            assetCard.innerHTML = `
+                <h3>Asset: ${asset.name}</h3>
+                <p><strong>Type:</strong> ${asset.type}</p>
+                <p><strong>Condition:</strong> ${asset.condition}</p>
+                <p><strong>Predicted Risk:</strong> <span style="font-weight: bold; color: ${prediction.risk >= 70 ? 'red' : (prediction.risk >= 40 ? 'orange' : 'green')}">${prediction.risk}%</span></p>
+                <p><strong>Recommended Action:</strong> ${prediction.action}</p>
+                <p><strong>Estimated Cost:</strong> ${prediction.estimatedCost}</p>
+            `;
+            maintenanceForecastDiv.appendChild(assetCard);
+        });
+    }
+
+    refreshForecastBtn.addEventListener('click', renderMaintenanceForecast);
+    renderMaintenanceForecast(); // Initial render
+});
+
+Hosting Notes:
+ * Replit/Vite: Standard setup.
+Portfolio Description Focus:
+"This Smart Maintenance Forecaster demonstrates how AI can transition multifamily property management from reactive to proactive maintenance. By analyzing simulated historical asset data (similar to what would be found in Entrata's Facilities or Yardi's Asset Management modules), it predicts potential equipment failures and estimates costs. This solution empowers property teams to optimize maintenance schedules, reduce emergency repairs, and extend the lifespan of critical assets, showcasing my ability to leverage AI for significant operational savings and improved resident satisfaction."
+Project 6: Lease Renewal Likelihood Dashboard (Simulated KPIs)
+Project Title: LeasePulse Renewal Insights
+AI Concept: Data Aggregation & Score Calculation (Simulated)
+Problem Solved (Multifamily Context):
+Provides a high-level overview of portfolio health regarding lease renewals, helping leadership make data-driven decisions on retention strategies.
+User Story(ies):
+ * As an asset manager, I want to quickly see the overall renewal likelihood of my portfolio and identify segments that might need attention.
+ * As a regional manager, I want to understand what factors are influencing renewal rates across my properties.
+Core AI Functionality:
+ * Input: Aggregated simulated portfolio KPIs (occupancy, tenure, rent increases, survey scores, market trends).
+ * Processing: A scoring logic that combines these KPIs into a single "Renewal Likelihood Index."
+ * Output: A dashboard displaying overall likelihood, breakdowns by segments, and key influencing factors.
+Simulated Data (for calculated KPIs):
+// data.js (Add to or create this file)
+const SIMULATED_PORTFOLIO_DATA = {
+    overallOccupancy: 0.92, // 92%
+    avgResidentTenureYears: 2.3,
+    avgRentIncreasePercent: 0.04, // 4%
+    avgSurveySatisfaction: 4.1, // out of 5
+    marketDemandTrend: 'Stable', // 'Rising', 'Stable', 'Declining'
+    localCompsRentGrowth: 0.03, // 3%
+    recentAmenityUpgrades: true,
+    numLeaseExpiringNext3Months: 150
+};
+
+function calculatePortfolioRenewalLikelihood(data) {
+    let score = 0; // out of 100
+
+    // Positive factors
+    score += (data.overallOccupancy > 0.90) ? 20 : (data.overallOccupancy > 0.85 ? 10 : 0);
+    score += (data.avgResidentTenureYears > 2) ? 15 : (data.avgResidentTenureYears > 1.5 ? 5 : 0);
+    score += (data.avgSurveySatisfaction >= 4.0) ? 30 : (data.avgSurveySatisfaction >= 3.5 ? 15 : 0);
+    if (data.recentAmenityUpgrades) score += 10;
+
+    // Negative factors (e.g., high rent increase or declining market makes renewals harder)
+    if (data.avgRentIncreasePercent > data.localCompsRentGrowth + 0.01) { // Our rent increase significantly higher than comps
+        score -= 20;
+    }
+    if (data.marketDemandTrend === 'Declining') score -= 15;
+    if (data.numLeaseExpiringNext3Months > 100 && data.overallOccupancy < 0.90) score -= 10; // Large upcoming renewals + lower occupancy
+
+    return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function getInfluencingFactors(data) {
+    const factors = [];
+    if (data.avgSurveySatisfaction >= 4.0) factors.push("High resident satisfaction (avg. survey score)");
+    if (data.recentAmenityUpgrades) factors.push("Recent amenity upgrades and improvements");
+    if (data.overallOccupancy > 0.90) factors.push("Strong current occupancy rate");
+    if (data.avgRentIncreasePercent > data.localCompsRentGrowth + 0.01) factors.push("Rent increases higher than local competitors");
+    if (data.marketDemandTrend === 'Declining') factors.push("Declining local market demand");
+    
+    return factors.length > 0 ? factors : ["All factors appear stable."];
+}
+
+Wireframes:
++----------------------------------------+
+| LeasePulse Renewal Insights            |
+|----------------------------------------|
+| [Refresh Data] Button                  |
+|                                        |
+| Overall Portfolio Renewal Likelihood:  |
+|                                        |
+|          +------------+                |
+|          |    [78%]   | (Large Gauge/Dial)|
+|          +------------+                |
+|                                        |
+| Key Influencing Factors:               |
+| - High resident satisfaction           |
+| - Recent amenity upgrades              |
+| - Local market rent growth stable      |
+| - Rent increases aligned with comps    |
+|                                        |
+| Simulated Portfolio KPIs:              |
+| - Occupancy: 92%                       |
+| - Avg. Tenure: 2.3 years               |
+| - Avg. Rent Increase: 4%               |
+| - Avg. Survey Score: 4.1 / 5           |
+| - Market Demand: Stable                |
++----------------------------------------+
+
+Technologies:
+ * HTML, CSS, JavaScript
+ * Basic JavaScript for calculations and display. You could consider a small charting library (like Chart.js) for the gauge/charts if you want more visual flair, but simple text will work for the demo.
+Code Structure & Key Snippets:
+// index.html (add elements for dashboard display)
+<div class="container">
+    <h1>LeasePulse Renewal Insights</h1>
+    <button id="refreshDashboardBtn">Refresh Data</button>
+    <div class="dashboard">
+        <div class="score-card">
+            <h2>Overall Portfolio Renewal Likelihood:</h2>
+            <div id="renewalLikelihood" class="score-display">--%</div>
+        </div>
+        <div class="factors-card">
+            <h2>Key Influencing Factors:</h2>
+            <ul id="influencingFactors"></ul>
+        </div>
+        <div class="kpi-card">
+            <h2>Simulated Portfolio KPIs:</h2>
+            <ul id="kpiList"></ul>
+        </div>
+    </div>
+</div>
+<script src="data.js"></script>
+<script src="script.js"></script>
+// style.css (add styling for dashboard cards, score display)
+.dashboard { display: grid; grid-template-columns: 1fr; gap: 20px; }
+@media (min-width: 768px) { .dashboard { grid-template-columns: 1fr 1fr; } }
+.score-card, .factors-card, .kpi-card { background-color: #f9f9f9; border: 1px solid #ddd; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+.score-display { font-size: 4em; font-weight: bold; color: #007bff; text-align: center; margin: 20px 0; }
+#influencingFactors, #kpiList { list-style: none; padding-left: 0; }
+#influencingFactors li, #kpiList li { margin-bottom: 8px; }
+
+// script.js
+document.addEventListener('DOMContentLoaded', () => {
+    const refreshDashboardBtn = document.getElementById('refreshDashboardBtn');
+    const renewalLikelihoodSpan = document.getElementById('renewalLikelihood');
+    const influencingFactorsList = document.getElementById('influencingFactors');
+    const kpiList = document.getElementById('kpiList');
+
+    function renderDashboard() {
+        const likelihood = calculatePortfolioRenewalLikelihood(SIMULATED_PORTFOLIO_DATA); // From data.js
+        const factors = getInfluencingFactors(SIMULATED_PORTFOLIO_DATA); // From data.js
+
+        renewalLikelihoodSpan.textContent = `${likelihood}%`;
+        renewalLikelihoodSpan.style.color = likelihood >= 75 ? 'green' : (likelihood >= 50 ? 'orange' : 'red');
+
+        influencingFactorsList.innerHTML = '';
+        factors.forEach(factor => {
+            const li = document.createElement('li');
+            li.textContent = `- ${factor}`;
+            influencingFactorsList.appendChild(li);
+        });
+
+        kpiList.innerHTML = `
+            <li><strong>Occupancy:</strong> ${(SIMULATED_PORTFOLIO_DATA.overallOccupancy * 100).toFixed(0)}%</li>
+            <li><strong>Avg. Tenure:</strong> ${SIMULATED_PORTFOLIO_DATA.avgResidentTenureYears.toFixed(1)} years</li>
+            <li><strong>Avg. Rent Increase:</strong> ${(SIMULATED_PORTFOLIO_DATA.avgRentIncreasePercent * 100).toFixed(0)}%</li>
+            <li><strong>Avg. Survey Score:</strong> ${SIMULATED_PORTFOLIO_DATA.avgSurveySatisfaction.toFixed(1)} / 5</li>
+            <li><strong>Market Demand:</strong> ${SIMULATED_PORTFOLIO_DATA.marketDemandTrend}</li>
+            <li><strong>Leases Expiring Next 3 Mo:</strong> ${SIMULATED_PORTFOLIO_DATA.numLeaseExpiringNext3Months}</li>
+        `;
+    }
+
+    refreshDashboardBtn.addEventListener('click', renderDashboard);
+    renderDashboard(); // Initial render
+});
+
+Hosting Notes:
+ * Replit/Vite: Standard HTML/CSS/JS.
+Portfolio Description Focus:
+"This LeasePulse Renewal Insights dashboard demonstrates how an AI-powered analytical layer can provide high-level insights into multifamily portfolio performance, specifically regarding lease renewals. By synthesizing key performance indicators (KPIs) and simulating data that would originate from property management systems like Entrata or Yardi, it calculates a 'Renewal Likelihood Index' and highlights influencing factors. This project showcases my capability to develop AI-driven business intelligence tools that enable strategic decision-making for maximizing retention and portfolio value."
+Remember to be very clear in your portfolio that while these demos are interactive and functional, the underlying data is simulated, and direct integrations with real-world Entrata/Yardi systems would involve secure API access, data privacy considerations, and a more robust backend. However, they effectively demonstrate your understanding of the business problems and how AI can provide solutions. Good luck!
