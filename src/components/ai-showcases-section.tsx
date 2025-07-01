@@ -10,10 +10,10 @@ const showcases = [
   {
     id: "asset-auditor",
     title: "Intelligent Asset Auditor",
-    description: "AI-powered object detection for property inspections and asset management",
+    description: "Advanced property inspection using Google Gemini Vision AI for accurate asset identification",
     category: "Computer Vision",
     icon: Camera,
-    technologies: ["TensorFlow.js", "COCO-SSD", "Computer Vision", "React"],
+    technologies: ["Google Gemini Vision", "AI Object Detection", "Computer Vision", "React"],
     problem: "Automate property inspections and asset identification for multifamily properties",
     solution: "Real-time object detection to identify appliances, fixtures, and potential maintenance issues",
     metrics: ["95% accuracy", "3x faster inspections", "60% cost reduction"],

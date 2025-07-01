@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { X, ExternalLink } from "lucide-react";
-import AssetAuditorDemo from "./asset-auditor-demo";
+import AssetAuditorDemo from "./asset-auditor-demo-new";
 import AmenityMatcherDemo from "./amenity-matcher-demo";
 import ChurnPredictorDemo from "./churn-predictor-demo";
 

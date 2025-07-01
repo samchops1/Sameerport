@@ -164,3 +164,7 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - July 1, 2025: Updated navigation with proper tab-based routing between Home and Showcase pages
 - July 1, 2025: Fixed NaN confidence score display in computer vision demo by adding null safety checks
 - July 1, 2025: Moved AI Showcases section from home page to dedicated showcase page for better organization
+- July 1, 2025: Upgraded Asset Auditor from unreliable TensorFlow.js COCO-SSD to Google Gemini Vision API
+- July 1, 2025: Implemented advanced property inspection with accurate HVAC and appliance detection
+- July 1, 2025: Added AI-powered maintenance recommendations based on detected asset conditions
+- July 1, 2025: Fixed 0% confidence scores and poor object recognition with Gemini's superior vision capabilities
