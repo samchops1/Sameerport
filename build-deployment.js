@@ -29,11 +29,16 @@ try {
     throw new Error('Package.json not created in dist folder');
   }
 
-  // Check if frontend assets exist
-  const frontendExists = fs.existsSync('dist/public') || fs.existsSync('dist/client');
-  if (!frontendExists) {
-    console.warn('⚠️  Frontend assets not found in expected locations');
+  // Check if frontend assets exist in the correct location
+  if (!fs.existsSync('dist/public')) {
+    throw new Error('Frontend assets not found at dist/public - Vite build may have failed');
   }
+
+  if (!fs.existsSync('dist/public/index.html')) {
+    throw new Error('Frontend index.html not found at dist/public/index.html');
+  }
+
+  console.log('✅ Frontend assets verified at dist/public/');
 
   console.log('✅ Build process completed successfully!');
   console.log('   Frontend assets: Built with Vite');

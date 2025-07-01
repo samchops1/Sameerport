@@ -18,6 +18,17 @@ try {
     throw new Error('Build failed - dist/index.js not found');
   }
 
+  if (!fs.existsSync('dist/public/index.html')) {
+    throw new Error('Frontend build failed - dist/public/index.html not found');
+  }
+
+  // Debug: Show the actual paths
+  console.log('📁 Verifying file structure:');
+  console.log('   Current working directory:', process.cwd());
+  console.log('   Backend server:', fs.existsSync('dist/index.js') ? '✅' : '❌', 'dist/index.js');
+  console.log('   Frontend assets:', fs.existsSync('dist/public') ? '✅' : '❌', 'dist/public/');
+  console.log('   Frontend index:', fs.existsSync('dist/public/index.html') ? '✅' : '❌', 'dist/public/index.html');
+
   console.log('✅ Build complete, starting server...');
 
   // Step 4: Start the production server

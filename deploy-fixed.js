@@ -73,6 +73,38 @@ content = content.replace(/__dirname3/g, '__dirname');
 content = content.replace(/__dirname4/g, '__dirname');
 content = content.replace(/__dirname5/g, '__dirname');
 
+// Fix the static file serving path to be absolute from project root
+content = content.replace(
+  /path\.resolve\(__dirname, "\.\.", "dist", "public"\)/g,
+  'path.resolve(process.cwd(), "dist", "public")'
+);
+content = content.replace(
+  /path\.resolve\(frontendDirectory, "index\.html"\)/g,
+  'path.resolve(process.cwd(), "dist", "public", "index.html")'
+);
+
+// Also fix any other __dirname path resolutions that might cause issues
+content = content.replace(
+  /path\.resolve\(__dirname, "\.\.", "client", "index\.html"\)/g,
+  'path.resolve(process.cwd(), "dist", "public", "index.html")'
+);
+
+// Add error handling for static file serving
+content = content.replace(
+  /res\.sendFile\(clientTemplate\);/g,
+  `try {
+    if (fs.existsSync(clientTemplate)) {
+      res.sendFile(clientTemplate);
+    } else {
+      console.error('Static file not found:', clientTemplate);
+      res.status(404).send('Page not found');
+    }
+  } catch (error) {
+    console.error('Error serving static file:', error);
+    res.status(500).send('Server error');
+  }`
+);
+
 // Add clean ES module header at the top
 const cleanHeader = `import { fileURLToPath } from 'url';
 import path from 'path';
@@ -121,6 +153,13 @@ try {
   }
   if (builtContent.includes('/health')) {
     console.log('✅ Health check routes included');
+  }
+  
+  // Check for frontend assets
+  if (fs.existsSync('dist/public/index.html')) {
+    console.log('✅ Frontend assets found at dist/public/');
+  } else {
+    console.log('⚠️  Frontend assets not found - they should be built with vite build');
   }
 } catch (error) {
   console.error('❌ Build verification failed:', error.message);
