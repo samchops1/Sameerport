@@ -56,7 +56,13 @@ Be specific and accurate. If you're uncertain about an item, use a lower confide
               confidence: { type: "number" },
               category: { type: "string" },
               condition: { type: "string" },
-              details: { type: "string" }
+              details: { type: "string" },
+              bbox: {
+                type: "array",
+                items: { type: "number" },
+                minItems: 4,
+                maxItems: 4
+              }
             },
             required: ["name", "confidence", "category"]
           }
@@ -81,7 +87,10 @@ Be specific and accurate. If you're uncertain about an item, use a lower confide
       confidence: Math.min(1.0, Math.max(0.0, asset.confidence || 0.5)),
       category: asset.category || "General",
       condition: asset.condition || "Unknown",
-      details: asset.details || ""
+      details: asset.details || "",
+      bbox: Array.isArray(asset.bbox) && asset.bbox.length === 4 
+        ? asset.bbox.map((coord: any) => Math.max(0, Number(coord) || 0))
+        : undefined
     }));
 
   } catch (error) {
