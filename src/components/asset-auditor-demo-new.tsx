@@ -154,21 +154,99 @@ export default function AssetAuditorDemo() {
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     
-    // Draw current video frame to canvas
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    // Clear canvas first
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     
     // Convert to base64 for analysis (reduced quality for faster processing)
-    const imageData = canvas.toDataURL('image/jpeg', 0.6);
+    const tempCanvas = document.createElement('canvas');
+    const tempCtx = tempCanvas.getContext('2d');
+    if (!tempCtx) return;
+    
+    tempCanvas.width = video.videoWidth;
+    tempCanvas.height = video.videoHeight;
+    tempCtx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+    
+    const imageData = tempCanvas.toDataURL('image/jpeg', 0.6);
     
     // Only analyze if we have a valid image
     if (imageData && imageData.length > 100) {
       try {
-        await analyzeImage(imageData.split(',')[1]); // Remove data:image/jpeg;base64, prefix
+        await analyzeImageWithBoxes(imageData.split(',')[1], canvas, ctx); // Remove data:image/jpeg;base64, prefix
       } catch (error) {
         console.error('Live detection error:', error);
         // Don't show error to user for live detection failures, just continue
       }
     }
+  };
+
+  const analyzeImageWithBoxes = async (base64Image: string, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
+    try {
+      setIsAnalyzing(true);
+      setError(null);
+
+      const response = await fetch('/api/vision/analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ imageData: base64Image }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Analysis failed: ${response.statusText}`);
+      }
+
+      const result = await response.json();
+      
+      if (result.success && result.assets) {
+        setDetectedAssets(result.assets || []);
+        setRecommendations(result.recommendations || []);
+        
+        // Draw bounding boxes on canvas
+        drawBoundingBoxes(result.assets, canvas, ctx);
+      }
+    } catch (err) {
+      console.error('Live analysis error:', err);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const drawBoundingBoxes = (assets: DetectedAsset[], canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
+    // Clear previous boxes
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Set box style
+    ctx.strokeStyle = '#10B981'; // Green color
+    ctx.lineWidth = 3;
+    ctx.font = '14px Arial';
+
+    assets.forEach((asset) => {
+      if (asset.bbox && asset.bbox.length === 4) {
+        const [x, y, width, height] = asset.bbox;
+        
+        // Ensure coordinates are within canvas bounds
+        const boundedX = Math.max(0, Math.min(x, canvas.width));
+        const boundedY = Math.max(0, Math.min(y, canvas.height));
+        const boundedWidth = Math.max(0, Math.min(width, canvas.width - boundedX));
+        const boundedHeight = Math.max(0, Math.min(height, canvas.height - boundedY));
+        
+        // Draw bounding box
+        ctx.strokeRect(boundedX, boundedY, boundedWidth, boundedHeight);
+        
+        // Draw label background
+        const label = `${asset.name} (${Math.round(asset.confidence * 100)}%)`;
+        const labelWidth = ctx.measureText(label).width + 8;
+        const labelHeight = 20;
+        
+        ctx.fillStyle = '#10B981';
+        ctx.fillRect(boundedX, boundedY - labelHeight, labelWidth, labelHeight);
+        
+        // Draw label text
+        ctx.fillStyle = 'white';
+        ctx.fillText(label, boundedX + 4, boundedY - 6);
+      }
+    });
   };
 
   const drawDetectionBoxes = () => {
