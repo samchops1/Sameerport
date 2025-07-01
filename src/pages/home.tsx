@@ -3,7 +3,7 @@ import Navigation from "../components/navigation";
 import HeroSection from "../components/hero-section";
 import Timeline from "../components/timeline";
 import SkillsSection from "../components/skills-section";
-import AiShowcasesSection from "../components/ai-showcases-section";
+
 import AiChatSection from "../components/ai-chat-section";
 import LiveAvatarSection from "../components/live-avatar-section";
 import LinkedInSection from "../components/linkedin-section";
@@ -18,7 +18,7 @@ export default function Home() {
       <HeroSection />
       <Timeline />
       <SkillsSection />
-      <AiShowcasesSection />
+
       <AiChatSection />
       <LiveAvatarSection />
       <LinkedInSection />

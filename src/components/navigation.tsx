@@ -25,15 +25,18 @@ export default function Navigation() {
     }
   };
 
-  const navItems = [
-    { label: "Home", path: "/", type: "route" as const },
-    { label: "Showcase", path: "/showcase", type: "route" as const },
-    { label: "Journey", id: "timeline", type: "scroll" as const },
-    { label: "Skills", id: "skills", type: "scroll" as const },
-    { label: "Ask Me", id: "ai-chat", type: "scroll" as const },
-    { label: "Live Avatar", id: "live-avatar", type: "scroll" as const },
-    { label: "LinkedIn", id: "linkedin", type: "scroll" as const },
-    { label: "Contact", id: "contact", type: "scroll" as const }
+  const navItems: Array<
+    | { label: string; path: string; type: "route" }
+    | { label: string; id: string; type: "scroll" }
+  > = [
+    { label: "Home", path: "/", type: "route" },
+    { label: "Showcase", path: "/showcase", type: "route" },
+    { label: "Journey", id: "timeline", type: "scroll" },
+    { label: "Skills", id: "skills", type: "scroll" },
+    { label: "Ask Me", id: "ai-chat", type: "scroll" },
+    { label: "Live Avatar", id: "live-avatar", type: "scroll" },
+    { label: "LinkedIn", id: "linkedin", type: "scroll" },
+    { label: "Contact", id: "contact", type: "scroll" }
   ];
 
   return (
@@ -51,10 +54,10 @@ export default function Navigation() {
           
           {/* Desktop Navigation */}
           <div className="hidden md:flex space-x-8">
-            {navItems.map((item) => (
+            {navItems.map((item, index) => (
               item.type === "route" ? (
                 <Link
-                  key={item.path}
+                  key={`nav-${index}`}
                   href={item.path}
                   className={`transition-colors font-medium ${
                     location === item.path 
@@ -67,8 +70,8 @@ export default function Navigation() {
                 </Link>
               ) : (
                 <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id!)}
+                  key={`nav-${index}`}
+                  onClick={() => scrollToSection(item.id)}
                   className="text-gray-800 hover:text-blue-600 transition-colors font-medium"
                   disabled={location !== "/"}
                 >
@@ -93,14 +96,30 @@ export default function Navigation() {
         {isOpen && (
           <div className="md:hidden bg-white border-t border-gray-200">
             <div className="px-2 pt-2 pb-3 space-y-1">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className="block w-full text-left px-3 py-2 text-gray-800 hover:text-blue-600 hover:bg-gray-50 rounded-md transition-colors"
-                >
-                  {item.label}
-                </button>
+              {navItems.map((item, index) => (
+                item.type === "route" ? (
+                  <Link
+                    key={`mobile-nav-${index}`}
+                    href={item.path}
+                    className={`block w-full text-left px-3 py-2 rounded-md transition-colors ${
+                      location === item.path 
+                        ? "text-blue-600 bg-blue-50" 
+                        : "text-gray-800 hover:text-blue-600 hover:bg-gray-50"
+                    }`}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                ) : (
+                  <button
+                    key={`mobile-nav-${index}`}
+                    onClick={() => scrollToSection(item.id)}
+                    className="block w-full text-left px-3 py-2 text-gray-800 hover:text-blue-600 hover:bg-gray-50 rounded-md transition-colors"
+                    disabled={location !== "/"}
+                  >
+                    {item.label}
+                  </button>
+                )
               ))}
             </div>
           </div>

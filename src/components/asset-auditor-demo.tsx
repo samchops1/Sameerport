@@ -224,7 +224,7 @@ export default function AssetAuditorDemo() {
     
     predictions.forEach((prediction) => {
       const [x, y, width, height] = prediction.bbox;
-      const confidence = Math.round(prediction.confidence * 100);
+      const confidence = Math.round((prediction.confidence || 0) * 100);
       
       // Draw bounding box
       ctx.beginPath();
@@ -364,7 +364,7 @@ export default function AssetAuditorDemo() {
                         <span className="font-medium capitalize">{obj.class}</span>
                       </div>
                       <Badge variant="secondary">
-                        {Math.round(obj.confidence * 100)}% confidence
+                        {Math.round((obj.confidence || 0) * 100)}% confidence
                       </Badge>
                     </div>
                   ))}
