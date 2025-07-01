@@ -5,9 +5,9 @@ import path from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const AKOOL_CLIENT_ID = 'VE00Yc+b1ZveefbEAf53bg==';
-const AKOOL_CLIENT_SECRET = '1tJndAtSK9atykSxD63QNUprihflBRt8';
-const AVATAR_ID = 'n1nD_6BDQenbjvXrcqBFG';
+const AKOOL_CLIENT_ID = process.env.AKOOL_CLIENT_ID || 'VE00Yc+b1ZveefbEAf53bg==';
+const AKOOL_CLIENT_SECRET = process.env.AKOOL_CLIENT_SECRET || '1tJndAtSK9atykSxD63QNUprihflBRt8';
+const AVATAR_ID = process.env.AVATAR_ID || 'n1nD_6BDQenbjvXrcqBFG';
 
 let authToken: string = "";
 let tokenExpiresAt: number = 0;
