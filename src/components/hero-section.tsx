@@ -58,6 +58,15 @@ export default function HeroSection() {
           <Button 
             variant="outline"
             size="lg"
+            onClick={() => window.location.href = '/showcase'}
+            className="border-green-600 text-green-600 hover:bg-green-600 hover:text-white px-8 py-4 text-lg"
+          >
+            <span className="mr-2">🚀</span>
+            AI Showcases
+          </Button>
+          <Button 
+            variant="outline"
+            size="lg"
             onClick={() => scrollToSection("ai-chat")}
             className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white px-8 py-4 text-lg"
           >
