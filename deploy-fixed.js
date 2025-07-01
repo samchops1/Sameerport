@@ -108,3 +108,20 @@ console.log('✅ Fixed production deployment ready');
 console.log('   Removed all duplicate imports and __dirname definitions');
 console.log('   Fixed variable declarations in Akool service');
 console.log('   Server configured to listen on port 5000');
+console.log('   Health check endpoints available at /health and /api/health');
+
+// Verify the built file is valid
+try {
+  const builtContent = fs.readFileSync('dist/index.js', 'utf-8');
+  if (builtContent.includes('__dirname') && builtContent.includes('import.meta.url')) {
+    console.log('✅ ES module compatibility confirmed');
+  }
+  if (builtContent.includes('listen')) {
+    console.log('✅ Server listen configuration found');
+  }
+  if (builtContent.includes('/health')) {
+    console.log('✅ Health check routes included');
+  }
+} catch (error) {
+  console.error('❌ Build verification failed:', error.message);
+}

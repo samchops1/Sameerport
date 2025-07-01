@@ -8,6 +8,27 @@ import { createAvatarSession, getSessionStatus, sendAvatarMessage, closeAvatarSe
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Health check endpoint for deployment - high priority
+  app.get("/health", (req, res) => {
+    res.status(200).json({ 
+      status: "healthy", 
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
+      port: 5000,
+      environment: process.env.NODE_ENV || 'development'
+    });
+  });
+
+  // Root endpoint that serves both health check and basic status
+  app.get("/api/health", (req, res) => {
+    res.status(200).json({ 
+      status: "ok", 
+      message: "Portfolio server is running",
+      timestamp: new Date().toISOString(),
+      version: "1.0.0"
+    });
+  });
+
   // AI Chat endpoint
   app.post("/api/chat", async (req, res) => {
     try {
