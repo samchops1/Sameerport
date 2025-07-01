@@ -11,7 +11,11 @@ build = ["npm", "run", "build"]
 run = ["sh", "-c", "npm start"]
 
 [[ports]]
-internalPort = 5000
+localPort = 3000
+externalPort = 3000
+
+[[ports]]
+localPort = 5000
 externalPort = 80
 
 [workflows]
