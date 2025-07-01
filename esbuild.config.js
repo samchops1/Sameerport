@@ -1,42 +1,30 @@
 import { build } from 'esbuild';
-import fs from 'fs';
+import { fileURLToPath } from 'url';
+import path from 'path';
 
-console.log('🚀 Building with pure CommonJS to eliminate all conflicts...');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-// Clean any existing dist
-if (fs.existsSync('dist')) {
-  fs.rmSync('dist', { recursive: true, force: true });
-}
-fs.mkdirSync('dist', { recursive: true });
-
-// Build everything as pure CommonJS - no ES module conflicts possible
-await build({
+// Build the server with proper ES module compatibility
+build({
   entryPoints: ['server/index.ts'],
   bundle: true,
   platform: 'node',
-  format: 'cjs', // Pure CommonJS - no ES module imports at all
-  outfile: 'dist/index.js',
+  format: 'esm',
+  outdir: 'dist',
   packages: 'external',
-  target: 'node20',
-  minify: false
-});
-
-// Create a simple package.json that uses CommonJS
-const packageJson = {
-  "name": "sameer-portfolio-production",
-  "version": "1.0.0",
-  "main": "index.js",
-  "engines": {
-    "node": ">=20.0.0"
+  define: {
+    // Replace __dirname and __filename with ES module equivalents
+    '__dirname': 'import.meta.dirname',
+    '__filename': 'import.meta.filename'
   },
-  "dependencies": {
-    "express": "^4.19.2"
+  // Inject import.meta polyfills for Node.js compatibility
+  banner: {
+    js: `
+import { fileURLToPath } from 'url';
+import path from 'path';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+`
   }
-};
-
-fs.writeFileSync('dist/package.json', JSON.stringify(packageJson, null, 2));
-
-console.log('✅ Pure CommonJS build completed');
-console.log('   - Zero ES module imports = zero conflicts');
-console.log('   - Standard CommonJS __dirname and __filename work normally');
-console.log('   - No syntax errors possible');
+}).catch(() => process.exit(1));
