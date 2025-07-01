@@ -141,6 +141,7 @@ export default function AssetAuditorDemo() {
       });
 
       setStream(mediaStream);
+      setIsLiveMode(true); // Set live mode BEFORE video setup
 
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
@@ -150,6 +151,7 @@ export default function AssetAuditorDemo() {
         if (playPromise !== undefined) {
           playPromise.then(() => {
             console.log('Video playback started successfully');
+            console.log('Live mode status:', isLiveMode);
             // Set canvas dimensions and start detection immediately 
             setTimeout(() => {
               if (canvasRef.current && videoRef.current) {
@@ -205,8 +207,8 @@ export default function AssetAuditorDemo() {
   };
 
   const detectObjectsInVideo = async () => {
-    console.log('🎯 detectObjectsInVideo called - isLiveMode:', isLiveMode, 'video:', !!videoRef.current, 'canvas:', !!canvasRef.current);
-    if (!videoRef.current || !canvasRef.current || !isLiveMode) {
+    console.log('🎯 detectObjectsInVideo called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'stream:', !!stream);
+    if (!videoRef.current || !canvasRef.current || !stream) {
       console.log('🚫 Exiting detectObjectsInVideo - missing requirements');
       return;
     }
@@ -268,7 +270,7 @@ export default function AssetAuditorDemo() {
     }
 
     // Continue detection loop
-    if (isLiveMode) {
+    if (stream) {
       animationRef.current = requestAnimationFrame(detectObjectsInVideo);
     }
   };
