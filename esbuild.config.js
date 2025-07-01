@@ -36,11 +36,6 @@ const buildResult = await build({
   packages: 'external',
   target: 'node20',
   minify: false,
-  define: {
-    // Replace import.meta.url with __filename equivalent for CommonJS
-    'import.meta.url': '"file://" + __filename',
-    'import.meta.dirname': '__dirname'
-  },
   banner: {
     js: '// Pure CommonJS build - __dirname and __filename are available'
   },
