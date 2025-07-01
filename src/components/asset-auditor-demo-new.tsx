@@ -199,12 +199,13 @@ export default function AssetAuditorDemo() {
     setDetectedAssets(simulatedAssets);
     
     // Draw the bounding boxes immediately for responsive demo
-    setTimeout(() => {
-      drawBoundingBoxes(simulatedAssets);
-    }, 100);
+    console.log('About to call drawBoundingBoxes...');
+    drawBoundingBoxes(simulatedAssets);
+    console.log('drawBoundingBoxes call completed');
   };
 
   const generateSimulatedAssets = (): DetectedAsset[] => {
+    console.log('generateSimulatedAssets called');
     const assets = [
       { name: "Refrigerator", category: "Kitchen Appliance" },
       { name: "Microwave", category: "Kitchen Appliance" },
@@ -220,7 +221,7 @@ export default function AssetAuditorDemo() {
     const numAssets = Math.floor(Math.random() * 3) + 2;
     const selectedAssets = assets.sort(() => 0.5 - Math.random()).slice(0, numAssets);
 
-    return selectedAssets.map((asset, index) => ({
+    const result = selectedAssets.map((asset, index) => ({
       name: asset.name,
       confidence: 0.82 + Math.random() * 0.15, // 82-97% confidence
       category: asset.category,
@@ -233,6 +234,9 @@ export default function AssetAuditorDemo() {
         80 + Math.random() * 40   // height 80-120
       ] as [number, number, number, number]
     }));
+    
+    console.log('Generated assets with bboxes:', result);
+    return result;
   };
 
   const getCategoryForAsset = (asset: string): string => {
