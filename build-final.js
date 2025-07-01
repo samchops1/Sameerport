@@ -25,7 +25,33 @@ await build({
   ]
 });
 
-// Create simple entry point that doesn't duplicate imports
+// Fix __dirname issues in the built server
+let serverContent = fs.readFileSync('dist/server.js', 'utf-8');
+
+// Add __dirname compatibility after existing imports
+const lines = serverContent.split('\n');
+let insertIndex = 0;
+
+// Find where to insert __dirname definition (after imports)
+for (let i = 0; i < lines.length; i++) {
+  if (!lines[i].startsWith('import ') && lines[i].trim() !== '') {
+    insertIndex = i;
+    break;
+  }
+}
+
+const dirnameDefinition = `const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+`;
+
+lines.splice(insertIndex, 0, dirnameDefinition);
+serverContent = lines.join('\n');
+
+// Fix path references
+serverContent = serverContent.replace(/path2\.resolve\(__dirname/g, 'path.resolve(__dirname');
+fs.writeFileSync('dist/server.js', serverContent);
+
+// Create simple entry point
 const entryPoint = `import './server.js';`;
 fs.writeFileSync('dist/index.js', entryPoint);
 
