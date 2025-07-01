@@ -40,7 +40,7 @@ export default function AssetAuditorDemo() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const detectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const animationRef = useRef<number | null>(null);
 
   // Load TensorFlow.js and COCO-SSD model
   useEffect(() => {
@@ -150,13 +150,10 @@ export default function AssetAuditorDemo() {
         if (playPromise !== undefined) {
           playPromise.then(() => {
             console.log('Video playback started successfully');
-            // Start detection after video stabilizes
-            setTimeout(() => {
-              console.log('Starting live detection interval');
-              detectionIntervalRef.current = setInterval(() => {
-                detectObjectsInVideo();
-              }, 1500);
-            }, 1000);
+            // Start detection using requestAnimationFrame like the original
+            videoRef.current!.onloadeddata = () => {
+              detectObjectsInVideo();
+            };
           }).catch((error) => {
             console.error('Video play failed:', error);
             setError('Failed to start video playback. Please try again.');
@@ -177,9 +174,9 @@ export default function AssetAuditorDemo() {
       setStream(null);
     }
 
-    if (detectionIntervalRef.current) {
-      clearInterval(detectionIntervalRef.current);
-      detectionIntervalRef.current = null;
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
     }
 
     setIsLiveMode(false);
@@ -203,56 +200,63 @@ export default function AssetAuditorDemo() {
 
     const video = videoRef.current;
     const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    if (video.videoWidth === 0 || video.videoHeight === 0) {
-      console.log('Video not ready yet, skipping frame');
-      return;
-    }
+    // Only proceed if video is ready
+    if (video.readyState === 4) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
 
-    console.log('Detecting objects in video frame...');
+      try {
+        let predictions: DetectedObject[] = [];
 
-    try {
-      let predictions: DetectedObject[] = [];
+        if (model && window.tf) {
+          // Use TensorFlow.js COCO-SSD for detection
+          predictions = await model.detect(video);
+          console.log('TensorFlow.js predictions:', predictions);
+        } else {
+          // Fallback to simulated detection
+          console.log('Using simulated detection (model not loaded)');
+          predictions = generateSimulatedDetections();
+        }
 
-      if (model && window.tf) {
-        // Use TensorFlow.js COCO-SSD for detection
-        const tfPredictions = await model.detect(video);
-        predictions = tfPredictions.map((pred: any) => ({
-          class: pred.class,
-          confidence: pred.score,
-          bbox: pred.bbox
-        }));
-        console.log('TensorFlow.js predictions:', predictions);
-      } else {
+        // Draw predictions directly on canvas
+        drawPredictions(predictions);
+
+        // Convert to DetectedAsset format for display
+        const assets: DetectedAsset[] = predictions
+          .filter(pred => pred.confidence > 0.3)
+          .map(pred => ({
+            name: mapClassToAsset(pred.class),
+            confidence: pred.confidence,
+            category: getCategoryForAsset(pred.class),
+            condition: ["Good", "Fair", "Excellent"][Math.floor(Math.random() * 3)],
+            details: `Detected ${pred.class} in property inspection`,
+            bbox: pred.bbox
+          }));
+
+        setDetectedAssets(assets);
+
+      } catch (error) {
+        console.error('Detection error:', error);
         // Fallback to simulated detection
-        console.log('Using simulated detection (model not loaded)');
-        predictions = generateSimulatedDetections();
-      }
-
-      // Convert to DetectedAsset format
-      const assets: DetectedAsset[] = predictions
-        .filter(pred => pred.confidence > 0.3)
-        .map(pred => ({
+        const predictions = generateSimulatedDetections();
+        drawPredictions(predictions);
+        setDetectedAssets(predictions.map(pred => ({
           name: mapClassToAsset(pred.class),
           confidence: pred.confidence,
           category: getCategoryForAsset(pred.class),
-          condition: ["Good", "Fair", "Excellent"][Math.floor(Math.random() * 3)],
+          condition: "Good",
           details: `Detected ${pred.class} in property inspection`,
           bbox: pred.bbox
-        }));
+        })));
+      }
+    }
 
-      console.log('Converted assets:', assets);
-      setDetectedAssets(assets);
-
-      // Draw bounding boxes
-      drawBoundingBoxes(assets);
-
-    } catch (error) {
-      console.error('Detection error:', error);
-      // Fallback to simulated detection
-      const simulatedAssets = generateSimulatedAssets();
-      setDetectedAssets(simulatedAssets);
-      drawBoundingBoxes(simulatedAssets);
+    // Continue detection loop
+    if (isLiveMode) {
+      requestAnimationFrame(detectObjectsInVideo);
     }
   };
 
@@ -323,86 +327,44 @@ export default function AssetAuditorDemo() {
     return categories[asset] || "General";
   };
 
-  const drawBoundingBoxes = (assets: DetectedAsset[]) => {
-    if (!canvasRef.current || !videoRef.current) {
-      console.log('Canvas or video ref missing');
-      return;
-    }
-
+  const drawPredictions = (predictions: DetectedObject[]) => {
+    if (!canvasRef.current) return;
+    
     const canvas = canvasRef.current;
-    const video = videoRef.current;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Set canvas size to match video
-    const rect = video.getBoundingClientRect();
-    canvas.width = video.videoWidth || rect.width;
-    canvas.height = video.videoHeight || rect.height;
-
-    // Clear canvas
+    // Clear previous drawings
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    console.log(`Drawing ${assets.length} bounding boxes on ${canvas.width}x${canvas.height} canvas`);
-
-    assets.forEach((asset, index) => {
-      let bbox = asset.bbox;
+    
+    console.log(`Drawing ${predictions.length} predictions`);
+    
+    predictions.forEach((prediction) => {
+      const [x, y, width, height] = prediction.bbox;
+      const confidence = Math.round((prediction.confidence || 0) * 100);
       
-      // Generate bbox if not provided
-      if (!bbox || !Array.isArray(bbox) || bbox.length !== 4) {
-        const cols = 2;
-        const colIndex = index % cols;
-        const rowIndex = Math.floor(index / cols);
-        
-        const boxWidth = Math.min(canvas.width * 0.3, 180);
-        const boxHeight = Math.min(canvas.height * 0.25, 120);
-        const marginX = canvas.width * 0.05;
-        const marginY = canvas.height * 0.1;
-        
-        bbox = [
-          marginX + colIndex * (boxWidth + 40),
-          marginY + rowIndex * (boxHeight + 40),
-          boxWidth,
-          boxHeight
-        ];
-      }
-
-      const [x, y, width, height] = bbox;
-
-      // Ensure coordinates are within bounds
-      const clampedX = Math.max(2, Math.min(x, canvas.width - width - 2));
-      const clampedY = Math.max(2, Math.min(y, canvas.height - height - 2));
-      const clampedWidth = Math.min(width, canvas.width - clampedX - 2);
-      const clampedHeight = Math.min(height, canvas.height - clampedY - 2);
-
-      console.log(`Drawing box ${index}: ${asset.name} at (${clampedX}, ${clampedY}) ${clampedWidth}x${clampedHeight}`);
-
-      // Draw bright green rectangle
-      ctx.strokeStyle = '#00FF00';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(clampedX, clampedY, clampedWidth, clampedHeight);
+      console.log(`Drawing ${prediction.class} at (${x}, ${y}) ${width}x${height}`);
       
-      // Draw white inner border
-      ctx.strokeStyle = '#FFFFFF';
+      // Draw bounding box
+      ctx.beginPath();
+      ctx.rect(x, y, width, height);
       ctx.lineWidth = 2;
-      ctx.strokeRect(clampedX + 2, clampedY + 2, clampedWidth - 4, clampedHeight - 4);
-
+      ctx.strokeStyle = '#00ff00';
+      ctx.stroke();
+      
       // Draw label background
-      ctx.fillStyle = 'rgba(0, 255, 0, 0.9)';
-      const textHeight = 28;
-      const labelY = clampedY > textHeight + 5 ? clampedY - textHeight - 2 : clampedY + clampedHeight + 5;
-      const labelWidth = Math.max(clampedWidth, 180);
-      ctx.fillRect(clampedX, labelY, labelWidth, textHeight);
-
-      // Draw text
-      ctx.fillStyle = '#000000';
-      ctx.font = 'bold 16px Arial';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      const label = `${asset.name} (${(asset.confidence * 100).toFixed(0)}%)`;
-      ctx.fillText(label, clampedX + 8, labelY + textHeight / 2);
+      const text = `${prediction.class} (${confidence}%)`;
+      ctx.font = '16px Arial';
+      const textWidth = ctx.measureText(text).width;
+      ctx.fillStyle = '#00ff00';
+      ctx.fillRect(x, y - 25, textWidth + 8, 25);
+      
+      // Draw label text
+      ctx.fillStyle = 'black';
+      ctx.fillText(text, x + 4, y - 7);
     });
-
-    console.log(`Successfully drew ${assets.length} bounding boxes`);
+    
+    console.log(`Successfully drew ${predictions.length} bounding boxes`);
   };
 
   return (
