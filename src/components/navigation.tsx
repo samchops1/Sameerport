@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { Menu, X } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [location] = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -24,13 +26,14 @@ export default function Navigation() {
   };
 
   const navItems = [
-    { label: "Home", id: "home" },
-    { label: "Journey", id: "timeline" },
-    { label: "Skills", id: "skills" },
-    { label: "Ask Me", id: "ai-chat" },
-    { label: "Live Avatar", id: "live-avatar" },
-    { label: "LinkedIn", id: "linkedin" },
-    { label: "Contact", id: "contact" }
+    { label: "Home", path: "/", type: "route" as const },
+    { label: "Showcase", path: "/showcase", type: "route" as const },
+    { label: "Journey", id: "timeline", type: "scroll" as const },
+    { label: "Skills", id: "skills", type: "scroll" as const },
+    { label: "Ask Me", id: "ai-chat", type: "scroll" as const },
+    { label: "Live Avatar", id: "live-avatar", type: "scroll" as const },
+    { label: "LinkedIn", id: "linkedin", type: "scroll" as const },
+    { label: "Contact", id: "contact", type: "scroll" as const }
   ];
 
   return (
@@ -49,13 +52,29 @@ export default function Navigation() {
           {/* Desktop Navigation */}
           <div className="hidden md:flex space-x-8">
             {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className="text-gray-800 hover:text-blue-600 transition-colors font-medium"
-              >
-                {item.label}
-              </button>
+              item.type === "route" ? (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  className={`transition-colors font-medium ${
+                    location === item.path 
+                      ? "text-blue-600" 
+                      : "text-gray-800 hover:text-blue-600"
+                  }`}
+                  onClick={() => setIsOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <button
+                  key={item.id}
+                  onClick={() => scrollToSection(item.id!)}
+                  className="text-gray-800 hover:text-blue-600 transition-colors font-medium"
+                  disabled={location !== "/"}
+                >
+                  {item.label}
+                </button>
+              )
             ))}
           </div>
 
