@@ -79,7 +79,11 @@ export default function AssetAuditorDemo() {
     try {
       setError(null);
       const mediaStream = await navigator.mediaDevices.getUserMedia({ 
-        video: { width: 640, height: 480 } 
+        video: { 
+          width: { ideal: 640 }, 
+          height: { ideal: 480 },
+          facingMode: 'environment' // Use back camera on mobile
+        } 
       });
       
       setStream(mediaStream);
@@ -87,17 +91,26 @@ export default function AssetAuditorDemo() {
       
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
-        videoRef.current.play();
+        
+        // Wait for video to load before starting detection
+        videoRef.current.onloadedmetadata = () => {
+          if (videoRef.current) {
+            videoRef.current.play();
+            
+            // Start continuous detection after video is ready
+            setTimeout(() => {
+              detectionIntervalRef.current = setInterval(() => {
+                captureAndAnalyze();
+              }, 3000); // Analyze every 3 seconds
+            }, 1000); // Wait 1 second for video to stabilize
+          }
+        };
       }
-
-      // Start continuous detection
-      detectionIntervalRef.current = setInterval(() => {
-        captureAndAnalyze();
-      }, 2000); // Analyze every 2 seconds
 
     } catch (err) {
       console.error('Camera access error:', err);
-      setError('Unable to access camera. Please check permissions.');
+      setError('Unable to access camera. Please check permissions and ensure you are using HTTPS.');
+      setIsLiveMode(false);
     }
   };
 
@@ -121,13 +134,16 @@ export default function AssetAuditorDemo() {
   };
 
   const captureAndAnalyze = async () => {
-    if (!videoRef.current || !canvasRef.current) return;
+    if (!videoRef.current || !canvasRef.current || !isLiveMode) return;
 
     const video = videoRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     
-    if (!ctx) return;
+    if (!ctx || video.videoWidth === 0 || video.videoHeight === 0) {
+      console.log('Video not ready yet, skipping frame');
+      return;
+    }
 
     // Set canvas size to match video
     canvas.width = video.videoWidth;
@@ -136,11 +152,18 @@ export default function AssetAuditorDemo() {
     // Draw current video frame to canvas
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     
-    // Convert to base64 for analysis
-    const imageData = canvas.toDataURL('image/jpeg', 0.8);
+    // Convert to base64 for analysis (reduced quality for faster processing)
+    const imageData = canvas.toDataURL('image/jpeg', 0.6);
     
-    // Analyze the frame
-    await analyzeImage(imageData);
+    // Only analyze if we have a valid image
+    if (imageData && imageData.length > 100) {
+      try {
+        await analyzeImage(imageData.split(',')[1]); // Remove data:image/jpeg;base64, prefix
+      } catch (error) {
+        console.error('Live detection error:', error);
+        // Don't show error to user for live detection failures, just continue
+      }
+    }
   };
 
   const drawDetectionBoxes = () => {
@@ -210,7 +233,9 @@ export default function AssetAuditorDemo() {
     reader.onload = async (e) => {
       const imageData = e.target?.result as string;
       setUploadedImage(imageData);
-      await analyzeImage(imageData);
+      // Extract base64 data without the data URI prefix
+      const base64Data = imageData.split(',')[1];
+      await analyzeImage(base64Data);
     };
     reader.readAsDataURL(file);
   };
@@ -295,7 +320,7 @@ export default function AssetAuditorDemo() {
                 <Button
                   onClick={startLiveDetection}
                   disabled={isAnalyzing}
-                  className="bg-green-600 hover:bg-green-700"
+                  className="bg-blue-600 hover:bg-blue-700"
                 >
                   <Video className="mr-2 h-4 w-4" />
                   Start Live Detection

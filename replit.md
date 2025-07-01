@@ -168,3 +168,7 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - July 1, 2025: Implemented advanced property inspection with accurate HVAC and appliance detection
 - July 1, 2025: Added AI-powered maintenance recommendations based on detected asset conditions
 - July 1, 2025: Fixed 0% confidence scores and poor object recognition with Gemini's superior vision capabilities
+- July 1, 2025: Added live camera view with real-time object detection and blue bounding boxes around detected assets
+- July 1, 2025: Removed all "Gemini AI" branding throughout the application to display simply as "AI"
+- July 1, 2025: Increased Express server payload limit to 50MB to handle large image uploads
+- July 1, 2025: Fixed camera access and live detection functionality with proper video stream handling
