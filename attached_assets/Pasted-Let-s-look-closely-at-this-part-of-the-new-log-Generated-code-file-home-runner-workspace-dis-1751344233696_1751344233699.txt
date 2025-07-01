@@ -1,0 +1,102 @@
+Let's look closely at this part of the new log:
+
+Generated code
+file:///home/runner/workspace/dist/index.js:988
+"@": path2.resolve(__dirname, "client", "src"),
+                         ^
+ReferenceError: __dirname is not defined in ES module scope
+Use code with caution.
+This tells us exactly what line in the final bundled code is causing the crash. The line "@": path2.resolve(__dirname, "client", "src") is a path alias configuration, almost certainly from your vite.config.ts file.
+
+The Real Problem: Mixing Build-Time Config with Runtime Code
+Here is what's happening:
+
+Your vite.config.ts file contains a configuration for a path alias, so you can write import Thing from '@/components/Thing' in your client-side code. This configuration uses __dirname to create an absolute path.
+
+Your server code (likely server/index.ts) is importing the Vite config file directly.
+
+When esbuild bundles your server code, it sees the import of the Vite config, and it bundles that configuration into your final server application (dist/index.js).
+
+The server application (dist/index.js) is an ES Module. When it tries to execute the line of code that came from your Vite config, it crashes because __dirname doesn't exist.
+
+A Vite/build configuration file should never be imported into your runtime server code. Its purpose is to instruct the bundler, not to be part of the application itself.
+
+How to Fix It
+You need to find where your server code is importing the Vite config and remove it.
+
+Open your server entry file, which is server/index.ts.
+
+Look for an import statement at the top of the file that looks something like this:
+
+Generated typescript
+// REMOVE THIS LINE OR ONE LIKE IT
+import viteConfig from '../vite.config';
+Use code with caution.
+TypeScript
+The path might be different (./vite.config.ts, etc.). The import might also be in a file that server/index.ts itself imports.
+
+Delete that import statement. Your server code has no reason to know about your Vite build configuration.
+
+What if you were trying to share a value?
+If you were importing the Vite config to share a constant or variable, that's the wrong way to do it. Instead, create a separate, simple config file.
+
+Example of Refactoring:
+
+Let's say you wanted to share a PORT number.
+
+Bad Way (Your current problem):
+
+Generated typescript
+// vite.config.ts
+import { defineConfig } from 'vite';
+export const PORT = 5000;
+export default defineConfig({
+  // ...
+});
+
+// server/index.ts
+import { PORT } from '../vite.config'; // <-- BAD! This bundles the whole config.
+app.listen(PORT, '0.0.0.0');
+Use code with caution.
+TypeScript
+Good Way:
+
+Create a new file, e.g., src/sharedConfig.ts:
+
+Generated typescript
+// src/sharedConfig.ts
+export const PORT = 5000;
+Use code with caution.
+TypeScript
+Import this simple file in both places:
+
+Generated typescript
+// vite.config.ts
+import { defineConfig } from 'vite';
+import { PORT } from './src/sharedConfig';
+export default defineConfig({
+  server: { port: PORT }
+  // ...
+});
+
+// server/index.ts
+import { PORT } from './src/sharedConfig'; // <-- GOOD! This only imports the port.
+app.listen(PORT, '0.0.0.0');
+Use code with caution.
+TypeScript
+Alternative "Quick Fix" (Not Recommended)
+If you absolutely cannot find the import, you could force esbuild to output a CommonJS module instead of an ES Module. This would make __dirname available and stop the crash, but it doesn't fix the underlying problem of bundling your config.
+
+To do this, you would modify your build script in package.json:
+
+Generated json
+// In package.json
+"scripts": {
+  "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=cjs --outdir=dist",
+  // ...
+}
+Use code with caution.
+Json
+I changed --format=esm to --format=cjs. This is a band-aid, not the proper solution.
+
+The primary and correct solution is to find and remove the import of vite.config.ts from your server-side code.
