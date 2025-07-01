@@ -56,9 +56,9 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
-  // Use PORT environment variable or fallback to 3000 for deployment
-  // In production, Replit provides the PORT environment variable
-  const port = process.env.PORT || 3000;
+  // Use PORT environment variable or fallback to 5000 for deployment
+  // Replit deployment expects port 5000 based on .replit configuration
+  const port = process.env.PORT || 5000;
   server.listen({
     port,
     host: "0.0.0.0",

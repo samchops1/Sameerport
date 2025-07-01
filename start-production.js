@@ -9,9 +9,9 @@ console.log('🚀 Starting production deployment process...');
 process.env.NODE_ENV = 'production';
 
 try {
-  // Use complete deployment script that builds both frontend and backend
-  console.log('📦 Running complete deployment build...');
-  execSync('node deploy-complete.js', { stdio: 'inherit' });
+  // Use simple deployment script
+  console.log('📦 Running deployment build...');
+  execSync('node deploy-simple.js', { stdio: 'inherit' });
 
   // Step 3: Verify build output exists
   if (!fs.existsSync('dist/index.js')) {
