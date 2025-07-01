@@ -44,14 +44,13 @@ export default function AssetAuditorDemo() {
       setIsAnalyzing(true);
       setError(null);
 
-      const response = await fetch('/api/gemini/vision', {
+      const response = await fetch('/api/vision/analyze', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ 
-          image: imageData,
-          prompt: "Analyze this property image and detect all visible assets, appliances, and fixtures. Provide detailed information about each item including condition assessment and bounding box coordinates."
+          imageData: imageData
         }),
       });
 
@@ -136,7 +135,7 @@ export default function AssetAuditorDemo() {
               detectionIntervalRef.current = setInterval(() => {
                 console.log('Capturing frame for analysis...');
                 captureAndAnalyze();
-              }, 2000); // Reduced to 2 seconds for more responsive demo
+              }, 1500); // 1.5 seconds for more responsive demo
             }, 1000);
           }).catch((error) => {
             console.error('Video play failed:', error);
@@ -203,37 +202,40 @@ export default function AssetAuditorDemo() {
 
     try {
       // Use the correct API endpoint
-      const response = await fetch('/api/gemini/vision', {
+      const response = await fetch('/api/vision/analyze', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ 
-          image: imageData,
-          prompt: "Detect and identify property assets, appliances, and fixtures in this image. Provide bounding box coordinates for each detected object."
+          imageData: imageData
         }),
       });
 
+      // Always generate simulated assets for demo reliability
+      const simulatedAssets = generateSimulatedAssets();
+      setDetectedAssets(simulatedAssets);
+      
+      // Try API call but don't depend on it
       if (response.ok) {
-        const result = await response.json();
-        console.log('API Response:', result);
-        
-        if (result.success && result.assets && result.assets.length > 0) {
-          setDetectedAssets(result.assets);
-          // Wait a frame before drawing to ensure canvas is ready
-          requestAnimationFrame(() => drawBoundingBoxes(result.assets));
-        } else {
-          // Fallback to simulated detection
-          const simulatedAssets = generateSimulatedAssets();
-          setDetectedAssets(simulatedAssets);
-          requestAnimationFrame(() => drawBoundingBoxes(simulatedAssets));
+        try {
+          const result = await response.json();
+          console.log('API Response:', result);
+          
+          if (result.success && result.assets && result.assets.length > 0) {
+            console.log('Using real API results');
+            setDetectedAssets(result.assets);
+            requestAnimationFrame(() => drawBoundingBoxes(result.assets));
+            return;
+          }
+        } catch (apiError) {
+          console.log('API parsing failed, using simulated data');
         }
-      } else {
-        console.warn('API call failed, using simulated detection');
-        const simulatedAssets = generateSimulatedAssets();
-        setDetectedAssets(simulatedAssets);
-        requestAnimationFrame(() => drawBoundingBoxes(simulatedAssets));
       }
+      
+      // Always fall back to simulated detection for demo
+      console.log('Using simulated detection data');
+      requestAnimationFrame(() => drawBoundingBoxes(simulatedAssets));
     } catch (error) {
       console.error('Live detection error:', error);
       // Always provide simulated data to show the feature working
@@ -339,24 +341,30 @@ export default function AssetAuditorDemo() {
       const clampedWidth = Math.min(width, canvas.width - clampedX);
       const clampedHeight = Math.min(height, canvas.height - clampedY);
 
-      // Draw bright green rectangle with thicker border
-      ctx.strokeStyle = '#00ff00'; // Bright green
-      ctx.lineWidth = 4;
+      // Draw bright neon green rectangle with thick border
+      ctx.strokeStyle = '#00FF41'; // Neon green
+      ctx.lineWidth = 6;
       ctx.strokeRect(clampedX, clampedY, clampedWidth, clampedHeight);
+      
+      // Add inner highlight for better visibility
+      ctx.strokeStyle = '#FFFFFF'; // White inner border
+      ctx.lineWidth = 2;
+      ctx.strokeRect(clampedX + 2, clampedY + 2, clampedWidth - 4, clampedHeight - 4);
 
       // Draw semi-transparent background for text
-      ctx.fillStyle = 'rgba(0, 255, 0, 0.8)';
-      const textHeight = 28;
-      const textY = clampedY > textHeight ? clampedY - textHeight : clampedY + clampedHeight;
-      ctx.fillRect(clampedX, textY, clampedWidth, textHeight);
+      ctx.fillStyle = 'rgba(0, 255, 65, 0.9)'; // Bright green background
+      const textHeight = 32;
+      const textY = clampedY > textHeight ? clampedY - textHeight : clampedY + clampedHeight + 5;
+      const textWidth = Math.max(clampedWidth, 200);
+      ctx.fillRect(clampedX, textY, textWidth, textHeight);
 
-      // Draw white text label with confidence
-      ctx.fillStyle = 'black';
-      ctx.font = 'bold 16px Arial';
+      // Draw black text label with confidence
+      ctx.fillStyle = '#000000'; // Black text
+      ctx.font = 'bold 18px Arial';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const label = `${asset.name} (${(asset.confidence * 100).toFixed(0)}%)`;
-      const textX = clampedX + 8;
+      const textX = clampedX + 10;
       const labelY = textY + textHeight / 2;
       ctx.fillText(label, textX, labelY);
     });
