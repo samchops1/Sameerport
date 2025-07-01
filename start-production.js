@@ -9,13 +9,9 @@ console.log('🚀 Starting production deployment process...');
 process.env.NODE_ENV = 'production';
 
 try {
-  // Step 1: Build frontend assets
-  console.log('📦 Building frontend assets...');
-  execSync('vite build', { stdio: 'inherit' });
-
-  // Step 2: Build backend with the working deploy script
-  console.log('🔧 Building backend server...');
-  execSync('node deploy-fixed.js', { stdio: 'inherit' });
+  // Use unified build script
+  console.log('📦 Running unified build process...');
+  execSync('node build-deployment.js', { stdio: 'inherit' });
 
   // Step 3: Verify build output exists
   if (!fs.existsSync('dist/index.js')) {
