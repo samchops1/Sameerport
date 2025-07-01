@@ -1,9 +1,9 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Alert, AlertDescription } from "./ui/alert";
-import { Camera, Upload, AlertCircle, CheckCircle2, Eye, Lightbulb } from "lucide-react";
+import { Camera, Upload, AlertCircle, CheckCircle2, Eye, Lightbulb, Video, VideoOff } from "lucide-react";
 
 interface DetectedAsset {
   name: string;
@@ -11,6 +11,7 @@ interface DetectedAsset {
   category: string;
   condition?: string;
   details?: string;
+  bbox?: [number, number, number, number];
 }
 
 export default function AssetAuditorDemo() {
@@ -19,8 +20,25 @@ export default function AssetAuditorDemo() {
   const [recommendations, setRecommendations] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [isLiveMode, setIsLiveMode] = useState(false);
+  const [stream, setStream] = useState<MediaStream | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const detectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Cleanup function
+  useEffect(() => {
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+      if (detectionIntervalRef.current) {
+        clearInterval(detectionIntervalRef.current);
+      }
+    };
+  }, [stream]);
 
   const analyzeImage = async (imageData: string) => {
     try {
@@ -56,6 +74,127 @@ export default function AssetAuditorDemo() {
       setIsAnalyzing(false);
     }
   };
+
+  const startLiveDetection = async () => {
+    try {
+      setError(null);
+      const mediaStream = await navigator.mediaDevices.getUserMedia({ 
+        video: { width: 640, height: 480 } 
+      });
+      
+      setStream(mediaStream);
+      setIsLiveMode(true);
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = mediaStream;
+        videoRef.current.play();
+      }
+
+      // Start continuous detection
+      detectionIntervalRef.current = setInterval(() => {
+        captureAndAnalyze();
+      }, 2000); // Analyze every 2 seconds
+
+    } catch (err) {
+      console.error('Camera access error:', err);
+      setError('Unable to access camera. Please check permissions.');
+    }
+  };
+
+  const stopLiveDetection = () => {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      setStream(null);
+    }
+    
+    if (detectionIntervalRef.current) {
+      clearInterval(detectionIntervalRef.current);
+      detectionIntervalRef.current = null;
+    }
+    
+    setIsLiveMode(false);
+    setDetectedAssets([]);
+    
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  };
+
+  const captureAndAnalyze = async () => {
+    if (!videoRef.current || !canvasRef.current) return;
+
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    
+    if (!ctx) return;
+
+    // Set canvas size to match video
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    // Draw current video frame to canvas
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    // Convert to base64 for analysis
+    const imageData = canvas.toDataURL('image/jpeg', 0.8);
+    
+    // Analyze the frame
+    await analyzeImage(imageData);
+  };
+
+  const drawDetectionBoxes = () => {
+    if (!canvasRef.current || !videoRef.current || detectedAssets.length === 0) return;
+
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    const video = videoRef.current;
+    
+    if (!ctx) return;
+
+    // Clear previous drawings
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw detection boxes
+    detectedAssets.forEach((asset, index) => {
+      if (asset.bbox) {
+        const [x, y, width, height] = asset.bbox;
+        
+        // Scale coordinates to canvas size
+        const scaleX = canvas.width / video.videoWidth;
+        const scaleY = canvas.height / video.videoHeight;
+        
+        const scaledX = x * scaleX;
+        const scaledY = y * scaleY;
+        const scaledWidth = width * scaleX;
+        const scaledHeight = height * scaleY;
+        
+        // Draw bounding box
+        ctx.strokeStyle = '#3B82F6';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(scaledX, scaledY, scaledWidth, scaledHeight);
+        
+        // Draw label background
+        const label = `${asset.name} (${Math.round(asset.confidence * 100)}%)`;
+        ctx.font = '14px Arial';
+        const textWidth = ctx.measureText(label).width;
+        
+        ctx.fillStyle = '#3B82F6';
+        ctx.fillRect(scaledX, scaledY - 25, textWidth + 10, 20);
+        
+        // Draw label text
+        ctx.fillStyle = 'white';
+        ctx.fillText(label, scaledX + 5, scaledY - 10);
+      }
+    });
+  };
+
+  // Draw detection boxes when assets change
+  useEffect(() => {
+    if (isLiveMode) {
+      drawDetectionBoxes();
+    }
+  }, [detectedAssets, isLiveMode]);
 
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -109,7 +248,7 @@ export default function AssetAuditorDemo() {
             <div>
               <CardTitle>AI-Powered Asset Auditor</CardTitle>
               <p className="text-sm text-gray-600 mt-1">
-                Advanced property inspection using Google Gemini Vision AI for accurate asset identification
+                Advanced property inspection using AI for accurate asset identification
               </p>
             </div>
           </div>
@@ -126,7 +265,7 @@ export default function AssetAuditorDemo() {
               ) : (
                 <>
                   <CheckCircle2 className="h-4 w-4 text-green-600" />
-                  <span className="text-sm text-green-600">Gemini Vision AI ready</span>
+                  <span className="text-sm text-green-600">AI Vision ready</span>
                 </>
               )}
             </div>
@@ -141,16 +280,35 @@ export default function AssetAuditorDemo() {
               </Alert>
             )}
 
-            {/* Upload Controls */}
-            <div className="flex gap-3">
+            {/* Controls */}
+            <div className="flex gap-3 flex-wrap">
               <Button 
                 onClick={() => fileInputRef.current?.click()}
-                disabled={isAnalyzing}
+                disabled={isAnalyzing || isLiveMode}
                 className="bg-blue-600 hover:bg-blue-700"
               >
                 <Upload className="mr-2 h-4 w-4" />
-                Upload Property Image
+                Upload Image
               </Button>
+              
+              {!isLiveMode ? (
+                <Button
+                  onClick={startLiveDetection}
+                  disabled={isAnalyzing}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <Video className="mr-2 h-4 w-4" />
+                  Start Live Detection
+                </Button>
+              ) : (
+                <Button
+                  onClick={stopLiveDetection}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  <VideoOff className="mr-2 h-4 w-4" />
+                  Stop Live Detection
+                </Button>
+              )}
               
               <input
                 ref={fileInputRef}
@@ -161,15 +319,39 @@ export default function AssetAuditorDemo() {
               />
             </div>
 
-            {/* Image Display */}
-            {uploadedImage && (
-              <div className="relative bg-gray-100 rounded-lg overflow-hidden">
-                <img
-                  src={uploadedImage}
-                  alt="Uploaded property image"
+            {/* Live Camera View */}
+            {isLiveMode ? (
+              <div className="relative bg-black rounded-lg overflow-hidden">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  muted
+                  playsInline
                   className="w-full h-auto max-h-96 object-contain"
                 />
+                <canvas
+                  ref={canvasRef}
+                  className="absolute top-0 left-0 w-full h-full pointer-events-none"
+                  style={{ mixBlendMode: 'normal' }}
+                />
+                {isAnalyzing && (
+                  <div className="absolute top-4 left-4 bg-blue-600 text-white px-3 py-1 rounded-full text-sm flex items-center gap-2">
+                    <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
+                    Analyzing...
+                  </div>
+                )}
               </div>
+            ) : (
+              /* Image Display */
+              uploadedImage && (
+                <div className="relative bg-gray-100 rounded-lg overflow-hidden">
+                  <img
+                    src={uploadedImage}
+                    alt="Uploaded property image"
+                    className="w-full h-auto max-h-96 object-contain"
+                  />
+                </div>
+              )
             )}
 
             {/* Detected Assets */}

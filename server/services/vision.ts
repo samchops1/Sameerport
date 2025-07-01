@@ -21,6 +21,7 @@ For each item you detect, provide:
 3. Category (HVAC, Appliance, Plumbing, Electrical, Furniture, Security, etc.)
 4. Condition assessment if visible (Excellent, Good, Fair, Poor, Unknown)
 5. Any notable details about model, age, or issues
+6. Bounding box coordinates [x, y, width, height] as pixel coordinates relative to image size
 
 Focus especially on:
 - HVAC equipment (AC units, heaters, thermostats, vents)
@@ -36,7 +37,8 @@ Respond with a JSON array of objects with this structure:
   "confidence": 0.85,
   "category": "HVAC",
   "condition": "Good",
-  "details": "additional observations"
+  "details": "additional observations",
+  "bbox": [x, y, width, height]
 }
 
 Be specific and accurate. If you're uncertain about an item, use a lower confidence score.`;
