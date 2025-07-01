@@ -19,7 +19,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Root endpoint that serves both health check and basic status
+  // Additional health check endpoint
   app.get("/api/health", (req, res) => {
     res.status(200).json({ 
       status: "ok", 
@@ -28,6 +28,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       version: "1.0.0"
     });
   });
+
+
 
   // AI Chat endpoint
   app.post("/api/chat", async (req, res) => {
