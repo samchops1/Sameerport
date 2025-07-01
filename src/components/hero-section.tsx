@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
-import { Button } from "./component../ui/button";
-import { Card, CardContent } from "./component../ui/card";
-import { Badge } from "./component../ui/badge";
-import { keyStats } from "./lib/resume-data";
+import { Button } from "./ui/button";
+import { Card, CardContent } from "./ui/card";
+import { Badge } from "./ui/badge";
+import { keyStats } from "../lib/resume-data";
 
 export default function HeroSection() {
   const scrollToSection = (sectionId: string) => {

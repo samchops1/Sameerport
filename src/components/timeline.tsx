@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
-import { Card, CardContent } from "./component../ui/card";
-import { Badge } from "./component../ui/badge";
+import { Card, CardContent } from "./ui/card";
+import { Badge } from "./ui/badge";
 import { GraduationCap } from "lucide-react";
-import { experiences, education } from "./lib/resume-data";
+import { experiences, education } from "../lib/resume-data";
 
 export default function Timeline() {
   return (

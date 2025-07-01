@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "./component../ui/card";
-import { Button } from "./component../ui/button";
-import { Badge } from "./component../ui/badge";
-import { Alert, AlertDescription } from "./component../ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Alert, AlertDescription } from "./ui/alert";
 import { Camera, Upload, Play, Square, AlertCircle, CheckCircle2 } from "lucide-react";
 
 interface DetectedObject {

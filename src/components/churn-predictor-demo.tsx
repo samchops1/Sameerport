@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "./component../ui/card";
-import { Button } from "./component../ui/button";
-import { Badge } from "./component../ui/badge";
-import { Progress } from "./component../ui/progress";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Progress } from "./ui/progress";
 import { TrendingUp, AlertTriangle, CheckCircle2, Clock, User, DollarSign } from "lucide-react";
 
 interface Tenant {

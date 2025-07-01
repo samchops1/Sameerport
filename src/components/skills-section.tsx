@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Card, CardContent } from "./component../ui/card";
+import { Card, CardContent } from "./ui/card";
 import { 
   Users, 
   Cog, 
@@ -9,7 +9,7 @@ import {
   Code,
   LucideIcon
 } from "lucide-react";
-import { skillCategories } from "./lib/resume-data";
+import { skillCategories } from "../lib/resume-data";
 
 const iconMap: Record<string, LucideIcon> = {
   users: Users,

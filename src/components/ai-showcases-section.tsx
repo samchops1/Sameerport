@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./component../ui/card";
-import { Badge } from "./component../ui/badge";
-import { Button } from "./component../ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./component../ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Brain, Camera, Users, TrendingUp, Zap, Building2 } from "lucide-react";
 import AiDemoLauncher from "./ai-demo-launcher";
 

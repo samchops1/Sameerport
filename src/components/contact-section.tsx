@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Card, CardContent } from "./component../ui/card";
-import { Button } from "./component../ui/button";
-import { Input } from "./component../ui/input";
-import { Textarea } from "./component../ui/textarea";
+import { Card, CardContent } from "./ui/card";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
 import { Mail, Phone, MapPin, Linkedin, ExternalLink } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "./lib/queryClient";
-import { useToast } from "./hooks/use-toast";
-import { contactInfo } from "./lib/resume-data";
+import { apiRequest } from "../lib/queryClient";
+import { useToast } from "../hooks/use-toast";
+import { contactInfo } from "../lib/resume-data";
 
 interface ContactFormData {
   name: string;

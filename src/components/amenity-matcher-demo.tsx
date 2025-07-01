@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "./component../ui/card";
-import { Button } from "./component../ui/button";
-import { Checkbox } from "./component../ui/checkbox";
-import { Badge } from "./component../ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
+import { Checkbox } from "./ui/checkbox";
+import { Badge } from "./ui/badge";
 import { Users, Star, Home, Wifi, Car, Trees, Dumbbell, Coffee } from "lucide-react";
 
 interface Amenity {

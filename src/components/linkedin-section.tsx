@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
-import { Card, CardContent } from "./component../ui/card";
-import { Button } from "./component../ui/button";
-import { Badge } from "./component../ui/badge";
+import { Card, CardContent } from "./ui/card";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
 import { 
   Linkedin, 
   ExternalLink, 

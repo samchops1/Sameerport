@@ -1,13 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Card, CardContent, CardHeader } from "./component../ui/card";
-import { Button } from "./component../ui/button";
-import { Input } from "./component../ui/input";
-import { Badge } from "./component../ui/badge";
+import { Card, CardContent, CardHeader } from "./ui/card";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Badge } from "./ui/badge";
 import { Bot, User, Send } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "./lib/queryClient";
-import { useToast } from "./hooks/use-toast";
+import { apiRequest } from "../lib/queryClient";
+import { useToast } from "../hooks/use-toast";
 
 interface ChatMessage {
   id: string;
