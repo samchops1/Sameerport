@@ -90,7 +90,8 @@ Preferred communication style: Simple, everyday language.
 ### Interactive Portfolio Sections
 - **Hero Section**: Professional introduction with key statistics and call-to-action
 - **Timeline**: Interactive career journey with detailed experience cards
-- **Skills Section**: Categorized technical expertise and competencies  
+- **Skills Section**: Categorized technical expertise and competencies
+- **AI Technology Showcases**: Interactive demos of AI/ML applications for multifamily real estate
 - **AI Chat Assistant**: Gemini-powered chatbot with complete resume knowledge
 - **LinkedIn Integration**: Professional network showcase and recent activity
 - **Contact Section**: Direct communication form and contact information
@@ -151,3 +152,8 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - June 27, 2025: Updated live avatar section messaging to focus on hiring evaluation: "Thinking of hiring me? See if I'd be a good fit with a quick chat with my AI Avatar"
 - June 27, 2025: Fixed connection status display to show "Connected - Avatar Active" when video stream is playing despite local device errors
 - June 27, 2025: Fixed placeholder text "Avatar will appear here" to properly disappear when avatar video stream starts playing
+- July 1, 2025: Added comprehensive AI Technology Showcases section with three interactive demos
+- July 1, 2025: Implemented Intelligent Asset Auditor with TensorFlow.js object detection for property inspections
+- July 1, 2025: Created Smart Amenity Matcher recommendation engine for personalized tenant preferences
+- July 1, 2025: Built Resident Retention Predictor with ML-powered churn prediction and intervention strategies
+- July 1, 2025: Integrated modal-based demo launcher for full-screen AI showcase experiences
