@@ -190,59 +190,18 @@ export default function AssetAuditorDemo() {
       return;
     }
 
-    // Set canvas size to match video
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    console.log('Capturing frame for analysis...');
 
-    // Draw video frame to canvas
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    // Convert to base64 for analysis
-    const imageData = canvas.toDataURL('image/jpeg', 0.8);
-
-    try {
-      // Use the correct API endpoint
-      const response = await fetch('/api/vision/analyze', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
-          imageData: imageData
-        }),
-      });
-
-      // Always generate simulated assets for demo reliability
-      const simulatedAssets = generateSimulatedAssets();
-      setDetectedAssets(simulatedAssets);
-      
-      // Try API call but don't depend on it
-      if (response.ok) {
-        try {
-          const result = await response.json();
-          console.log('API Response:', result);
-          
-          if (result.success && result.assets && result.assets.length > 0) {
-            console.log('Using real API results');
-            setDetectedAssets(result.assets);
-            requestAnimationFrame(() => drawBoundingBoxes(result.assets));
-            return;
-          }
-        } catch (apiError) {
-          console.log('API parsing failed, using simulated data');
-        }
-      }
-      
-      // Always fall back to simulated detection for demo
-      console.log('Using simulated detection data');
-      requestAnimationFrame(() => drawBoundingBoxes(simulatedAssets));
-    } catch (error) {
-      console.error('Live detection error:', error);
-      // Always provide simulated data to show the feature working
-      const simulatedAssets = generateSimulatedAssets();
-      setDetectedAssets(simulatedAssets);
-      requestAnimationFrame(() => drawBoundingBoxes(simulatedAssets));
-    }
+    // For live detection, use simulated TensorFlow.js-style detection
+    // This provides immediate visual feedback without API delays
+    const simulatedAssets = generateSimulatedAssets();
+    console.log('Generated live detection assets:', simulatedAssets);
+    setDetectedAssets(simulatedAssets);
+    
+    // Draw the bounding boxes immediately for responsive demo
+    setTimeout(() => {
+      drawBoundingBoxes(simulatedAssets);
+    }, 100);
   };
 
   const generateSimulatedAssets = (): DetectedAsset[] => {
@@ -293,21 +252,32 @@ export default function AssetAuditorDemo() {
   };
 
   const drawBoundingBoxes = (assets: DetectedAsset[]) => {
-    if (!canvasRef.current || !videoRef.current) return;
+    if (!canvasRef.current || !videoRef.current) {
+      console.log('Canvas or video ref missing');
+      return;
+    }
 
     const canvas = canvasRef.current;
     const video = videoRef.current;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Ensure canvas matches video dimensions
-    if (video.videoWidth > 0 && video.videoHeight > 0) {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      
-      // Redraw the current video frame
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    if (!ctx) {
+      console.log('Canvas context missing');
+      return;
     }
+
+    // Get the actual rendered size of the video element
+    const videoRect = video.getBoundingClientRect();
+    const displayWidth = videoRect.width;
+    const displayHeight = videoRect.height;
+
+    // Set canvas size to match the video display size
+    canvas.width = displayWidth;
+    canvas.height = displayHeight;
+
+    console.log(`Setting canvas size: ${canvas.width}x${canvas.height}`);
+
+    // Clear the canvas (transparent overlay)
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Draw bright green bounding boxes for detected assets
     assets.forEach((asset, index) => {
@@ -316,18 +286,18 @@ export default function AssetAuditorDemo() {
       // If no bbox provided, create a visible one for demo
       if (!bbox || !Array.isArray(bbox) || bbox.length !== 4) {
         const cols = 2;
-        const rows = Math.ceil(assets.length / cols);
         const colIndex = index % cols;
         const rowIndex = Math.floor(index / cols);
         
-        const boxWidth = Math.min(canvas.width * 0.3, 200);
-        const boxHeight = Math.min(canvas.height * 0.2, 120);
-        const marginX = canvas.width * 0.1;
-        const marginY = canvas.height * 0.1;
+        // Create bigger, more visible boxes
+        const boxWidth = Math.min(canvas.width * 0.35, 220);
+        const boxHeight = Math.min(canvas.height * 0.25, 140);
+        const marginX = canvas.width * 0.05;
+        const marginY = canvas.height * 0.05;
         
         bbox = [
-          marginX + colIndex * (boxWidth + 20),
-          marginY + rowIndex * (boxHeight + 20),
+          marginX + colIndex * (boxWidth + 30),
+          marginY + rowIndex * (boxHeight + 30),
           boxWidth,
           boxHeight
         ];
@@ -336,40 +306,40 @@ export default function AssetAuditorDemo() {
       const [x, y, width, height] = bbox;
 
       // Ensure coordinates are within canvas bounds
-      const clampedX = Math.max(0, Math.min(x, canvas.width - width));
-      const clampedY = Math.max(0, Math.min(y, canvas.height - height));
-      const clampedWidth = Math.min(width, canvas.width - clampedX);
-      const clampedHeight = Math.min(height, canvas.height - clampedY);
+      const clampedX = Math.max(2, Math.min(x, canvas.width - width - 2));
+      const clampedY = Math.max(2, Math.min(y, canvas.height - height - 2));
+      const clampedWidth = Math.min(width, canvas.width - clampedX - 2);
+      const clampedHeight = Math.min(height, canvas.height - clampedY - 2);
 
-      // Draw bright neon green rectangle with thick border
-      ctx.strokeStyle = '#00FF41'; // Neon green
+      console.log(`Drawing box ${index}: (${clampedX}, ${clampedY}) ${clampedWidth}x${clampedHeight}`);
+
+      // Draw thick neon green rectangle
+      ctx.strokeStyle = '#00FF00'; // Bright green
       ctx.lineWidth = 6;
       ctx.strokeRect(clampedX, clampedY, clampedWidth, clampedHeight);
       
-      // Add inner highlight for better visibility
-      ctx.strokeStyle = '#FFFFFF'; // White inner border
+      // Add white inner border for contrast
+      ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 2;
-      ctx.strokeRect(clampedX + 2, clampedY + 2, clampedWidth - 4, clampedHeight - 4);
+      ctx.strokeRect(clampedX + 3, clampedY + 3, clampedWidth - 6, clampedHeight - 6);
 
-      // Draw semi-transparent background for text
-      ctx.fillStyle = 'rgba(0, 255, 65, 0.9)'; // Bright green background
-      const textHeight = 32;
-      const textY = clampedY > textHeight ? clampedY - textHeight : clampedY + clampedHeight + 5;
-      const textWidth = Math.max(clampedWidth, 200);
-      ctx.fillRect(clampedX, textY, textWidth, textHeight);
+      // Draw label background
+      ctx.fillStyle = 'rgba(0, 255, 0, 0.9)'; // Bright green background
+      const textHeight = 30;
+      const labelY = clampedY > textHeight + 5 ? clampedY - textHeight - 2 : clampedY + clampedHeight + 5;
+      const labelWidth = Math.max(clampedWidth, 200);
+      ctx.fillRect(clampedX, labelY, labelWidth, textHeight);
 
-      // Draw black text label with confidence
+      // Draw text label
       ctx.fillStyle = '#000000'; // Black text
-      ctx.font = 'bold 18px Arial';
+      ctx.font = 'bold 16px Arial';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const label = `${asset.name} (${(asset.confidence * 100).toFixed(0)}%)`;
-      const textX = clampedX + 10;
-      const labelY = textY + textHeight / 2;
-      ctx.fillText(label, textX, labelY);
+      ctx.fillText(label, clampedX + 8, labelY + textHeight / 2);
     });
 
-    console.log(`Drew ${assets.length} bounding boxes`);
+    console.log(`Successfully drew ${assets.length} bright green bounding boxes`);
   };
 
   return (
