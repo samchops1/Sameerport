@@ -1,0 +1,246 @@
+import React, { useState, useRef } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Alert, AlertDescription } from "./ui/alert";
+import { Camera, Upload, AlertCircle, CheckCircle2, Eye, Lightbulb } from "lucide-react";
+
+interface DetectedAsset {
+  name: string;
+  confidence: number;
+  category: string;
+  condition?: string;
+  details?: string;
+}
+
+export default function AssetAuditorDemo() {
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [detectedAssets, setDetectedAssets] = useState<DetectedAsset[]>([]);
+  const [recommendations, setRecommendations] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const analyzeImage = async (imageData: string) => {
+    try {
+      setIsAnalyzing(true);
+      setError(null);
+
+      const response = await fetch('/api/vision/analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ imageData }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Analysis failed: ${response.statusText}`);
+      }
+
+      const result = await response.json();
+      
+      if (result.success) {
+        setDetectedAssets(result.assets || []);
+        setRecommendations(result.recommendations || []);
+      } else {
+        throw new Error(result.error || 'Analysis failed');
+      }
+    } catch (err) {
+      console.error('Analysis error:', err);
+      setError(err instanceof Error ? err.message : 'Failed to analyze image');
+      setDetectedAssets([]);
+      setRecommendations([]);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      setError('Please select a valid image file');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const imageData = e.target?.result as string;
+      setUploadedImage(imageData);
+      await analyzeImage(imageData);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const getCategoryColor = (category: string) => {
+    const colors: Record<string, string> = {
+      'HVAC': 'bg-blue-100 text-blue-800',
+      'Appliance': 'bg-green-100 text-green-800',
+      'Plumbing': 'bg-cyan-100 text-cyan-800',
+      'Electrical': 'bg-yellow-100 text-yellow-800',
+      'Security': 'bg-red-100 text-red-800',
+      'Furniture': 'bg-purple-100 text-purple-800',
+      'General': 'bg-gray-100 text-gray-800'
+    };
+    return colors[category] || colors['General'];
+  };
+
+  const getConditionColor = (condition: string) => {
+    const colors: Record<string, string> = {
+      'Excellent': 'bg-green-100 text-green-800',
+      'Good': 'bg-blue-100 text-blue-800',
+      'Fair': 'bg-yellow-100 text-yellow-800',
+      'Poor': 'bg-red-100 text-red-800',
+      'Unknown': 'bg-gray-100 text-gray-800'
+    };
+    return colors[condition] || colors['Unknown'];
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <Eye className="h-6 w-6 text-blue-600" />
+            <div>
+              <CardTitle>AI-Powered Asset Auditor</CardTitle>
+              <p className="text-sm text-gray-600 mt-1">
+                Advanced property inspection using Google Gemini Vision AI for accurate asset identification
+              </p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {/* Status */}
+            <div className="flex items-center gap-2">
+              {isAnalyzing ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                  <span className="text-sm text-gray-600">Analyzing image with AI...</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="h-4 w-4 text-green-600" />
+                  <span className="text-sm text-green-600">Gemini Vision AI ready</span>
+                </>
+              )}
+            </div>
+
+            {/* Error Display */}
+            {error && (
+              <Alert className="border-red-200 bg-red-50">
+                <AlertCircle className="h-4 w-4 text-red-600" />
+                <AlertDescription className="text-red-800">
+                  {error}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {/* Upload Controls */}
+            <div className="flex gap-3">
+              <Button 
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isAnalyzing}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                <Upload className="mr-2 h-4 w-4" />
+                Upload Property Image
+              </Button>
+              
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+            </div>
+
+            {/* Image Display */}
+            {uploadedImage && (
+              <div className="relative bg-gray-100 rounded-lg overflow-hidden">
+                <img
+                  src={uploadedImage}
+                  alt="Uploaded property image"
+                  className="w-full h-auto max-h-96 object-contain"
+                />
+              </div>
+            )}
+
+            {/* Detected Assets */}
+            {detectedAssets.length > 0 && (
+              <div>
+                <h4 className="font-semibold mb-3 flex items-center gap-2">
+                  <Camera className="h-4 w-4" />
+                  Detected Assets ({detectedAssets.length})
+                </h4>
+                <div className="space-y-3">
+                  {detectedAssets.map((asset, index) => (
+                    <div key={index} className="p-4 bg-gray-50 rounded-lg border">
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex-1">
+                          <h5 className="font-medium text-gray-900">{asset.name}</h5>
+                          {asset.details && (
+                            <p className="text-sm text-gray-600 mt-1">{asset.details}</p>
+                          )}
+                        </div>
+                        <Badge variant="secondary" className="ml-2">
+                          {Math.round(asset.confidence * 100)}% confident
+                        </Badge>
+                      </div>
+                      <div className="flex gap-2">
+                        <Badge className={getCategoryColor(asset.category)}>
+                          {asset.category}
+                        </Badge>
+                        {asset.condition && (
+                          <Badge className={getConditionColor(asset.condition)}>
+                            {asset.condition}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Recommendations */}
+            {recommendations.length > 0 && (
+              <div>
+                <h4 className="font-semibold mb-3 flex items-center gap-2">
+                  <Lightbulb className="h-4 w-4" />
+                  AI Recommendations
+                </h4>
+                <div className="space-y-2">
+                  {recommendations.map((rec, index) => (
+                    <div key={index} className="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                      <p className="text-sm text-blue-800">{rec}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Demo Info */}
+            <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+              <h4 className="font-semibold text-blue-800 mb-2">Advanced Property Management Features:</h4>
+              <ul className="text-sm text-blue-700 space-y-1">
+                <li>• AI-powered HVAC system identification and condition assessment</li>
+                <li>• Automated appliance inventory with model and age detection</li>
+                <li>• Smart maintenance scheduling based on asset condition</li>
+                <li>• Property compliance monitoring and safety assessments</li>
+                <li>• Integration with work order management systems</li>
+                <li>• Tenant satisfaction optimization through proactive maintenance</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

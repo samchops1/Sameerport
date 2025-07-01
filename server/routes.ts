@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertChatMessageSchema, insertContactFormSchema } from "@shared/schema";
 import { generateChatResponse } from "./services/gemini";
 import { sendContactFormEmail } from "./services/email";
+import { analyzePropertyImage, getAssetRecommendations } from "./services/vision";
 import { createAvatarSession, getSessionStatus, sendAvatarMessage, closeAvatarSession, getKnowledgeBaseId, getAuthToken, createResumeKnowledgeBase } from "./services/akool";
 import { z } from "zod";
 
@@ -302,6 +303,32 @@ Location: Denver, Colorado, United States
     } catch (error) {
       console.error("Failed to upload resume:", error);
       res.status(500).json({ error: "Failed to upload resume and create knowledge base" });
+    }
+  });
+
+  // Analyze property image with Gemini Vision
+  app.post("/api/vision/analyze", async (req, res) => {
+    try {
+      const { imageData } = req.body;
+      
+      if (!imageData) {
+        return res.status(400).json({ error: "Image data is required" });
+      }
+
+      // Remove data URL prefix if present
+      const base64Data = imageData.replace(/^data:image\/[a-z]+;base64,/, '');
+      
+      const assets = await analyzePropertyImage(base64Data);
+      const recommendations = await getAssetRecommendations(assets);
+      
+      res.json({ 
+        success: true, 
+        assets,
+        recommendations 
+      });
+    } catch (error) {
+      console.error("Vision analysis failed:", error);
+      res.status(500).json({ error: "Failed to analyze image: " + (error as Error).message });
     }
   });
 

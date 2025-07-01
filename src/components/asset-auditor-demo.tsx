@@ -5,34 +5,29 @@ import { Badge } from "./ui/badge";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Camera, Upload, Play, Square, AlertCircle, CheckCircle2 } from "lucide-react";
 
-interface DetectedObject {
-  class: string;
+interface DetectedAsset {
+  name: string;
   confidence: number;
-  bbox: [number, number, number, number];
+  category: string;
+  condition?: string;
+  details?: string;
 }
 
 export default function AssetAuditorDemo() {
-  const [isModelLoading, setIsModelLoading] = useState(false);
-  const [modelLoaded, setModelLoaded] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isWebcamActive, setIsWebcamActive] = useState(false);
-  const [detectedObjects, setDetectedObjects] = useState<DetectedObject[]>([]);
+  const [detectedAssets, setDetectedAssets] = useState<DetectedAsset[]>([]);
+  const [recommendations, setRecommendations] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const modelRef = useRef<any>(null);
-  const animationRef = useRef<number>();
 
-  // Load TensorFlow.js and COCO-SSD model
   useEffect(() => {
-    loadModel();
     return () => {
       stopWebcam();
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
     };
   }, []);
 
