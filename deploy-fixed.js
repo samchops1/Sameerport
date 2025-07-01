@@ -63,11 +63,15 @@ content = content.replace(
   'var tokenExpiresAt = 0;'
 );
 
-// Fix all __dirname references to use a single variable
-content = content.replace(/path2\.resolve\(__dirname/g, 'path.resolve(__dirname');
-content = content.replace(/path3\.resolve\(__dirname3/g, 'path.resolve(__dirname');
+// Fix all __dirname and path references to use single variables
+content = content.replace(/path2\.resolve\(/g, 'path.resolve(');
+content = content.replace(/path3\.resolve\(/g, 'path.resolve(');
+content = content.replace(/path4\.resolve\(/g, 'path.resolve(');
+content = content.replace(/path5\.resolve\(/g, 'path.resolve(');
 content = content.replace(/__dirname2/g, '__dirname');
 content = content.replace(/__dirname3/g, '__dirname');
+content = content.replace(/__dirname4/g, '__dirname');
+content = content.replace(/__dirname5/g, '__dirname');
 
 // Add clean ES module header at the top
 const cleanHeader = `import { fileURLToPath } from 'url';
