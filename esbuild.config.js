@@ -37,7 +37,9 @@ const buildResult = await build({
   target: 'node20',
   minify: false,
   banner: {
-    js: '// Pure CommonJS build - __dirname and __filename are available'
+    js: `// Pure CommonJS build for production deployment
+const { fileURLToPath } = require('url');
+const path = require('path');`
   },
   metafile: true
 });
