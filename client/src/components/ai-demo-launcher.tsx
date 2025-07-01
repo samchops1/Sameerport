@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
 import { X, ExternalLink } from "lucide-react";
 import AssetAuditorDemo from "./asset-auditor-demo";
 import AmenityMatcherDemo from "./amenity-matcher-demo";
