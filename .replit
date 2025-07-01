@@ -8,7 +8,7 @@ channel = "stable-24_05"
 [deployment]
 deploymentTarget = "autoscale"
 build = ["sh", "-c", "node deploy-simple.js"]
-run = ["sh", "-c", "node start-production.js"]
+run = ["sh", "-c", "node deploy-working.js"]
 
 [[ports]]
 internalPort = 5000

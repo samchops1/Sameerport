@@ -81,10 +81,15 @@ async function deployProduction() {
     // Clean up duplicate imports and fix ES module issues
     serverCode = serverCode.replace(/import { fileURLToPath.*?\n/g, '');
     serverCode = serverCode.replace(/import path[^;]*;\n/g, '');
+    serverCode = serverCode.replace(/import fs[^;]*;\n/g, '');
     serverCode = serverCode.replace(/const __filename.*?\n/g, '');
     serverCode = serverCode.replace(/const __dirname.*?\n/g, '');
     serverCode = serverCode.replace(/var __filename.*?\n/g, '');
     serverCode = serverCode.replace(/var __dirname.*?\n/g, '');
+    
+    // Remove problematic assignment lines that try to reassign constants
+    serverCode = serverCode.replace(/\s*__filename\s*=\s*fileURLToPath\(import\.meta\.url\);?\n/g, '');
+    serverCode = serverCode.replace(/\s*__dirname\d*\s*=\s*path\.dirname\(__filename\);?\n/g, '');
 
     // Fix variable declarations for Akool service
     serverCode = serverCode.replace(/"use strict";\s*AKOOL_CLIENT_ID\s*=/g, '"use strict";\nvar AKOOL_CLIENT_ID =');
@@ -92,6 +97,16 @@ async function deployProduction() {
     serverCode = serverCode.replace(/AVATAR_ID\s*=/g, 'var AVATAR_ID =');
     serverCode = serverCode.replace(/authToken\s*=\s*"";/g, 'var authToken = "";');
     serverCode = serverCode.replace(/tokenExpiresAt\s*=\s*0;/g, 'var tokenExpiresAt = 0;');
+
+    // Fix all numbered path references to use single path variable
+    serverCode = serverCode.replace(/path2\./g, 'path.');
+    serverCode = serverCode.replace(/path3\./g, 'path.');
+    serverCode = serverCode.replace(/path4\./g, 'path.');
+    serverCode = serverCode.replace(/path5\./g, 'path.');
+    serverCode = serverCode.replace(/__dirname2/g, '__dirname');
+    serverCode = serverCode.replace(/__dirname3/g, '__dirname');
+    serverCode = serverCode.replace(/__dirname4/g, '__dirname');
+    serverCode = serverCode.replace(/__dirname5/g, '__dirname');
 
     // Fix path references to use absolute paths from project root
     serverCode = serverCode.replace(
