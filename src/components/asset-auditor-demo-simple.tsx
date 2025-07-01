@@ -152,6 +152,15 @@ export default function AssetAuditorDemo() {
             console.log('Video playback started successfully');
             // Start detection using requestAnimationFrame like the original
             videoRef.current!.onloadeddata = () => {
+              // Set canvas dimensions to match video
+              if (canvasRef.current && videoRef.current) {
+                const video = videoRef.current;
+                const canvas = canvasRef.current;
+                canvas.width = video.videoWidth || video.clientWidth || 640;
+                canvas.height = video.videoHeight || video.clientHeight || 480;
+                console.log('Set canvas dimensions to:', canvas.width, 'x', canvas.height);
+                console.log('Video dimensions:', video.videoWidth, 'x', video.videoHeight);
+              }
               detectObjectsInVideo();
             };
           }).catch((error) => {
@@ -211,14 +220,14 @@ export default function AssetAuditorDemo() {
       try {
         let predictions: DetectedObject[] = [];
 
+        // FORCE simulated detection for testing canvas drawing
+        console.log('FORCING simulated detection for debugging');
+        predictions = generateSimulatedDetections();
+        
+        // Also try real model for comparison
         if (model && window.tf) {
-          // Use TensorFlow.js COCO-SSD for detection
-          predictions = await model.detect(video);
-          console.log('TensorFlow.js predictions:', predictions);
-        } else {
-          // Fallback to simulated detection
-          console.log('Using simulated detection (model not loaded)');
-          predictions = generateSimulatedDetections();
+          const realPredictions = await model.detect(video);
+          console.log('Real TensorFlow.js predictions (not used):', realPredictions);
         }
 
         // Draw predictions directly on canvas
@@ -328,33 +337,53 @@ export default function AssetAuditorDemo() {
   };
 
   const drawPredictions = (predictions: DetectedObject[]) => {
-    if (!canvasRef.current) return;
+    console.log('DrawPredictions called with:', predictions.length, 'predictions');
+    console.log('Canvas ref:', !!canvasRef.current);
+    console.log('Video ref:', !!videoRef.current);
+    
+    if (!canvasRef.current) {
+      console.log('No canvas ref!');
+      return;
+    }
     
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    
+    console.log('Canvas dimensions:', canvas.width, 'x', canvas.height);
+    console.log('Canvas style:', canvas.style.cssText);
+    console.log('Canvas visibility:', window.getComputedStyle(canvas).visibility);
+    console.log('Canvas display:', window.getComputedStyle(canvas).display);
+    
+    if (!ctx) {
+      console.log('No canvas context!');
+      return;
+    }
 
     // Clear previous drawings
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
-    console.log(`Drawing ${predictions.length} predictions`);
+    // Draw a test rectangle to verify canvas is working
+    ctx.strokeStyle = '#ff0000';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(10, 10, 100, 100);
+    console.log('Drew test red rectangle');
     
-    predictions.forEach((prediction) => {
+    predictions.forEach((prediction, index) => {
       const [x, y, width, height] = prediction.bbox;
       const confidence = Math.round((prediction.confidence || 0) * 100);
       
-      console.log(`Drawing ${prediction.class} at (${x}, ${y}) ${width}x${height}`);
+      console.log(`Drawing prediction ${index}: ${prediction.class} at (${x}, ${y}) ${width}x${height}, confidence: ${confidence}%`);
       
       // Draw bounding box
       ctx.beginPath();
       ctx.rect(x, y, width, height);
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3;
       ctx.strokeStyle = '#00ff00';
       ctx.stroke();
       
       // Draw label background
       const text = `${prediction.class} (${confidence}%)`;
-      ctx.font = '16px Arial';
+      ctx.font = 'bold 16px Arial';
       const textWidth = ctx.measureText(text).width;
       ctx.fillStyle = '#00ff00';
       ctx.fillRect(x, y - 25, textWidth + 8, 25);
@@ -362,9 +391,11 @@ export default function AssetAuditorDemo() {
       // Draw label text
       ctx.fillStyle = 'black';
       ctx.fillText(text, x + 4, y - 7);
+      
+      console.log(`Drew bounding box for ${prediction.class}`);
     });
     
-    console.log(`Successfully drew ${predictions.length} bounding boxes`);
+    console.log(`Completed drawing ${predictions.length} bounding boxes`);
   };
 
   return (
@@ -453,7 +484,11 @@ export default function AssetAuditorDemo() {
                   <canvas
                     ref={canvasRef}
                     className="absolute top-0 left-0 w-full h-full pointer-events-none"
-                    style={{ zIndex: 10 }}
+                    style={{ 
+                      zIndex: 10,
+                      backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                      border: '2px solid blue'
+                    }}
                   />
                 </>
               ) : uploadedImage ? (
