@@ -11,6 +11,7 @@ import LeadQualifierDemo from "./lead-qualifier-demo";
 import EnergyOptimizerDemo from "./energy-optimizer-demo";
 import VirtualTourDemo from "./virtual-tour-demo";
 import MaintenanceRouterDemo from "./maintenance-router-demo";
+import CommunityEventRecommenderDemo from "./community-event-recommender-demo";
 
 interface AiDemoLauncherProps {
   demoId: string;
@@ -47,6 +48,8 @@ export default function AiDemoLauncher({
         return <VirtualTourDemo />;
       case "maintenance-router":
         return <MaintenanceRouterDemo />;
+      case "community-event-recommender":
+        return <CommunityEventRecommenderDemo />;
       default:
         return (
           <div className="text-center py-8">

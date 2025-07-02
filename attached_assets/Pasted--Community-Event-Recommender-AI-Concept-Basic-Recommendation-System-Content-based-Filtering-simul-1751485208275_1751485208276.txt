@@ -1,0 +1,1087 @@
+ Community Event Recommender
+AI Concept: Basic Recommendation System (Content-based Filtering, simulating collaborative elements). This AI suggests items (events) to users (residents) based on their expressed interests and characteristics, or the characteristics of the items themselves.
+
+Problem Solved (Multifamily Context): Many apartment communities offer a variety of events, but residents often don't know about or attend events relevant to their specific interests, leading to low engagement and a missed opportunity to build a strong community. This AI solution personalizes event discovery, making it easier for residents to find and attend activities they'll enjoy. This directly contributes to increased resident satisfaction, stronger community bonds, and potentially higher retention rates by making residents feel more connected to their living environment.
+
+User Story(ies):
+
+As a resident, I want to quickly find community events that match my hobbies (e.g., fitness, cooking, social) so I don't miss out on relevant activities.
+
+As a community manager, I want a tool that helps me understand which types of events are most popular with different resident segments, informing future event planning.
+
+Core AI Functionality:
+
+Input: User-selected interests (e.g., "fitness," "socializing," "family-friendly," "learning").
+
+Processing: A JavaScript-based matching algorithm compares the user's selected interests with pre-defined tags associated with each community event. Events that have a higher number of matching tags with the user's interests will be scored higher. This simulates a content-based filtering system. For an extra touch, you could even simulate a simple "residents who liked X also liked Y" by adding a hardcoded rule for specific popular pairings.
+
+Output: A prioritized list of recommended events, along with a brief description and an indication of why it was recommended (e.g., "Matches your interest in 'Socializing'").
+
+Simulated Data:
+The data will be defined directly within the JavaScript, representing a simplified catalog of events and their associated "tags" or categories.
+
+eventsData.js
+
+JavaScript
+
+const COMMUNITY_EVENTS = [
+    { id: 'yoga', name: 'Morning Yoga Session', description: 'Start your day with a calming yoga class by the pool.', tags: ['fitness', 'wellness', 'quiet', 'outdoor'] },
+    { id: 'bbq', name: 'Summer BBQ Bash', description: 'Join us for grilling, music, and fun at the main clubhouse.', tags: ['social', 'food', 'community', 'outdoor', 'leisure'] },
+    { id: 'bookclub', name: 'Monthly Book Club', description: 'Discuss this month\'s novel with fellow bookworms.', tags: ['learning', 'social', 'quiet', 'community'] },
+    { id: 'movienight', name: 'Outdoor Movie Night', description: 'Enjoy a classic film under the stars with popcorn!', tags: ['family-friendly', 'leisure', 'outdoor', 'social'] },
+    { id: 'gardening', name: 'Community Gardening Workshop', description: 'Learn about urban gardening and help maintain our community garden beds.', tags: ['learning', 'outdoor', 'wellness', 'community'] },
+    { id: 'paws', name: 'Paws in the Park Meetup', description: 'A social event for residents and their furry friends at the dog park.', tags: ['pets', 'social', 'outdoor', 'community'] },
+    { id: 'cooking', name: 'Cooking Class: Italian Pasta', description: 'Master the art of homemade pasta with our guest chef.', tags: ['food', 'learning', 'social'] },
+    { id: 'boardgames', name: 'Board Game Night', description: 'Bring your favorite board games and challenge your neighbors!', tags: ['social', 'leisure', 'community', 'quiet'] }
+];
+
+const INTEREST_TAG_MAP = {
+    'interest-fitness': ['fitness', 'wellness'],
+    'interest-social': ['social', 'community', 'leisure'],
+    'interest-family': ['family-friendly'],
+    'interest-outdoor': ['outdoor'],
+    'interest-learning': ['learning'],
+    'interest-food': ['food'],
+    'interest-pets': ['pets'],
+    'interest-quiet': ['quiet']
+};
+Wireframe Idea:
+
++-------------------------------------------------+
+| Community Event Recommender                     |
+|-------------------------------------------------|
+|  Find events tailored to your interests!        |
+|                                                 |
+|  Select Your Interests:                         |
+|                                                 |
+|  [ ] Fitness & Wellness                         |
+|  [ ] Socializing & Community                    |
+|  [ ] Family-Friendly Activities                 |
+|  [ ] Outdoor Adventures                         |
+|  [ ] Learning & Workshops                       |
+|  [ ] Food & Drink                               |
+|  [ ] Pets                                       |
+|  [ ] Quiet Activities                           |
+|                                                 |
+|  [Suggest Events] Button                        |
+|-------------------------------------------------|
+|  Recommended Events For You:                    |
+|                                                 |
+|  1. Summer BBQ Bash                             |
+|     - Matches: Socializing, Food, Outdoor       |
+|     - Join us for grilling, music, and fun!     |
+|  2. Paws in the Park Meetup                     |
+|     - Matches: Pets, Socializing, Outdoor       |
+|     - A social event for residents and their    |
+|       furry friends.                            |
+|  3. Cooking Class: Italian Pasta                |
+|     - Matches: Food, Learning, Socializing      |
+|     - Master the art of homemade pasta!         |
+|  ... (Up to 5 recommendations)                  |
+|-------------------------------------------------|
+|  [Disclaimer: Recommendations are based on your|
+|   selections and our AI model.]                 |
++-------------------------------------------------+
+Technologies:
+
+Frontend: HTML, CSS, JavaScript
+
+AI Logic: Pure JavaScript for the content-based matching algorithm.
+
+Code Structure & Key Snippets:
+
+index.html
+
+HTML
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Event Recommender - Multifamily AI Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Community Event Recommender</h1>
+        <p>Find events tailored to your interests and connect with your community!</p>
+
+        <div class="input-section">
+            <h2>Select Your Interests:</h2>
+            <div class="checkbox-group">
+                <label><input type="checkbox" id="interest-fitness"><i class="fas fa-running"></i> Fitness & Wellness</label>
+                <label><input type="checkbox" id="interest-social"><i class="fas fa-users"></i> Socializing & Community</label>
+                <label><input type="checkbox" id="interest-family"><i class="fas fa-child"></i> Family-Friendly Activities</label>
+                <label><input type="checkbox" id="interest-outdoor"><i class="fas fa-tree"></i> Outdoor Adventures</label>
+                <label><input type="checkbox" id="interest-learning"><i class="fas fa-book-reader"></i> Learning & Workshops</label>
+                <label><input type="checkbox" id="interest-food"><i class="fas fa-utensils"></i> Food & Drink</label>
+                <label><input type="checkbox" id="interest-pets"><i class="fas fa-paw"></i> Pets</label>
+                <label><input type="checkbox" id="interest-quiet"><i class="fas fa-moon"></i> Quiet Activities</label>
+            </div>
+            <button id="suggestEventsBtn" class="control-btn"><i class="fas fa-calendar-alt"></i> Suggest Events</button>
+        </div>
+
+        <div class="results-section">
+            <h2>Recommended Events For You:</h2>
+            <ul id="eventList">
+                <li class="placeholder">Select your interests and click "Suggest Events" to see recommendations.</li>
+            </ul>
+        </div>
+        <p class="disclaimer"><em>Disclaimer: Recommendations are based on your selections and a simplified AI model.</em></p>
+    </div>
+    <script src="eventsData.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+style.css
+
+CSS
+
+/* Re-use general styles from previous projects (.container, h1, p, .control-btn) */
+
+.input-section, .results-section {
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    text-align: left;
+}
+.input-section h2, .results-section h2 {
+    color: #34495e;
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+.checkbox-group label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 1.1em;
+    cursor: pointer;
+    color: #444;
+}
+.checkbox-group label input[type="checkbox"] {
+    margin-right: 10px;
+    transform: scale(1.2);
+}
+.checkbox-group label i {
+    margin-right: 8px;
+    color: #007bff;
+}
+#suggestEventsBtn {
+    margin-top: 20px;
+    width: auto;
+    padding: 12px 30px;
+    font-size: 1.1em;
+}
+#eventList {
+    list-style: none;
+    padding: 0;
+    max-height: 300px;
+    overflow-y: auto;
+}
+#eventList li {
+    background-color: #ffffff;
+    border: 1px solid #e9ecef;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    font-size: 0.95em;
+    color: #333;
+}
+#eventList li strong {
+    color: #007bff;
+    font-size: 1.1em;
+    display: block;
+    margin-bottom: 5px;
+}
+#eventList li .matches-tags {
+    font-size: 0.85em;
+    color: #666;
+    margin-bottom: 5px;
+}
+#eventList li.placeholder {
+    color: #888;
+    text-align: center;
+    font-style: italic;
+    background-color: #f0f4f7;
+    border: 1px dashed #d0dbe4;
+    padding: 20px;
+}
+.disclaimer {
+    font-size: 0.85em;
+    color: #777;
+    margin-top: 15px;
+}
+script.js
+
+JavaScript
+
+// Ensure eventsData.js is loaded BEFORE this script.js
+document.addEventListener('DOMContentLoaded', () => {
+    const suggestEventsBtn = document.getElementById('suggestEventsBtn');
+    const eventList = document.getElementById('eventList');
+
+    suggestEventsBtn.addEventListener('click', () => {
+        const selectedInterests = [];
+        document.querySelectorAll('.checkbox-group input[type="checkbox"]:checked').forEach(checkbox => {
+            selectedInterests.push(checkbox.id); // e.g., 'interest-fitness'
+        });
+
+        const recommendedEvents = calculateRecommendations(selectedInterests);
+        displayRecommendations(recommendedEvents);
+    });
+
+    function calculateRecommendations(interests) {
+        const eventScores = {};
+
+        COMMUNITY_EVENTS.forEach(event => {
+            let score = 0;
+            const matchedTags = new Set(); // To store unique matched tags for display
+
+            interests.forEach(interestKey => {
+                const associatedTags = INTEREST_TAG_MAP[interestKey] || [];
+                associatedTags.forEach(tag => {
+                    if (event.tags.includes(tag)) {
+                        score++;
+                        matchedTags.add(tag);
+                    }
+                });
+            });
+
+            // Store the score and the matched tags
+            eventScores[event.id] = { score: score, matchedTags: Array.from(matchedTags) };
+        });
+
+        // Convert to an array, sort by score, and filter out non-matches
+        const sortedEvents = Object.keys(eventScores)
+            .map(id => ({
+                ...COMMUNITY_EVENTS.find(e => e.id === id),
+                recommendationScore: eventScores[id].score,
+                matchedTags: eventScores[id].matchedTags
+            }))
+            .sort((a, b) => b.recommendationScore - a.recommendationScore) // Sort descending by score
+            .filter(event => event.recommendationScore > 0) // Only recommend events with a match
+            .slice(0, 5); // Limit to top 5 recommendations
+
+        return sortedEvents;
+    }
+
+    function displayRecommendations(recommendations) {
+        eventList.innerHTML = ''; // Clear previous recommendations
+        if (recommendations.length === 0) {
+            eventList.innerHTML = '<li class="placeholder">No events found matching your interests. Try different selections!</li>';
+            return;
+        }
+
+        recommendations.forEach(event => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <strong>${event.name}</strong><br>
+                <span class="matches-tags">Matches: ${event.matchedTags.map(tag => tag.charAt(0).toUpperCase() + tag.slice(1)).join(', ')}</span><br>
+                <em>${event.description}</em>
+            `;
+            eventList.appendChild(li);
+        });
+    }
+
+    // Initial state: show placeholder if no interests selected on load
+    displayRecommendations([]);
+});
+Hosting Notes (Replit/Vite/General):
+
+Replit/Vite/General: Standard HTML/CSS/JS setup. Ensure eventsData.js is loaded before script.js in index.html.
+
+Portfolio Description Focus:
+"The Community Event Recommender leverages a client-side, content-based recommendation system to personalize event discovery for residents in multifamily communities. By allowing users to select their interests, the system intelligently matches them with relevant upcoming events, fostering greater engagement and a stronger sense of community. This project demonstrates my ability to build user-centric AI solutions that enhance resident experience, boost participation in community activities, and ultimately contribute to higher resident retention by creating a more connected living environment."
+
+4. Smart Lease Renewal Scenario Modeler
+AI Concept: Predictive Modeling / Scenario Analysis (Simplified Regression). This AI applies a set of defined relationships (a formula or rules) to input variables to estimate an outcome (renewal probability) and analyze how changes in inputs affect that outcome.
+
+Problem Solved (Multifamily Context): Determining the optimal rent increase at lease renewal is a critical decision for property managers, directly impacting revenue and occupancy. Too high, and you risk losing a resident; too low, and you miss potential revenue. This AI tool allows managers to model the likely impact of different rent increase percentages on resident renewal probability, offering data-driven insights for renewal offers. This helps maximize net operating income (NOI) by balancing revenue growth with resident retention.
+
+User Story(ies):
+
+As a property manager, I want to input a proposed rent increase for a resident so I can see the estimated renewal probability and understand the potential trade-offs.
+
+As an asset manager, I want a quick way to analyze different renewal strategies across a portfolio to optimize revenue while minimizing churn.
+
+Core AI Functionality:
+
+Input: Current rent, proposed rent increase percentage, and a few simulated resident/market context factors (e.g., resident satisfaction level, market rent growth, resident tenure).
+
+Processing: A JavaScript function will act as a simplified predictive model. It will take the input parameters and, based on a set of weighted factors and a pre-defined "sensitivity curve" (simulated via if/else or a simple formula), calculate an estimated "renewal probability." The model will demonstrate how increasing rent, especially above market or for a less satisfied resident, negatively impacts renewal chances.
+
+Output: An estimated renewal probability (percentage), and a clear rationale explaining the factors influencing this prediction. It can also show comparative probabilities for different hypothetical rent increases.
+
+Simulated Data:
+No external data needed. The core of the "AI" is the JavaScript logic function itself, which contains the parameters and the calculation for renewal probability based on the inputs.
+
+Wireframe Idea:
+
++-------------------------------------------------------+
+| Smart Lease Renewal Scenario Modeler                  |
+|-------------------------------------------------------|
+|  Optimize renewals, balance revenue & retention.      |
+|                                                       |
+|  Resident & Market Context (Simulated):               |
+|  - Current Monthly Rent: $1,800                       |
+|  - Simulated Resident Satisfaction: [High]            |
+|  - Market Rent Growth (Last 12 mo): 4.0%              |
+|  - Resident Tenure: 3 Years                           |
+|                                                       |
+|  Set Proposed Rent Increase:                          |
+|  Proposed % Increase: [Slider: 0% --- 10%] (e.g., 5%)|
+|  Calculated New Rent: [$1,890.00] (auto-updates)      |
+|                                                       |
+|  [Analyze Renewal Impact] Button                      |
+|-------------------------------------------------------|
+|  AI Renewal Analysis:                                 |
+|                                                       |
+|  Estimated Renewal Probability: [75%]                 |
+|  (At proposed 5% increase)                            |
+|                                                       |
+|  Rationale:                                           |
+|  - Proposed increase is slightly above market trend   |
+|    but within acceptable range given high satisfaction.|
+|  - Long resident tenure indicates loyalty.            |
+|                                                       |
+|  What-If Scenarios:                                   |
+|  - If 3% increase: Est. Prob. [85%]                   |
+|  - If 7% increase: Est. Prob. [55%]                   |
++-------------------------------------------------------+
+Technologies:
+
+Frontend: HTML, CSS, JavaScript
+
+AI Logic: Pure JavaScript to implement the simplified predictive model (a set of weighted rules or a custom formula).
+
+Code Structure & Key Snippets:
+
+index.html
+
+HTML
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Lease Renewal Scenario Modeler - Multifamily AI Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Smart Lease Renewal Scenario Modeler</h1>
+        <p>Optimize renewals by modeling the impact of rent increases on probability.</p>
+
+        <div class="input-section">
+            <h2>Resident & Market Context (Simulated):</h2>
+            <div class="context-item">
+                <strong>Current Monthly Rent:</strong> $<span id="currentRentDisplay">1800.00</span>
+                <input type="hidden" id="currentRent" value="1800">
+            </div>
+            <div class="context-item">
+                <strong>Simulated Resident Satisfaction:</strong> <span id="satisfactionDisplay">High</span>
+                <input type="hidden" id="residentSatisfaction" value="high">
+            </div>
+            <div class="context-item">
+                <strong>Market Rent Growth (Last 12 mo):</strong> <span id="marketGrowthDisplay">4.0%</span>
+                <input type="hidden" id="marketRentGrowth" value="0.04">
+            </div>
+            <div class="context-item">
+                <strong>Resident Tenure:</strong> <span id="tenureDisplay">3 Years</span>
+                <input type="hidden" id="residentTenure" value="3">
+            </div>
+
+            <h2 class="mt-4">Set Proposed Rent Increase:</h2>
+            <div class="input-group">
+                <label for="increaseSlider">Proposed % Increase: <span id="increaseValue">5</span>%</label>
+                <input type="range" id="increaseSlider" min="0" max="10" step="0.5" value="5">
+            </div>
+            <div class="input-group">
+                <strong>Calculated New Rent:</strong> $<span id="newRentDisplay">1890.00</span>
+            </div>
+
+            <button id="analyzeBtn" class="control-btn"><i class="fas fa-chart-line"></i> Analyze Renewal Impact</button>
+        </div>
+
+        <div class="results-section">
+            <h2>AI Renewal Analysis:</h2>
+            <div class="result-item">
+                <strong>Estimated Renewal Probability:</strong> <span id="probabilityResult" class="probability-label">--%</span>
+            </div>
+            <div class="result-item ai-rationale">
+                <strong>Rationale:</strong>
+                <ul id="rationaleList">
+                    <li class="placeholder">Rationale will appear here after analysis.</li>
+                </ul>
+            </div>
+            <div class="result-item mt-4">
+                <strong>What-If Scenarios:</strong>
+                <ul id="whatIfList">
+                    <li class="placeholder">Explore how different increases affect probability.</li>
+                </ul>
+            </div>
+        </div>
+        <p class="disclaimer"><em>Disclaimer: Analysis based on simulated data and a simplified rule-based AI model for demonstration purposes.</em></p>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+style.css
+
+CSS
+
+/* Re-use general styles from previous projects (.container, h1, p, .control-btn) */
+
+.input-section, .results-section {
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    text-align: left;
+}
+.input-section h2, .results-section h2 {
+    color: #34495e;
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+.context-item {
+    margin-bottom: 10px;
+    font-size: 1.1em;
+}
+.context-item strong {
+    color: #2c3e50;
+}
+.input-group {
+    margin-bottom: 20px;
+}
+input[type="range"] {
+    width: 100%;
+    margin-top: 10px;
+    -webkit-appearance: none;
+    height: 8px;
+    background: #d3d3d3;
+    outline: none;
+    opacity: 0.7;
+    -webkit-transition: .2s;
+    transition: opacity .2s;
+    border-radius: 5px;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #007bff;
+    cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #007bff;
+    cursor: pointer;
+}
+#analyzeBtn {
+    margin-top: 20px;
+    width: auto;
+    padding: 12px 30px;
+    font-size: 1.1em;
+}
+.probability-label {
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: white;
+    background-color: #007bff; /* Default blue for probability */
+}
+.probability-label.high { background-color: #28a745; } /* Green for high prob */
+.probability-label.medium { background-color: #ffc107; } /* Orange for medium prob */
+.probability-label.low { background-color: #dc3545; } /* Red for low prob */
+
+.result-item {
+    margin-bottom: 15px;
+}
+.result-item strong {
+    color: #2c3e50;
+}
+.ai-rationale {
+    background-color: #e6f7ff;
+    border-left: 5px solid #007bff;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-style: italic;
+    color: #336699;
+    margin-top: 20px;
+}
+#rationaleList, #whatIfList {
+    list-style: disc;
+    margin-left: 20px;
+    padding: 0;
+}
+#rationaleList li, #whatIfList li {
+    margin-bottom: 5px;
+    color: #555;
+}
+#rationaleList li.placeholder, #whatIfList li.placeholder {
+    list-style: none;
+    font-style: italic;
+    color: #888;
+    margin-left: 0;
+}
+.disclaimer {
+    font-size: 0.85em;
+    color: #777;
+    margin-top: 25px;
+}
+.mt-4 { margin-top: 2rem; }
+script.js
+
+JavaScript
+
+document.addEventListener('DOMContentLoaded', () => {
+    const currentRentInput = document.getElementById('currentRent');
+    const increaseSlider = document.getElementById('increaseSlider');
+    const increaseValueSpan = document.getElementById('increaseValue');
+    const newRentDisplaySpan = document.getElementById('newRentDisplay');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const probabilityResultSpan = document.getElementById('probabilityResult');
+    const rationaleList = document.getElementById('rationaleList');
+    const whatIfList = document.getElementById('whatIfList');
+
+    const residentSatisfaction = document.getElementById('residentSatisfaction').value; // 'high', 'medium', 'low'
+    const marketRentGrowth = parseFloat(document.getElementById('marketRentGrowth').value); // e.g., 0.04 for 4%
+    const residentTenure = parseInt(document.getElementById('residentTenure').value); // e.g., 3 years
+
+    // Function to calculate new rent based on slider
+    function updateNewRent() {
+        const currentRent = parseFloat(currentRentInput.value);
+        const increasePercent = parseFloat(increaseSlider.value);
+        increaseValueSpan.textContent = increasePercent.toFixed(1);
+        const newRent = currentRent * (1 + increasePercent / 100);
+        newRentDisplaySpan.textContent = newRent.toFixed(2);
+    }
+
+    // Main AI logic function to estimate renewal probability
+    function estimateRenewalProbability(currentRent, proposedIncreasePercent, satisfaction, marketGrowth, tenure) {
+        let probability = 90; // Base high probability for a good resident
+
+        const proposedRent = currentRent * (1 + proposedIncreasePercent / 100);
+        const effectiveIncrease = proposedIncreasePercent / 100;
+
+        const rationale = [];
+
+        // Factor 1: Rent Increase vs. Market Growth
+        if (effectiveIncrease > marketGrowth * 1.5) { // Significantly above market
+            probability -= 30;
+            rationale.push(`Proposed increase (${(effectiveIncrease*100).toFixed(1)}%) is significantly above market growth (${(marketGrowth*100).toFixed(1)}%).`);
+        } else if (effectiveIncrease > marketGrowth * 1.1) { // Slightly above market
+            probability -= 15;
+            rationale.push(`Proposed increase (${(effectiveIncrease*100).toFixed(1)}%) is slightly above market growth (${(marketGrowth*100).toFixed(1)}%).`);
+        } else if (effectiveIncrease < marketGrowth * 0.5) { // Well below market
+            probability += 5; // Might slightly increase loyalty
+            rationale.push(`Proposed increase (${(effectiveIncrease*100).toFixed(1)}%) is below market growth (${(marketGrowth*100).toFixed(1)}%), which is favorable for the resident.`);
+        } else {
+            rationale.push(`Proposed increase (${(effectiveIncrease*100).toFixed(1)}%) aligns well with market growth (${(marketGrowth*100).toFixed(1)}%).`);
+        }
+
+        // Factor 2: Resident Satisfaction
+        switch (satisfaction) {
+            case 'high':
+                probability += 10;
+                rationale.push('High resident satisfaction contributes positively to renewal.');
+                break;
+            case 'medium':
+                // No change from base
+                rationale.push('Medium resident satisfaction is neutral for renewal.');
+                break;
+            case 'low':
+                probability -= 25;
+                rationale.push('Low resident satisfaction significantly reduces renewal probability.');
+                break;
+        }
+
+        // Factor 3: Resident Tenure
+        if (tenure >= 3) {
+            probability += 10; // Loyal resident
+            rationale.push('Longer resident tenure (3+ years) indicates higher loyalty.');
+        } else if (tenure < 1) {
+            probability -= 5; // Newer resident, less invested
+            rationale.push('Shorter resident tenure (less than 1 year) may indicate less commitment.');
+        }
+
+        // Ensure probability is within 0-100%
+        probability = Math.max(0, Math.min(100, probability));
+
+        return { probability: probability, rationale: rationale };
+    }
+
+    // Event listeners
+    increaseSlider.addEventListener('input', updateNewRent); // Update new rent as slider moves
+
+    analyzeBtn.addEventListener('click', () => {
+        const currentRent = parseFloat(currentRentInput.value);
+        const proposedIncreasePercent = parseFloat(increaseSlider.value);
+
+        const analysis = estimateRenewalProbability(
+            currentRent,
+            proposedIncreasePercent,
+            residentSatisfaction,
+            marketRentGrowth,
+            residentTenure
+        );
+
+        // Display results
+        probabilityResultSpan.textContent = `${analysis.probability}%`;
+        probabilityResultSpan.className = 'probability-label'; // Reset class
+        if (analysis.probability >= 70) {
+            probabilityResultSpan.classList.add('high');
+        } else if (analysis.probability >= 40) {
+            probabilityResultSpan.classList.add('medium');
+        } else {
+            probabilityResultSpan.classList.add('low');
+        }
+
+        rationaleList.innerHTML = '';
+        if (analysis.rationale.length > 0) {
+            analysis.rationale.forEach(reason => {
+                const li = document.createElement('li');
+                li.textContent = reason;
+                rationaleList.appendChild(li);
+            });
+        } else {
+            const li = document.createElement('li');
+            li.classList.add('placeholder');
+            li.textContent = 'No specific rationale generated.';
+            rationaleList.appendChild(li);
+        }
+
+        // What-If Scenarios
+        whatIfList.innerHTML = '';
+        const whatIfIncreases = [
+            proposedIncreasePercent - 3,
+            proposedIncreasePercent + 3
+        ].filter(p => p >= 0 && p <= 10); // Ensure percentages are valid
+
+        if (whatIfIncreases.length > 0) {
+            whatIfIncreases.forEach(inc => {
+                const whatIfAnalysis = estimateRenewalProbability(
+                    currentRent,
+                    inc,
+                    residentSatisfaction,
+                    marketRentGrowth,
+                    residentTenure
+                );
+                const li = document.createElement('li');
+                li.textContent = `If ${inc.toFixed(1)}% increase: Estimated Probability ${whatIfAnalysis.probability}%`;
+                whatIfList.appendChild(li);
+            });
+        } else {
+            const li = document.createElement('li');
+            li.classList.add('placeholder');
+            li.textContent = 'No what-if scenarios to display.';
+            whatIfList.appendChild(li);
+        }
+    });
+
+    // Initial calculation on page load
+    updateNewRent();
+    analyzeBtn.click(); // Trigger initial analysis
+});
+Hosting Notes (Replit/Vite/General):
+
+Replit/Vite/General: Standard HTML/CSS/JS setup. Everything is client-side.
+
+Portfolio Description Focus:
+"The Smart Lease Renewal Scenario Modeler is a predictive analytics tool simulating the impact of rent adjustments on resident retention within multifamily properties. Using a client-side, rule-based AI model, it estimates the probability of a resident renewing their lease based on factors like proposed rent increase, resident satisfaction, and market growth. This project demonstrates my ability to create data-driven decision support systems that enable property managers and asset managers to strategically set renewal rates, balance revenue maximization with resident retention goals, and ultimately optimize Net Operating Income (NOI) for their portfolios."
+
+5. AI-Powered Building Code / Compliance Checker (Template Matching)
+AI Concept: Pattern Matching / Rule-Based Expert System for compliance validation. This AI system identifies specific patterns or conditions (defined rules) within input data to determine if a state of compliance or violation exists. It simulates the role of a human inspector using a checklist.
+
+Problem Solved (Multifamily Context): Ensuring adherence to numerous building codes, safety regulations, and internal property standards is a complex, ongoing, and often manual task in multifamily management. Errors can lead to significant fines, safety hazards, and legal liabilities. This AI solution provides an automated initial check for common compliance issues, reducing human error, streamlining inspections, and enhancing overall property safety and regulatory adherence.
+
+Why it's Unique & High Impact: Compliance is a critical but often overlooked area for AI application. This project tackles a practical, high-stakes problem by demonstrating how AI can enforce rules and standards, preventing costly mistakes and improving safety. It shows a forward-thinking approach to operational excellence.
+
+How it's Easy to Implement: This is entirely a JavaScript-based system. The "AI" is a series of if/else statements or a lookup table that checks user-selected or inputted scenarios against a predefined set of compliance rules. While it doesn't use actual computer vision or deep learning for visual input, it effectively simulates the outcome of such a system by allowing the user to describe or select a scenario that would trigger a compliance flag.
+
+Simulated Data:
+The core of the "AI" lies in a pre-defined set of compliance rules and possible violations. Users will select or describe a scenario that the system then evaluates against these rules.
+
+complianceRules.js
+
+JavaScript
+
+const COMPLIANCE_RULES = [
+    {
+        id: 'smokeDetectorFunctional',
+        category: 'Safety',
+        rule: 'Every unit must have a functional smoke detector.',
+        keywords: ['smoke detector', 'chirping', 'broken', 'not working', 'missing battery', 'dead battery'],
+        negativeKeywords: ['working', 'functional', 'checked'], // Keywords indicating compliance
+        action: 'Immediate maintenance request for smoke detector repair/replacement. Notify resident.',
+        severity: 'High'
+    },
+    {
+        id: 'egressClearance',
+        category: 'Safety',
+        rule: 'All exit pathways (hallways, stairwells, fire escapes) must remain clear and unobstructed.',
+        keywords: ['blocked exit', 'obstruction', 'boxes in hallway', 'clutter in stairwell', 'fire escape blocked'],
+        negativeKeywords: ['clear', 'unobstructed', 'open'],
+        action: 'Urgent resident notification to clear obstruction. Follow-up inspection required.',
+        severity: 'High'
+    },
+    {
+        id: 'fireExtinguisherPresent',
+        category: 'Safety',
+        rule: 'Fire extinguishers must be present in designated common areas and regularly inspected (annually).',
+        keywords: ['missing extinguisher', 'expired extinguisher', 'not inspected', 'empty extinguisher'],
+        negativeKeywords: ['present', 'current tag', 'inspected'],
+        action: 'Replace/re-certify fire extinguisher immediately. Update safety log.',
+        severity: 'High'
+    },
+    {
+        id: 'leakDetection',
+        category: 'Maintenance',
+        rule: 'Any water leaks must be reported and addressed promptly to prevent damage and mold.',
+        keywords: ['water leak', 'drip', 'ceiling stain', 'mold smell', 'pipe burst'],
+        negativeKeywords: ['dry', 'fixed', 'no leak'],
+        action: 'Dispatch plumber/maintenance for urgent leak repair. Assess water damage.',
+        severity: 'Medium'
+    },
+    {
+        id: 'pestControl',
+        category: 'Health & Sanitation',
+        rule: 'Units and common areas must be free of pests, with regular pest control measures in place.',
+        keywords: ['roaches', 'mice', 'bed bugs', 'infestation', 'pests', 'bugs'],
+        negativeKeywords: ['no pests', 'clean', 'treated'],
+        action: 'Schedule immediate pest control treatment for affected areas.',
+        severity: 'Medium'
+    },
+    {
+        id: 'amenityOperatingHours',
+        category: 'Operations',
+        rule: 'Amenity areas (pool, gym, clubhouse) must adhere to posted operating hours.',
+        keywords: ['gym closed', 'pool locked', 'after hours access'],
+        negativeKeywords: ['open', 'available'],
+        action: 'Review staff scheduling/procedures. Communicate with residents if temporary closure.',
+        severity: 'Low'
+    }
+];
+Wireframe Idea:
+
++-------------------------------------------------------+
+| AI-Powered Building Compliance Checker                |
+|-------------------------------------------------------|
+|  Quickly identify potential safety and code violations.|
+|                                                       |
+|  Select Inspection Area:                              |
+|  [Dropdown: Unit 101, Boiler Room, Main Hallway]      |
+|                                                       |
+|  Describe Potential Issue (Keywords):                 |
+|  [_________________________________________________]  |
+|  (e.g., "smoke detector chirping", "exit blocked",    |
+|  "water leak from ceiling")                           |
+|                                                       |
+|  OR Select Common Violation Type:                     |
+|  [ ] Blocked Egress Pathway                           |
+|  [ ] Non-functional Smoke Detector                    |
+|  [ ] Missing Fire Extinguisher                        |
+|  [ ] Active Water Leak                                |
+|  [ ] Pest Infestation                                 |
+|                                                       |
+|  [Check Compliance] Button                            |
+|-------------------------------------------------------|
+|  Compliance Analysis Results:                         |
+|                                                       |
+|  Status: [Potential Violation Detected!]              |
+|  Rule Violated: "Clear Egress Pathways"               |
+|  Severity: [High]                                     |
+|                                                       |
+|  AI Recommended Action:                               |
+|  - Urgent resident notification to clear obstruction. |
+|  - Immediate follow-up inspection by property staff.  |
++-------------------------------------------------------+
+Technologies:
+
+Frontend: HTML, CSS, JavaScript
+
+AI Logic: Pure JavaScript implementing a rule-based expert system. This will involve string matching against keywords and evaluating conditions based on the selected compliance rules.
+
+Code Structure & Key Snippets:
+
+index.html
+
+HTML
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Building Compliance Checker - Multifamily AI Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>AI-Powered Building Compliance Checker</h1>
+        <p>Quickly identify potential safety and building code violations.</p>
+
+        <div class="input-section">
+            <h2>Select Inspection Area:</h2>
+            <select id="inspectionArea">
+                <option value="unit">Residential Unit</option>
+                <option value="hallway">Hallway / Common Corridor</option>
+                <option value="boiler_room">Boiler Room / Mechanical Area</option>
+                <option value="amenity_gym">Amenity - Gym</option>
+                <option value="amenity_pool">Amenity - Pool Area</option>
+            </select>
+
+            <h2 class="mt-4">Describe Potential Issue (Keywords):</h2>
+            <textarea id="issueDescription" placeholder="e.g., 'smoke detector chirping', 'exit blocked', 'water leak from ceiling'" rows="3"></textarea>
+            
+            <h2 class="mt-4">OR Select Common Violation Type:</h2>
+            <div class="checkbox-group">
+                <label><input type="checkbox" data-keywords="blocked exit, obstruction"> Blocked Egress Pathway</label>
+                <label><input type="checkbox" data-keywords="smoke detector not working, chirping, dead battery"> Non-functional Smoke Detector</label>
+                <label><input type="checkbox" data-keywords="missing extinguisher, expired extinguisher"> Missing/Expired Fire Extinguisher</label>
+                <label><input type="checkbox" data-keywords="water leak, drip, ceiling stain, mold smell"> Active Water Leak</label>
+                <label><input type="checkbox" data-keywords="roaches, mice, bed bugs, infestation"> Pest Infestation</label>
+                <label><input type="checkbox" data-keywords="gym closed, pool locked after hours"> Amenity Hours Violation</label>
+            </div>
+
+            <button id="checkComplianceBtn" class="control-btn"><i class="fas fa-check-circle"></i> Check Compliance</button>
+        </div>
+
+        <div class="results-section">
+            <h2>Compliance Analysis Results:</h2>
+            <div class="result-item">
+                <strong>Status:</strong> <span id="statusResult" class="status-label">--</span>
+            </div>
+            <div class="result-item">
+                <strong>Rule Violated:</strong> <span id="ruleViolated">--</span>
+            </div>
+            <div class="result-item">
+                <strong>Severity:</strong> <span id="severityLevel" class="severity-label">--</span>
+            </div>
+            <div class="result-item ai-action">
+                <strong>AI Recommended Action:</strong>
+                <ul id="actionList">
+                    <li class="placeholder">Actions will appear here after analysis.</li>
+                </ul>
+            </div>
+        </div>
+        <p class="disclaimer"><em>Disclaimer: This system simulates compliance checks using a rule-based AI model. Always verify with actual human inspection and regulations.</em></p>
+    </div>
+    <script src="complianceRules.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+style.css
+
+CSS
+
+/* Re-use general styles from previous projects (.container, h1, p, .control-btn) */
+
+.input-section, .results-section {
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    text-align: left;
+}
+.input-section h2, .results-section h2 {
+    color: #34495e;
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+select, textarea {
+    width: calc(100% - 20px); /* Adjust for padding */
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1em;
+    resize: vertical;
+    margin-bottom: 15px;
+    background-color: white;
+}
+.checkbox-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 1em;
+    cursor: pointer;
+    color: #444;
+}
+.checkbox-group input[type="checkbox"] {
+    margin-right: 8px;
+    transform: scale(1.1);
+}
+#checkComplianceBtn {
+    margin-top: 20px;
+    width: auto;
+    padding: 12px 30px;
+    font-size: 1.1em;
+}
+
+.status-label {
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: white;
+}
+.status-label.violation { background-color: #dc3545; } /* Red for violation */
+.status-label.compliant { background-color: #28a745; } /* Green for compliant */
+
+.severity-label {
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: white;
+}
+.severity-label.High { background-color: #dc3545; }
+.severity-label.Medium { background-color: #ffc107; }
+.severity-label.Low { background-color: #007bff; }
+
+
+.result-item {
+    margin-bottom: 15px;
+}
+.result-item strong {
+    color: #2c3e50;
+}
+.ai-action {
+    background-color: #e6f7ff;
+    border-left: 5px solid #007bff;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-style: italic;
+    color: #336699;
+    margin-top: 20px;
+}
+#actionList {
+    list-style: disc;
+    margin-left: 20px;
+    padding: 0;
+}
+#actionList li {
+    margin-bottom: 5px;
+    color: #555;
+}
+#actionList li.placeholder {
+    list-style: none;
+    font-style: italic;
+    color: #888;
+    margin-left: 0;
+}
+.disclaimer {
+    font-size: 0.85em;
+    color: #777;
+    margin-top: 25px;
+}
+.mt-4 { margin-top: 2rem; }
+script.js
+
+JavaScript
+
+// Ensure complianceRules.js is loaded BEFORE this script.js
+document.addEventListener('DOMContentLoaded', () => {
+    const issueDescriptionTextarea = document.getElementById('issueDescription');
+    const checkboxViolations = document.querySelectorAll('.checkbox-group input[type="checkbox"]');
+    const checkComplianceBtn = document.getElementById('checkComplianceBtn');
+    const statusResultSpan = document.getElementById('statusResult');
+    const ruleViolatedSpan = document.getElementById('ruleViolated');
+    const severityLevelSpan = document.getElementById('severityLevel');
+    const actionList = document.getElementById('actionList');
+
+    // Listener for checkboxes to populate textarea (optional, but good UX)
+    checkboxViolations.forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+            let selectedKeywords = [];
+            checkboxViolations.forEach(cb => {
+                if (cb.checked) {
+                    selectedKeywords = selectedKeywords.concat(cb.dataset.keywords.split(', '));
+                }
+            });
+            issueDescriptionTextarea.value = selectedKeywords.join(', ') + (selectedKeywords.length > 0 ? ' ' : '');
+        });
+    });
+
+    checkComplianceBtn.addEventListener('click', () => {
+        const description = issueDescriptionTextarea.value.toLowerCase();
+        let detectedViolation = null;
+
+        // Iterate through each compliance rule to check for a match
+        for (const rule of COMPLIANCE_RULES) {
+            const ruleKeywords = rule.keywords.map(kw => kw.toLowerCase());
+            const negativeKeywords = rule.negativeKeywords.map(kw => kw.toLowerCase());
+
+            // Check if any positive keywords are present AND no negative keywords are present
+            const isPositiveMatch = ruleKeywords.some(keyword => description.includes(keyword));
+            const isNegativeMatch = negativeKeywords.some(keyword => description.includes(keyword));
+
+            if (isPositiveMatch && !isNegativeMatch) {
+                detectedViolation = rule;
+                break; // Found a violation, stop checking
+            }
+        }
+
+        // Display results
+        if (detectedViolation) {
+            statusResultSpan.textContent = 'Potential Violation Detected!';
+            statusResultSpan.className = 'status-label violation';
+            ruleViolatedSpan.textContent = detectedViolation.rule;
+            severityLevelSpan.textContent = detectedViolation.severity;
+            severityLevelSpan.className = `severity-label ${detectedViolation.severity}`;
+
+            actionList.innerHTML = '';
+            const actions = detectedViolation.action.split('. ').filter(s => s.trim() !== '');
+            if (actions.length > 0) {
+                actions.forEach(action => {
+                    const li = document.createElement('li');
+                    li.textContent = action.trim() + '.';
+                    actionList.appendChild(li);
+                });
+            } else {
+                 const li = document.createElement('li');
+                 li.classList.add('placeholder');
+                 li.textContent = 'No specific actions defined for this violation.';
+                 actionList.appendChild(li);
+            }
+
+        } else {
+            statusResultSpan.textContent = 'No Immediate Violation Detected';
+            statusResultSpan.className = 'status-label compliant';
+            ruleViolatedSpan.textContent = 'N/A';
+            severityLevelSpan.textContent = 'N/A';
+            severityLevelSpan.className = 'severity-label'; // Reset class
+            actionList.innerHTML = '<li class="placeholder">No specific actions needed at this time. Always verify manually.</li>';
+        }
+    });
+
+    // Initial state
+    checkComplianceBtn.click(); // Run initial check to show default state
+});
+Hosting Notes (Replit/Vite/General):
+
+Replit/Vite/General: Standard HTML/CSS/JS setup. Ensure complianceRules.js is loaded before script.js in index.html.
+
+Portfolio Description Focus:
+"The AI-Powered Building Compliance Checker is a rule-based expert system that automates preliminary safety and code compliance checks for multifamily properties. By analyzing descriptive keywords from inspection notes or selected common issues, the system identifies potential violations (e.g., blocked egress, non-functional smoke detectors) and suggests immediate actions. This project demonstrates my ability to design and implement intelligent automation for critical operational tasks, enhancing property safety, ensuring regulatory adherence, and significantly reducing manual effort and potential liabilities in multifamily management."
+
+You now have detailed outlines for all five of the new, impactful, and easily implementable AI projects. This provides a strong foundation to start building these showcases for your portfolio.
+
+Do you have any specific questions about these detailed outlines, or would you like to discuss how to best position them within your overall portfolio?

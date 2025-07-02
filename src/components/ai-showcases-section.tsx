@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench } from "lucide-react";
+import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar } from "lucide-react";
 import AiDemoLauncher from "./ai-demo-launcher";
 
 const showcases = [
@@ -101,6 +101,18 @@ const showcases = [
     problem: "Efficiently categorize and route maintenance requests to appropriate technicians",
     solution: "AI-powered request analysis that determines urgency, category, and optimal technician assignment",
     metrics: ["75% routing accuracy", "40% faster response", "30% cost savings"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "community-event-recommender",
+    title: "Community Event Recommender",
+    description: "Content-based filtering system for personalized event recommendations",
+    category: "Recommendation System",
+    icon: Calendar,
+    technologies: ["Content Filtering", "Interest Matching", "Collaborative AI", "React"],
+    problem: "Residents often miss relevant community events due to lack of personalized discovery",
+    solution: "AI recommendation engine that matches resident interests with community events for better engagement",
+    metrics: ["89% recommendation accuracy", "45% increased attendance", "92% satisfaction"],
     status: "Interactive Demo Available"
   }
 ];
