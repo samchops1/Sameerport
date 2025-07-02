@@ -152,8 +152,10 @@ export default function AssetAuditorDemo() {
           playPromise.then(() => {
             console.log('Video playback started successfully');
             console.log('Live mode status:', isLiveMode);
+            console.log('Stream status:', !!stream);
             // Set canvas dimensions and start detection immediately 
             setTimeout(() => {
+              console.log('⏰ Timeout fired - about to setup canvas and start detection');
               if (canvasRef.current && videoRef.current) {
                 const video = videoRef.current;
                 const canvas = canvasRef.current;
@@ -163,6 +165,7 @@ export default function AssetAuditorDemo() {
                 console.log('Video dimensions:', video.videoWidth, 'x', video.videoHeight);
               }
               console.log('🚀 Starting detection loop...');
+              console.log('Stream check before detection:', !!stream);
               detectObjectsInVideo();
             }, 500);
           }).catch((error) => {
@@ -226,18 +229,21 @@ export default function AssetAuditorDemo() {
       try {
         let predictions: DetectedObject[] = [];
 
-        // FORCE simulated detection for testing canvas drawing
-        console.log('FORCING simulated detection for debugging');
+        // FORCE simulated detection for testing canvas drawing  
+        console.log('🎮 FORCING simulated detection for debugging');
         predictions = generateSimulatedDetections();
+        console.log('🎮 Generated predictions:', predictions);
         
         // Also try real model for comparison
         if (model && window.tf) {
           const realPredictions = await model.detect(video);
-          console.log('Real TensorFlow.js predictions (not used):', realPredictions);
+          console.log('🤖 Real TensorFlow.js predictions (not used):', realPredictions);
         }
 
         // Draw predictions directly on canvas
+        console.log('🎨 About to call drawPredictions with:', predictions.length, 'predictions');
         drawPredictions(predictions);
+        console.log('🎨 drawPredictions call completed');
 
         // Convert to DetectedAsset format for display
         const assets: DetectedAsset[] = predictions
