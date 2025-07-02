@@ -248,25 +248,29 @@ export default function AssetAuditorDemo() {
           modelType: typeof model
         });
         
-        // Use real TensorFlow.js detection
-        if (model && (window.tf || window.cocoSsd)) {
+        // Use real TensorFlow.js detection - check if COCO-SSD is available
+        if (window.cocoSsd && window.tf) {
           console.log('🤖 Using TensorFlow.js real detection');
           try {
-            predictions = await model.detect(video);
-            console.log('🤖 Real predictions received:', predictions?.length || 0, 'objects');
-            
-            // Only use simulated if no real predictions
-            if (!predictions || predictions.length === 0) {
-              console.log('🎮 No real predictions, using simulated fallback');
-              predictions = generateSimulatedDetections();
+            // Load model on demand if not already loaded
+            if (!model) {
+              console.log('🔄 Loading model on demand...');
+              const loadedModel = await window.cocoSsd.load();
+              setModel(loadedModel);
+              predictions = await loadedModel.detect(video);
+            } else {
+              predictions = await model.detect(video);
             }
+            console.log('🤖 Real predictions received:', predictions?.length || 0, 'objects');
           } catch (error) {
             console.error('🚨 Detection error:', error);
-            predictions = generateSimulatedDetections();
+            // For real AI system, exit on error instead of fallback
+            return;
           }
         } else {
-          console.log('🎮 Model not available - model:', !!model, 'tf:', !!window.tf, 'cocoSsd:', !!window.cocoSsd);
-          predictions = generateSimulatedDetections();
+          console.log('🚫 TensorFlow.js not ready - tf:', !!window.tf, 'cocoSsd:', !!window.cocoSsd);
+          // Exit detection loop if AI is not ready
+          return;
         }
 
         // Stabilize predictions using object tracking
@@ -334,13 +338,7 @@ export default function AssetAuditorDemo() {
     animationRef.current = requestAnimationFrame(detectObjectsInVideo);
   };
 
-  const generateSimulatedDetections = (): DetectedObject[] => {
-    return [
-      { class: 'refrigerator', confidence: 0.85, bbox: [50, 50, 150, 200] },
-      { class: 'microwave', confidence: 0.78, bbox: [220, 80, 120, 80] },
-      { class: 'sink', confidence: 0.92, bbox: [380, 120, 140, 100] }
-    ];
-  };
+
 
   // Track objects to stabilize confidence and conditions
   const trackObjects = (predictions: DetectedObject[]): DetectedObject[] => {
