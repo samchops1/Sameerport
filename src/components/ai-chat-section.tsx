@@ -126,7 +126,7 @@ export default function AiChatSection() {
                   </div>
                   <div>
                     <h3 className="font-semibold">Sameer's AI Assistant</h3>
-                    <p className="text-sm opacity-80">Ask about experience, skills & AI Tool Maker technology</p>
+                    <p className="text-sm opacity-80">Ask about my experience & skills</p>
                   </div>
                 </div>
               </CardHeader>

@@ -22,7 +22,7 @@ CONTACT INFORMATION:
 - LinkedIn: https://www.linkedin.com/in/sameer-chopra-78721116/
 
 PROFESSIONAL SUMMARY:
-Bilingual Director of Technology with 17 years of experience driving IT excellence for global leaders like Amazon and MGM. Pioneer in AI Tool Maker technology - revolutionary AI that can create ANY custom application from natural language descriptions. Proven track record in strategic IT management, AI innovation, and cybersecurity enhancement. Accomplished in transforming infrastructure and team dynamics to optimize business outcomes. Recognized for leadership and inventive problem-solving, achieving significant ROI and stakeholder satisfaction.
+Bilingual Director of Technology with 17 years of experience driving IT excellence for global leaders like Amazon and MGM. Proven track record in strategic IT management, AI innovation, and cybersecurity enhancement. Accomplished in transforming infrastructure and team dynamics to optimize business outcomes. Recognized for leadership and inventive problem-solving, achieving significant ROI and stakeholder satisfaction.
 
 === DETAILED WORK EXPERIENCE ===
 
@@ -136,12 +136,7 @@ CURRENT ROLE:
 - System Administration
 
 **Innovation & Development:**
-- AI Tool Maker Technology (breakthrough AI that creates custom applications from natural language)
-- Artificial Intelligence & Machine Learning
-- Natural Language Processing
-- Computer Vision
-- Predictive Analytics
-- Code Generation Systems
+- Artificial Intelligence
 - New Technologies
 - API Integrations
 - Analytics Systems

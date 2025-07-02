@@ -10,14 +10,14 @@ const showcases = [
   {
     id: "ai-tool-maker",
     title: "AI Tool Maker",
-    description: "Revolutionary AI code generator that creates ANY custom application from natural language descriptions - the future of software development",
-    category: "AI Code Generation",
+    description: "Natural language code generation that creates working front-end prototypes from text descriptions",
+    category: "Code Generation",
     icon: Sparkles,
-    technologies: ["Advanced AI", "Code Generation", "Natural Language Processing", "Full-Stack Development"],
-    problem: "Creating custom tools and applications requires extensive technical knowledge and time",
-    solution: "Breakthrough AI technology that instantly generates complete, functional web applications from simple text descriptions",
-    metrics: ["Unlimited possibilities", "Instant generation", "Production-ready code", "Any tool imaginable"],
-    status: "Revolutionary AI Demo Available"
+    technologies: ["Natural Language Processing", "Code Generation", "Template Matching", "React"],
+    problem: "Rapid prototyping and idea visualization takes too much time for non-technical users",
+    solution: "AI-powered tool that converts natural language descriptions into functional web application prototypes",
+    metrics: ["5 tool templates", "Instant generation", "Full source code"],
+    status: "Interactive Demo Available"
   },
   {
     id: "asset-auditor",
@@ -165,7 +165,7 @@ export default function AiShowcasesSection() {
             <h2 className="text-4xl font-bold text-gray-900">AI Technology Showcases</h2>
           </div>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            12 revolutionary AI applications including breakthrough <strong>AI Tool Maker technology</strong> that can create ANY custom application from natural language - transforming how we build software solutions for real estate challenges
+            Real-world AI applications demonstrating innovative solutions for multifamily real estate technology challenges
           </p>
         </div>
 
@@ -324,18 +324,11 @@ export default function AiShowcasesSection() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    <div className="flex items-center gap-3 p-3 bg-yellow-50 rounded-lg border-2 border-yellow-200">
-                      <Sparkles className="h-5 w-5 text-yellow-600" />
-                      <div>
-                        <div className="font-medium">AI Tool Maker Technology</div>
-                        <div className="text-sm text-gray-600">Revolutionary code generation from natural language</div>
-                      </div>
-                    </div>
                     <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
                       <Camera className="h-5 w-5 text-blue-600" />
                       <div>
                         <div className="font-medium">Computer Vision</div>
-                        <div className="text-sm text-gray-600">AI Vision, Object Detection, Image Processing</div>
+                        <div className="text-sm text-gray-600">COCO-SSD, Object Detection, Image Processing</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
