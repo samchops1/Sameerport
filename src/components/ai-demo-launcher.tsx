@@ -6,6 +6,11 @@ import { X, ExternalLink } from "lucide-react";
 import AssetAuditorDemo from "./asset-auditor-demo-simple";
 import AmenityMatcherDemo from "./amenity-matcher-demo";
 import ChurnPredictorDemo from "./churn-predictor-demo";
+import SentimentAnalyzerDemo from "./sentiment-analyzer-demo";
+import LeadQualifierDemo from "./lead-qualifier-demo";
+import EnergyOptimizerDemo from "./energy-optimizer-demo";
+import VirtualTourDemo from "./virtual-tour-demo";
+import MaintenanceRouterDemo from "./maintenance-router-demo";
 
 interface AiDemoLauncherProps {
   demoId: string;
@@ -32,6 +37,16 @@ export default function AiDemoLauncher({
         return <AmenityMatcherDemo />;
       case "churn-predictor":
         return <ChurnPredictorDemo />;
+      case "sentiment-analyzer":
+        return <SentimentAnalyzerDemo />;
+      case "lead-qualifier":
+        return <LeadQualifierDemo />;
+      case "energy-optimizer":
+        return <EnergyOptimizerDemo />;
+      case "virtual-tour":
+        return <VirtualTourDemo />;
+      case "maintenance-router":
+        return <MaintenanceRouterDemo />;
       default:
         return (
           <div className="text-center py-8">

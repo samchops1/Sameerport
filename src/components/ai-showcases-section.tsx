@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Brain, Camera, Users, TrendingUp, Zap, Building2 } from "lucide-react";
+import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench } from "lucide-react";
 import AiDemoLauncher from "./ai-demo-launcher";
 
 const showcases = [
@@ -41,6 +41,66 @@ const showcases = [
     problem: "Proactively identify residents at risk of not renewing their lease",
     solution: "Predictive model analyzing tenant behavior to recommend retention strategies",
     metrics: ["25% churn reduction", "90% accuracy", "$500K saved annually"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "sentiment-analyzer",
+    title: "Resident Feedback Sentiment Analyzer",
+    description: "NLP-powered sentiment analysis for resident feedback and reviews",
+    category: "Natural Language Processing",
+    icon: MessageSquare,
+    technologies: ["NLP", "Sentiment Analysis", "Text Processing", "React"],
+    problem: "Quickly understand resident satisfaction from unstructured feedback text",
+    solution: "Real-time sentiment analysis to identify positive, negative, and neutral feedback patterns",
+    metrics: ["92% accuracy", "80% faster analysis", "45% better response"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "lead-qualifier",
+    title: "Smart Lead Qualifier",
+    description: "AI-powered lead scoring and prioritization system for leasing teams",
+    category: "Expert System",
+    icon: Target,
+    technologies: ["Rule-based AI", "Classification", "Lead Scoring", "React"],
+    problem: "Efficiently prioritize and qualify prospective residents for optimal conversion",
+    solution: "Intelligent lead scoring system that identifies hot, warm, and cold prospects",
+    metrics: ["35% conversion increase", "50% faster qualification", "60% efficiency gain"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "energy-optimizer",
+    title: "Energy Usage Optimizer",
+    description: "AI-driven energy consumption analysis and optimization recommendations",
+    category: "Pattern Recognition",
+    icon: Zap,
+    technologies: ["Pattern Recognition", "IoT Integration", "Optimization", "React"],
+    problem: "Reduce energy costs and improve sustainability across multifamily properties",
+    solution: "Smart energy analysis with personalized optimization recommendations and live monitoring",
+    metrics: ["22% energy savings", "15% cost reduction", "35% efficiency boost"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "virtual-tour",
+    title: "Virtual Property Tour Guide",
+    description: "Interactive AI-powered virtual tours with real-time guidance and insights",
+    category: "Conversational AI",
+    icon: MapPin,
+    technologies: ["Conversational AI", "Virtual Tours", "Real-time Chat", "React"],
+    problem: "Provide engaging, informative property tours for remote prospects",
+    solution: "AI tour guide that answers questions and provides market insights during virtual property exploration",
+    metrics: ["67% remote engagement", "45% tour completion", "28% conversion lift"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "maintenance-router",
+    title: "Maintenance Request Router",
+    description: "Intelligent categorization and routing of maintenance requests",
+    category: "Classification System",
+    icon: Wrench,
+    technologies: ["NLP", "Classification", "Workflow Automation", "React"],
+    problem: "Efficiently categorize and route maintenance requests to appropriate technicians",
+    solution: "AI-powered request analysis that determines urgency, category, and optimal technician assignment",
+    metrics: ["75% routing accuracy", "40% faster response", "30% cost savings"],
     status: "Interactive Demo Available"
   }
 ];

@@ -172,3 +172,12 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - July 1, 2025: Removed all "Gemini AI" branding throughout the application to display simply as "AI"
 - July 1, 2025: Increased Express server payload limit to 50MB to handle large image uploads
 - July 1, 2025: Fixed camera access and live detection functionality with proper video stream handling
+- July 2, 2025: Added five comprehensive new AI Technology Showcases expanding portfolio to 8 total demonstrations
+- July 2, 2025: Implemented Resident Feedback Sentiment Analyzer with NLP-powered sentiment analysis
+- July 2, 2025: Created Smart Lead Qualifier with rule-based AI for prospect scoring and prioritization
+- July 2, 2025: Built Energy Usage Optimizer with live data simulation and AI-driven recommendations
+- July 2, 2025: Developed Virtual Property Tour Guide with conversational AI and interactive location exploration
+- July 2, 2025: Integrated Maintenance Request Router with intelligent categorization and technician assignment
+- July 2, 2025: Enhanced AI showcases section with expanded overview, metrics, and comprehensive business impact analysis
+- July 2, 2025: Updated modal demo launcher to support all eight AI demonstrations with proper routing
+- July 2, 2025: Fixed green bounding box visibility issue on desktop webcams with improved canvas positioning and styling

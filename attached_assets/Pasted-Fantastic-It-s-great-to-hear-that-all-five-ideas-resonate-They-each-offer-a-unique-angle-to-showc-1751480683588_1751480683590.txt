@@ -1,0 +1,829 @@
+Fantastic\! It's great to hear that all five ideas resonate. They each offer a unique angle to showcase your AI skills with high impact and practical application in multifamily real estate.
+
+Since you like all of them, let's proceed with providing detailed outlines for each of these five new projects, similar to our previous ones. I'll cover the **AI Concept**, **Problem Solved**, **User Stories**, **Core AI Functionality**, **Simulated Data**, **Wireframes**, **Technologies**, **Code Structure**, and **Portfolio Description Focus** for each.
+
+I'll break this down into multiple responses for clarity, as each project is quite detailed.
+
+-----
+
+## 1\. Sentiment Analyzer for Resident Feedback
+
+-----
+
+**AI Concept:** Natural Language Processing (NLP) - **Sentiment Analysis**.
+
+**Problem Solved (Multifamily Context):** In multifamily properties, understanding resident feedback from surveys, online reviews, or maintenance comments is crucial but often a manual and time-consuming process. This AI solution automates the analysis of text feedback, providing quick, quantifiable insights into overall resident satisfaction and highlighting areas of concern. This allows property managers to **rapidly identify trends**, **address critical issues faster**, and make **data-driven decisions** to improve the resident experience and retention.
+
+**User Story(ies):**
+
+  * As a property manager, I want to paste in a resident's survey comment so I can instantly see if their sentiment is positive, negative, or neutral and understand the key emotional drivers.
+  * As a regional director, I want to quickly analyze a batch of maintenance feedback to identify common pain points across my portfolio without manually reading hundreds of comments.
+
+**Core AI Functionality:**
+
+  * **Input:** Textual feedback from a resident (e.g., a survey response, a comment about a specific issue).
+  * **Processing:** Client-side JavaScript will perform **sentiment analysis** on the input text. This can be done using a small, specialized NLP library or a custom rule-based approach that identifies positive/negative keywords and phrases. For a more sophisticated demo, it will also identify key terms contributing to the sentiment.
+  * **Output:** A clear indication of the **sentiment (Positive, Negative, Neutral)**, a **sentiment score** (e.g., from -1 to +1), and a list of **highlighted keywords** or phrases that influenced the score, along with an "AI Insight" summary.
+
+**Simulated Data:**
+The "AI" in this demo will primarily operate on user-provided text. To make it robust for demonstration, you'll have:
+
+  * A pre-defined list of **positive and negative keywords/phrases** that the sentiment analysis logic will look for.
+  * A few **sample resident comments** (e.g., "The pool is fantastic, but the gym is always messy.", "Maintenance was quick and friendly, love living here\!", "My AC is broken again, absolutely furious with the lack of response.").
+
+**Wireframe Idea:**
+
+```
++-------------------------------------------------------+
+| Resident Feedback Sentiment Analyzer                  |
+|-------------------------------------------------------|
+|  Understand your residents' true feelings.            |
+|                                                       |
+|  Enter Resident Comment (or choose a sample):         |
+|  [_________________________________________________]  |
+|  | The noisy neighbors keep me up all night.         |
+|  | Love the new amenities and friendly staff!        |
+|  | My apartment is okay, nothing special.            |
+|  [Dropdown of Sample Comments]                        |
+|                                                       |
+|  [Analyze Sentiment] Button                           |
+|-------------------------------------------------------|
+|  Analysis Results:                                    |
+|                                                       |
+|  Overall Sentiment: [Negative]                        |
+|  Sentiment Score: -0.85 (Scale: -1.0 to +1.0)         |
+|                                                       |
+|  Key Influencing Terms:                               |
+|  - Negative: "noisy", "up all night"                  |
+|  - Positive: (N/A for this example)                   |
+|                                                       |
+|  AI Insight: This comment indicates strong negative   |
+|  sentiment, primarily driven by external noise issues.|
+|  Immediate attention is recommended to address the    |
+|  resident's quality of life concern.                  |
++-------------------------------------------------------+
+```
+
+**Technologies:**
+
+  * **Frontend:** HTML, CSS, JavaScript
+  * **AI Logic:** **Pure JavaScript** with a custom rule-based sentiment engine. For a slightly more advanced touch, you could use a lightweight client-side NLP library like `compromise.js` (for basic sentiment detection) or simulate an API call to a very simple local serverless function if you want to hint at a more complex backend. For this demo, a well-structured JS rule-set is perfectly acceptable and demonstrates understanding.
+
+**Code Structure & Key Snippets:**
+
+**`index.html`**
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resident Feedback Sentiment Analyzer - Multifamily AI Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Resident Feedback Sentiment Analyzer</h1>
+        <p>Understand your residents' true feelings from text feedback.</p>
+
+        <div class="input-section">
+            <label for="residentComment">Enter Resident Comment (or choose a sample):</label>
+            <textarea id="residentComment" placeholder="e.g., 'The new gym equipment is fantastic!'" rows="4"></textarea>
+            
+            <select id="sampleCommentsDropdown">
+                <option value="">-- Or select a sample comment --</option>
+                <option value="The maintenance team was incredibly fast and friendly, fixed my leak in an hour!">The maintenance team was incredibly fast and friendly, fixed my leak in an hour!</option>
+                <option value="My upstairs neighbors are so noisy, I can't get any sleep. This is unacceptable.">My upstairs neighbors are so noisy, I can't get any sleep. This is unacceptable.</option>
+                <option value="The common areas are clean and well-maintained, but the pool is often overcrowded.">The common areas are clean and well-maintained, but the pool is often overcrowded.</option>
+                <option value="Overall, my experience here has been okay. Nothing too special, nothing too bad.">Overall, my experience here has been okay, nothing too special, nothing too bad.</option>
+            </select>
+            <button id="analyzeBtn" class="control-btn"><i class="fas fa-brain"></i> Analyze Sentiment</button>
+        </div>
+
+        <div class="results-section">
+            <h2>Analysis Results:</h2>
+            <div class="result-item">
+                <strong>Overall Sentiment:</strong> <span id="sentimentResult" class="sentiment-label">--</span>
+            </div>
+            <div class="result-item">
+                <strong>Sentiment Score:</strong> <span id="sentimentScore">--</span> (Scale: -1.0 to +1.0)
+            </div>
+            <div class="result-item">
+                <strong>Key Influencing Terms:</strong>
+                <ul id="keywordsList">
+                    <li class="placeholder">Terms will appear here after analysis.</li>
+                </ul>
+            </div>
+            <div class="result-item ai-insight">
+                <strong>AI Insight:</strong> <span id="aiInsight">Awaiting analysis...</span>
+            </div>
+        </div>
+        <p class="disclaimer"><em>Disclaimer: Analysis based on a simplified, rule-based AI model for demonstration purposes. Real-world NLP models are more complex.</em></p>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+```
+
+**`style.css`**
+
+```css
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #e9eff5;
+    margin: 0;
+    color: #333;
+}
+.container {
+    background-color: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    text-align: center;
+    width: 95%;
+    max-width: 700px;
+}
+h1 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+p {
+    color: #555;
+    margin-bottom: 25px;
+}
+.control-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    margin-top: 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+.control-btn:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+}
+.control-btn i {
+    margin-right: 8px;
+}
+
+.input-section, .results-section {
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    text-align: left;
+}
+.input-section label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #34495e;
+}
+textarea {
+    width: calc(100% - 20px); /* Adjust for padding */
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1em;
+    resize: vertical;
+    margin-bottom: 15px;
+}
+select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1em;
+    background-color: white;
+    appearance: none; /* Remove default arrow */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007bff%22%20d%3D%22M287%2C114.1L146.2%2C254.9L5.4%2C114.1H287z%22%2F%3E%3C%2Fsvg%3E'); /* Custom arrow */
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px;
+}
+
+.results-section h2 {
+    color: #34495e;
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+.result-item {
+    margin-bottom: 15px;
+}
+.result-item strong {
+    color: #2c3e50;
+}
+.sentiment-label {
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: white;
+}
+.sentiment-label.positive { background-color: #28a745; }
+.sentiment-label.negative { background-color: #dc3545; }
+.sentiment-label.neutral { background-color: #ffc107; }
+.ai-insight {
+    background-color: #e6f7ff;
+    border-left: 5px solid #007bff;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-style: italic;
+    color: #336699;
+    margin-top: 20px;
+}
+#keywordsList {
+    list-style: none;
+    padding: 0;
+    margin-top: 10px;
+}
+#keywordsList li {
+    background-color: #e9ecef;
+    padding: 5px 10px;
+    margin: 5px 0;
+    border-radius: 4px;
+    display: inline-block;
+    font-size: 0.9em;
+    color: #555;
+    margin-right: 5px;
+}
+#keywordsList li.placeholder {
+    background: none;
+    border: none;
+    font-style: italic;
+    color: #888;
+}
+.disclaimer {
+    font-size: 0.85em;
+    color: #777;
+    margin-top: 25px;
+}
+```
+
+**`script.js`**
+
+```javascript
+document.addEventListener('DOMContentLoaded', () => {
+    const residentCommentTextarea = document.getElementById('residentComment');
+    const sampleCommentsDropdown = document.getElementById('sampleCommentsDropdown');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const sentimentResultSpan = document.getElementById('sentimentResult');
+    const sentimentScoreSpan = document.getElementById('sentimentScore');
+    const keywordsList = document.getElementById('keywordsList');
+    const aiInsightSpan = document.getElementById('aiInsight');
+
+    // Simple keyword lists for sentiment (expand for better accuracy)
+    const POSITIVE_KEYWORDS = ['love', 'great', 'fantastic', 'excellent', 'friendly', 'fast', 'clean', 'happy', 'enjoy', 'wonderful', 'amazing', 'beautiful', 'perfect'];
+    const NEGATIVE_KEYWORDS = ['noisy', 'broken', 'unacceptable', 'furious', 'messy', 'dirty', 'rude', 'slow', 'problem', 'issues', 'disappointed', 'terrible', 'worst'];
+
+    sampleCommentsDropdown.addEventListener('change', () => {
+        residentCommentTextarea.value = sampleCommentsDropdown.value;
+    });
+
+    analyzeBtn.addEventListener('click', () => {
+        const comment = residentCommentTextarea.value.toLowerCase();
+        if (!comment) {
+            alert('Please enter a comment or select a sample.');
+            return;
+        }
+
+        let positiveScore = 0;
+        let negativeScore = 0;
+        const detectedPositiveKeywords = new Set();
+        const detectedNegativeKeywords = new Set();
+
+        // Simple tokenization (split by spaces and remove punctuation)
+        const words = comment.split(/\s+/)
+                             .map(word => word.replace(/[.,!?;:]/g, ''))
+                             .filter(word => word.length > 0);
+
+        words.forEach(word => {
+            if (POSITIVE_KEYWORDS.includes(word)) {
+                positiveScore += 1;
+                detectedPositiveKeywords.add(word);
+            }
+            if (NEGATIVE_KEYWORDS.includes(word)) {
+                negativeScore += 1;
+                detectedNegativeKeywords.add(word);
+            }
+        });
+
+        // More complex phrase detection (simple version)
+        POSITIVE_KEYWORDS.forEach(phrase => {
+            if (comment.includes(phrase)) {
+                positiveScore += 1; // Give a bit more weight for phrases
+                detectedPositiveKeywords.add(phrase);
+            }
+        });
+        NEGATIVE_KEYWORDS.forEach(phrase => {
+            if (comment.includes(phrase)) {
+                negativeScore += 1; // Give a bit more weight for phrases
+                detectedNegativeKeywords.add(phrase);
+            }
+        });
+
+
+        const netSentiment = positiveScore - negativeScore;
+        let sentimentLabel = 'Neutral';
+        let sentimentColorClass = 'neutral';
+        let insight = '';
+
+        if (netSentiment > 0) {
+            sentimentLabel = 'Positive';
+            sentimentColorClass = 'positive';
+            insight = 'This comment expresses positive sentiment, likely due to good experiences with property staff or amenities. This indicates a satisfied resident.';
+        } else if (netSentiment < 0) {
+            sentimentLabel = 'Negative';
+            sentimentColorClass = 'negative';
+            insight = 'This comment expresses negative sentiment, indicating dissatisfaction. Urgent investigation into the mentioned issues or areas of concern is recommended.';
+        } else {
+            sentimentLabel = 'Neutral';
+            sentimentColorClass = 'neutral';
+            insight = 'This comment appears neutral or mixed. Further engagement might be needed to understand specific feelings or subtle issues.';
+        }
+
+        sentimentResultSpan.textContent = sentimentLabel;
+        sentimentResultSpan.className = `sentiment-label ${sentimentColorClass}`; // Update class for styling
+        
+        // Normalize score between -1 and 1
+        const maxPossibleScore = Math.max(POSITIVE_KEYWORDS.length, NEGATIVE_KEYWORDS.length) * 2; // Assuming words and phrases
+        const normalizedScore = maxPossibleScore > 0 ? (netSentiment / maxPossibleScore) : 0;
+        sentimentScoreSpan.textContent = normalizedScore.toFixed(2); // Display with 2 decimal places
+
+        keywordsList.innerHTML = '';
+        if (detectedPositiveKeywords.size > 0) {
+            const li = document.createElement('li');
+            li.textContent = `Positive: ${Array.from(detectedPositiveKeywords).join(', ')}`;
+            keywordsList.appendChild(li);
+        }
+        if (detectedNegativeKeywords.size > 0) {
+            const li = document.createElement('li');
+            li.textContent = `Negative: ${Array.from(detectedNegativeKeywords).join(', ')}`;
+            keywordsList.appendChild(li);
+        }
+        if (detectedPositiveKeywords.size === 0 && detectedNegativeKeywords.size === 0) {
+            const li = document.createElement('li');
+            li.classList.add('placeholder');
+            li.textContent = 'No specific keywords detected based on our simple model.';
+            keywordsList.appendChild(li);
+        }
+
+        aiInsightSpan.textContent = insight;
+    });
+});
+```
+
+**Hosting Notes (Replit/Vite/General):**
+
+  * **Replit:** Create a new "HTML, CSS, JS" repl. Copy `index.html`, `style.css`, and `script.js` into their respective files. Run it.
+  * **Vite:** Create a vanilla JS Vite project (`npm create vite@latest my-app -- --template vanilla`). Place `index.html` in the root. Place `style.css` and `script.js` in the `src` (or `public`) directory. Ensure script paths are correct (`<script type="module" src="/src/script.js"></script>` if using modules). Run `npm install` then `npm run dev`.
+  * **General:** Any static web server (Apache, Nginx, or cloud hosting like GitHub Pages, Netlify) will serve these files directly.
+
+**Portfolio Description Focus:**
+"This **Resident Feedback Sentiment Analyzer** demonstrates the practical application of **Natural Language Processing (NLP)**. By applying a **client-side, rule-based AI model** to resident comments, it instantly determines sentiment (positive, negative, or neutral) and highlights key influencing terms. For multifamily property management, this tool offers an efficient way to **quantify resident satisfaction**, quickly pinpoint emerging issues from unstructured feedback (e.g., from surveys or online reviews), and enable **proactive, data-driven interventions** to improve retention and resident experience. It showcases my ability to extract actionable insights from textual data using accessible AI techniques."
+
+-----
+
+## 2\. Smart Lead Qualifier (Rule-Based AI)
+
+-----
+
+**AI Concept:** **Expert System / Rule-Based Classification**. This AI makes decisions based on a predefined set of rules and criteria, simulating how a human expert would qualify leads but with speed and consistency.
+
+**Problem Solved (Multifamily Context):** Leasing teams often receive a high volume of inquiries, making it challenging to identify and prioritize the most promising leads quickly. This tool automates the initial qualification process, assigning a "hotness" or priority score to each prospective resident based on their stated preferences and needs. This **improves leasing team efficiency**, ensures **focus on high-potential prospects**, and ultimately **increases conversion rates** by streamlining the sales pipeline.
+
+**User Story(ies):**
+
+  * As a leasing agent, I want to input a new lead's details so the system can tell me immediately if they're a 'Hot', 'Warm', or 'Cold' lead and why.
+  * As a property manager, I want to understand the key factors that contribute to a high-quality lead for my property, helping me train my leasing team more effectively.
+
+**Core AI Functionality:**
+
+  * **Input:** User-defined criteria for a prospective resident, such as desired number of bedrooms, maximum budget, preferred move-in date immediacy, pet ownership, and desired amenities.
+  * **Processing:** A **JavaScript-based logic engine** evaluates the input against a set of predefined weighted rules. For example, a shorter desired move-in window, a higher budget, and specific pet accommodations might increase a lead's "hotness" score.
+  * **Output:** A **qualification status** (e.g., "Hot Lead," "Warm Lead," "Cold Lead"), a **numeric lead score**, a suggested **resident persona**, and a clear **rationale** explaining *why* the lead received that status based on the applied rules.
+
+**Simulated Data:**
+The "AI" directly uses the criteria provided by the user input fields. There's no external dataset needed beyond the hardcoded rules within the JavaScript.
+
+**Wireframe Idea:**
+
+```
++-------------------------------------------------------+
+| Smart Lead Qualifier                                  |
+|-------------------------------------------------------|
+|  Prioritize your prospects, close more leases.        |
+|                                                       |
+|  Enter Lead Details:                                  |
+|                                                       |
+|  Desired Bedrooms: [ ] 1  [ ] 2  [ ] 3+               |
+|  Max Monthly Budget ($): [______] (e.g., 2200)        |
+|  Desired Move-in (days from now): [____] (e.g., 30)   |
+|  Has Pets? [ ] Yes  [ ] No                           |
+|  Preferred Amenities:                                 |
+|  [ ] Gym   [ ] Pool   [ ] Co-working Space            |
+|  [ ] Pet Park  [ ] Package Lockers                    |
+|  Simulated Credit Score: [ ] Excellent [ ] Good [ ] Fair [ ] Poor |
+|                                                       |
+|  [Qualify Lead] Button                                |
+|-------------------------------------------------------|
+|  Lead Qualification Results:                          |
+|                                                       |
+|  Qualification Status: [Hot Lead]                     |
+|  Lead Score: [95/100]                                 |
+|  Suggested Persona: [Young Professional with Pet]     |
+|                                                       |
+|  Rationale:                                           |
+|  - Budget matches available units.                    |
+|  - Desired move-in date is immediate (within 30 days).|
+|  - Seeks pet-friendly amenities.                      |
+|  - Simulated Excellent Credit Score.                  |
++-------------------------------------------------------+
+```
+
+**Technologies:**
+
+  * **Frontend:** HTML, CSS, JavaScript
+  * **AI Logic:** **Pure JavaScript** for the rule-based qualification engine. This is essentially an advanced `if/else if` structure or a switch statement that assigns points based on criteria.
+
+**Code Structure & Key Snippets:**
+
+**`index.html`**
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Lead Qualifier - Multifamily AI Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Smart Lead Qualifier</h1>
+        <p>Prioritize your prospects, close more leases efficiently.</p>
+
+        <div class="input-section">
+            <h2>Enter Lead Details:</h2>
+            <div class="input-group">
+                <label>Desired Bedrooms:</label>
+                <div class="radio-group">
+                    <input type="radio" id="beds1" name="beds" value="1" checked><label for="beds1">1</label>
+                    <input type="radio" id="beds2" name="beds" value="2"><label for="beds2">2</label>
+                    <input type="radio" id="beds3" name="beds" value="3"><label for="beds3">3+</label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="maxBudget">Max Monthly Budget ($):</label>
+                <input type="number" id="maxBudget" value="2000" min="500">
+            </div>
+
+            <div class="input-group">
+                <label for="moveInDays">Desired Move-in (days from now):</label>
+                <input type="number" id="moveInDays" value="60" min="0">
+            </div>
+
+            <div class="input-group">
+                <label>Has Pets?</label>
+                <div class="radio-group">
+                    <input type="radio" id="petsYes" name="pets" value="yes" checked><label for="petsYes">Yes</label>
+                    <input type="radio" id="petsNo" name="pets" value="no"><label for="petsNo">No</label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Preferred Amenities:</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="amenityGym" value="Gym"><label for="amenityGym">Gym</label>
+                    <input type="checkbox" id="amenityPool" value="Pool"><label for="amenityPool">Pool</label>
+                    <input type="checkbox" id="amenityCoworking" value="Co-working Space"><label for="amenityCoworking">Co-working Space</label>
+                    <input type="checkbox" id="amenityPetPark" value="Pet Park"><label for="amenityPetPark">Pet Park</label>
+                    <input type="checkbox" id="amenityPackages" value="Package Lockers"><label for="amenityPackages">Package Lockers</label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Simulated Credit Score:</label>
+                <div class="radio-group">
+                    <input type="radio" id="creditExcellent" name="credit" value="excellent" checked><label for="creditExcellent">Excellent</label>
+                    <input type="radio" id="creditGood" name="credit" value="good"><label for="creditGood">Good</label>
+                    <input type="radio" id="creditFair" name="credit" value="fair"><label for="creditFair">Fair</label>
+                    <input type="radio" id="creditPoor" name="credit" value="poor"><label for="creditPoor">Poor</label>
+                </div>
+            </div>
+
+            <button id="qualifyBtn" class="control-btn"><i class="fas fa-search-dollar"></i> Qualify Lead</button>
+        </div>
+
+        <div class="results-section">
+            <h2>Lead Qualification Results:</h2>
+            <div class="result-item">
+                <strong>Qualification Status:</strong> <span id="statusResult" class="status-label">--</span>
+            </div>
+            <div class="result-item">
+                <strong>Lead Score:</strong> <span id="scoreResult">--</span>/100
+            </div>
+            <div class="result-item">
+                <strong>Suggested Persona:</strong> <span id="personaResult">--</span>
+            </div>
+            <div class="result-item ai-rationale">
+                <strong>AI Rationale:</strong>
+                <ul id="rationaleList">
+                    <li class="placeholder">Rationale will appear here after qualification.</li>
+                </ul>
+            </div>
+        </div>
+        <p class="disclaimer"><em>Disclaimer: Qualification logic is rule-based and simulates an AI decision system for demonstration purposes.</em></p>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+```
+
+**`style.css`**
+
+```css
+/* Re-use general styles from previous projects (.container, h1, p, .control-btn) */
+
+.input-section, .results-section {
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    text-align: left;
+}
+.input-section h2, .results-section h2 {
+    color: #34495e;
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+.input-group {
+    margin-bottom: 20px;
+}
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #34495e;
+}
+.radio-group label, .checkbox-group label {
+    display: inline-block;
+    margin-right: 15px;
+    cursor: pointer;
+    font-weight: normal;
+}
+.radio-group input[type="radio"], .checkbox-group input[type="checkbox"] {
+    margin-right: 5px;
+    transform: scale(1.1);
+}
+input[type="number"] {
+    width: 150px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1em;
+}
+#qualifyBtn {
+    margin-top: 20px;
+    width: auto;
+    padding: 12px 30px;
+    font-size: 1.1em;
+}
+
+.status-label {
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: white;
+}
+.status-label.hot { background-color: #28a745; } /* Green */
+.status-label.warm { background-color: #ffc107; } /* Orange */
+.status-label.cold { background-color: #dc3545; } /* Red */
+
+.result-item {
+    margin-bottom: 15px;
+}
+.result-item strong {
+    color: #2c3e50;
+}
+.ai-rationale {
+    background-color: #e6f7ff;
+    border-left: 5px solid #007bff;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-style: italic;
+    color: #336699;
+    margin-top: 20px;
+}
+#rationaleList {
+    list-style: disc;
+    margin-left: 20px;
+    padding: 0;
+}
+#rationaleList li {
+    margin-bottom: 5px;
+    color: #555;
+}
+#rationaleList li.placeholder {
+    list-style: none;
+    font-style: italic;
+    color: #888;
+    margin-left: 0;
+}
+.disclaimer {
+    font-size: 0.85em;
+    color: #777;
+    margin-top: 25px;
+}
+```
+
+**`script.js`**
+
+```javascript
+document.addEventListener('DOMContentLoaded', () => {
+    const qualifyBtn = document.getElementById('qualifyBtn');
+    const statusResultSpan = document.getElementById('statusResult');
+    const scoreResultSpan = document.getElementById('scoreResult');
+    const personaResultSpan = document.getElementById('personaResult');
+    const rationaleList = document.getElementById('rationaleList');
+
+    qualifyBtn.addEventListener('click', () => {
+        const beds = parseInt(document.querySelector('input[name="beds"]:checked').value);
+        const maxBudget = parseInt(document.getElementById('maxBudget').value);
+        const moveInDays = parseInt(document.getElementById('moveInDays').value);
+        const hasPets = document.querySelector('input[name="pets"]:checked').value === 'yes';
+        const selectedAmenities = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+                                    .map(cb => cb.value);
+        const creditScore = document.querySelector('input[name="credit"]:checked').value;
+
+        // Initialize lead score and rationale
+        let leadScore = 0;
+        const rationale = [];
+        let persona = 'General Prospect';
+
+        // --- Qualification Rules (AI Logic) ---
+
+        // 1. Move-in Date Urgency
+        if (moveInDays <= 30) {
+            leadScore += 40;
+            rationale.push('Desired move-in date is immediate (within 30 days).');
+            persona = 'Urgent Seeker';
+        } else if (moveInDays <= 60) {
+            leadScore += 25;
+            rationale.push('Desired move-in date is relatively soon (within 60 days).');
+        } else if (moveInDays <= 90) {
+            leadScore += 10;
+            rationale.push('Desired move-in date is within 90 days.');
+        }
+
+        // 2. Budget (Simulated typical rent ranges for demo)
+        if (maxBudget >= 2000 && beds >= 2) { // Assume good budget for larger units
+            leadScore += 25;
+            rationale.push('Budget aligns well with larger unit requirements.');
+        } else if (maxBudget >= 1500 && beds === 1) { // Assume good budget for 1-beds
+            leadScore += 20;
+            rationale.push('Budget aligns well with 1-bedroom unit requirements.');
+        } else if (maxBudget < 1200) { // Assume lower budget
+            leadScore -= 10;
+            rationale.push('Budget may be on the lower side for typical units.');
+        } else {
+             rationale.push('Budget seems reasonable for desired bedrooms.');
+        }
+
+
+        // 3. Pets (If property is pet-friendly, this is a plus)
+        if (hasPets) {
+            if (selectedAmenities.includes('Pet Park')) {
+                leadScore += 15;
+                rationale.push('Seeks pet-friendly amenities (Pet Park).');
+                persona = 'Pet Owner';
+            } else {
+                leadScore += 5; // General pet owner
+                rationale.push('Has pets, indicating a need for pet-friendly policies.');
+            }
+        }
+
+        // 4. Amenities Match
+        if (selectedAmenities.length > 0) {
+            if (selectedAmenities.includes('Gym') && selectedAmenities.includes('Pool')) {
+                leadScore += 10;
+                rationale.push('High interest in fitness and leisure amenities (Gym, Pool).');
+                if (beds <= 2) persona = 'Active Professional';
+            }
+            if (selectedAmenities.includes('Co-working Space')) {
+                leadScore += 5;
+                rationale.push('Values productivity and work-from-home facilities.');
+                if (beds === 1) persona = 'Remote Worker';
+            }
+            if (selectedAmenities.includes('Package Lockers')) {
+                leadScore += 3;
+                rationale.push('Prioritizes convenience for package delivery.');
+            }
+        }
+
+        // 5. Simulated Credit Score (High impact factor)
+        switch (creditScore) {
+            case 'excellent':
+                leadScore += 20;
+                rationale.push('Simulated Excellent Credit Score indicates strong financial standing.');
+                break;
+            case 'good':
+                leadScore += 10;
+                rationale.push('Simulated Good Credit Score.');
+                break;
+            case 'fair':
+                leadScore -= 5;
+                rationale.push('Simulated Fair Credit Score may require closer review.');
+                break;
+            case 'poor':
+                leadScore -= 20;
+                rationale.push('Simulated Poor Credit Score indicates high risk.');
+                break;
+        }
+
+        // 6. Bedrooms (General fit)
+        if (beds === 3) { // Assume 3-beds are harder to fill or command higher rent
+            if (maxBudget < 2500) { // Example threshold
+                leadScore -= 5;
+                rationale.push('Desired 3+ bedrooms with a budget that might be challenging for larger units.');
+            } else {
+                leadScore += 5;
+                rationale.push('Seeking larger unit (3+ bedrooms).');
+                persona = 'Larger Family'
+            }
+        } else if (beds === 1) {
+            if (maxBudget > 2200) { // May be over-qualified for a 1-bed
+                leadScore -= 3;
+                rationale.push('High budget for a 1-bedroom, might be open to premium options or larger units.');
+            }
+            persona = 'Single Professional';
+        }
+
+
+        // Cap score between 0 and 100
+        leadScore = Math.max(0, Math.min(100, leadScore));
+
+        let status = '';
+        let statusClass = '';
+
+        if (leadScore >= 80) {
+            status = 'Hot Lead';
+            statusClass = 'hot';
+        } else if (leadScore >= 50) {
+            status = 'Warm Lead';
+            statusClass = 'warm';
+        } else {
+            status = 'Cold Lead';
+            statusClass = 'cold';
+        }
+
+        statusResultSpan.textContent = status;
+        statusResultSpan.className = `status-label ${statusClass}`;
+        scoreResultSpan.textContent = leadScore;
+        personaResultSpan.textContent = persona;
+
+        rationaleList.innerHTML = '';
+        if (rationale.length > 0) {
+            rationale.forEach(reason => {
+                const li = document.createElement('li');
+                li.textContent = `- ${reason}`;
+                rationaleList.appendChild(li);
+            });
+        } else {
+            const li = document.createElement('li');
+            li.classList.add('placeholder');
+            li.textContent = 'No specific rationale generated (try adjusting inputs).';
+            rationaleList.appendChild(li);
+        }
+    });
+});
+```
+
+**Hosting Notes (Replit/Vite/General):**
+
+  * **Replit/Vite/General:** Standard HTML/CSS/JS setup. No external AI libraries are strictly needed, making this very portable.
+
+**Portfolio Description Focus:**
+"The **Smart Lead Qualifier** is an **AI-powered expert system** designed to revolutionize how multifamily leasing teams manage prospective residents. By applying a sophisticated, **rule-based logic engine** to key lead criteria (such as desired move-in dates, budget, and amenity preferences), the system instantly classifies leads as 'Hot,' 'Warm,' or 'Cold' and provides a clear rationale. This project demonstrates my ability to build **intelligent automation tools** that directly boost sales efficiency, streamline the lead pipeline, and ensure leasing agents focus their efforts on the highest-potential prospects, ultimately driving increased lease conversions."
+
+-----
