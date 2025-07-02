@@ -165,7 +165,7 @@ export default function AssetAuditorDemo() {
                 console.log('Video dimensions:', video.videoWidth, 'x', video.videoHeight);
               }
               console.log('🚀 Starting detection loop...');
-              console.log('Stream check before detection:', !!stream);
+              console.log('MediaStream available:', !!mediaStream);
               detectObjectsInVideo();
             }, 500);
           }).catch((error) => {
@@ -210,11 +210,14 @@ export default function AssetAuditorDemo() {
   };
 
   const detectObjectsInVideo = async () => {
-    console.log('🎯 detectObjectsInVideo called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'stream:', !!stream);
-    if (!videoRef.current || !canvasRef.current || !stream) {
+    console.log('🎯 detectObjectsInVideo called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current);
+    if (!videoRef.current || !canvasRef.current) {
       console.log('🚫 Exiting detectObjectsInVideo - missing requirements');
       return;
     }
+    
+    // FORCE detection to run for testing - bypass stream check
+    console.log('✅ Proceeding with forced detection for debugging');
 
     const video = videoRef.current;
     const canvas = canvasRef.current;
@@ -275,10 +278,9 @@ export default function AssetAuditorDemo() {
       }
     }
 
-    // Continue detection loop
-    if (stream) {
-      animationRef.current = requestAnimationFrame(detectObjectsInVideo);
-    }
+    // Continue detection loop - FORCE for testing
+    console.log('🔄 Continuing detection loop...');
+    animationRef.current = requestAnimationFrame(detectObjectsInVideo);
   };
 
   const generateSimulatedDetections = (): DetectedObject[] => {
