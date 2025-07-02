@@ -78,14 +78,14 @@ const TOUR_LOCATIONS: TourLocation[] = [
 ];
 
 const AI_RESPONSES = {
-  greeting: "Welcome to Luxury Heights! I'm your AI tour guide. I can show you around our amazing amenities and answer questions about our community. Where would you like to start?",
-  amenities: "Our amenities include a state-of-the-art fitness center, rooftop pool, co-working spaces, and 24/7 concierge. Each amenity is designed based on resident feedback and market research.",
-  location: "We're located in the heart of downtown with easy access to public transit, dining, and entertainment. Walk Score of 95 - everything you need is nearby!",
+  greeting: "Welcome to the Loughlin Residence! I'm your AI tour guide. You can explore our real 3D virtual tour and I'll provide insights about our amenities and community. Where would you like to start?",
+  amenities: "Our amenities include a state-of-the-art fitness center, rooftop pool, co-working spaces, and 24/7 concierge. Each amenity is designed based on resident feedback and market research. Use the virtual tour to explore each space in detail!",
+  location: "We're located in a prime residential area with easy access to public transit, dining, and entertainment. Walk Score of 95 - everything you need is nearby!",
   pricing: "Our one-bedrooms start at $2,200/month and two-bedrooms at $2,800/month. These rates include premium amenities and are competitive with comparable properties in the area.",
   lease: "We offer 12-month leases with options for shorter terms. Our lease process is streamlined with digital applications and 24-hour approval for qualified applicants.",
   pets: "We're pet-friendly! We welcome cats and dogs with a $300 pet deposit and $35/month pet rent. Our rooftop includes a dedicated pet relief area.",
   parking: "Covered parking is available for $150/month. We also have guest parking and electric vehicle charging stations.",
-  default: "That's a great question! I can provide information about our amenities, location, pricing, lease terms, pet policy, and parking. What would you like to know more about?"
+  default: "That's a great question! I can provide information about our amenities, location, pricing, lease terms, pet policy, and parking. You can also explore our interactive 3D tour to see everything in detail!"
 };
 
 export default function VirtualTourDemo() {
@@ -144,7 +144,7 @@ export default function VirtualTourDemo() {
     } else if (input.includes('parking') || input.includes('car') || input.includes('garage')) {
       return AI_RESPONSES.parking;
     } else if (input.includes('tour') || input.includes('show')) {
-      return `I'd be happy to show you around! Click on any location to the left to explore. Currently showing: ${currentLocation.name}. Each location has unique features and market insights.`;
+      return `I'd be happy to guide you! Click on any location to the left to explore, and use the interactive 3D tour to walk through each space. Currently showing: ${currentLocation.name}. Each location has unique features and market insights.`;
     } else {
       return AI_RESPONSES.default;
     }
@@ -168,7 +168,7 @@ export default function VirtualTourDemo() {
       <div className="text-center">
         <h3 className="text-2xl font-bold mb-2">Virtual Property Tour Guide</h3>
         <p className="text-gray-600 mb-4">
-          Experience an AI-powered interactive tour with real-time insights and personalized guidance
+          Experience a real 3D virtual tour powered by XR3D with AI-guided insights and personalized recommendations
         </p>
       </div>
 
@@ -230,11 +230,15 @@ export default function VirtualTourDemo() {
               </ul>
             </div>
 
-            {/* Simulated 360° View */}
-            <div className="bg-gray-100 rounded-lg p-8 text-center">
-              <Camera className="h-12 w-12 mx-auto mb-2 text-gray-400" />
-              <p className="text-gray-500 text-sm">360° Virtual View</p>
-              <p className="text-gray-400 text-xs">Interactive tour simulation</p>
+            {/* Real 360° Virtual Tour */}
+            <div className="bg-gray-100 rounded-lg overflow-hidden">
+              <iframe
+                src="https://xr3d.com/tours/loughlin-residence/"
+                className="w-full h-64 border-0"
+                allow="accelerometer; gyroscope; xr-spatial-tracking; vr"
+                allowFullScreen
+                title={`Virtual Tour - ${currentLocation.name}`}
+              />
             </div>
           </CardContent>
         </Card>

@@ -181,3 +181,5 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - July 2, 2025: Enhanced AI showcases section with expanded overview, metrics, and comprehensive business impact analysis
 - July 2, 2025: Updated modal demo launcher to support all eight AI demonstrations with proper routing
 - July 2, 2025: Fixed green bounding box visibility issue on desktop webcams with improved canvas positioning and styling
+- July 2, 2025: Integrated real XR3D virtual tour (Loughlin Residence) into Virtual Property Tour Guide demo replacing simulated tour
+- July 2, 2025: Enhanced Virtual Tour Guide with actual 3D property experience via embedded iframe with VR/AR support
