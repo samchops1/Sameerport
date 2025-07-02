@@ -200,4 +200,6 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - July 2, 2025: Fixed code display issues with light backgrounds, proper text wrapping, and copy buttons for all code sections
 - July 2, 2025: Upgraded AI Tool Maker messaging to emphasize unlimited potential and high ROI (10,000% faster development, 90% cost reduction)
 - July 2, 2025: Removed "5 tool templates" reference and replaced with unlimited custom tool creation capabilities
+- July 2, 2025: Fixed JavaScript execution in AI Tool Maker preview using iframe with proper sandboxing for full functionality
+- July 2, 2025: Increased code display height to 600px and improved text wrapping to prevent cutoff issues
 - July 2, 2025: Portfolio now features 12 comprehensive AI demonstrations showcasing unlimited code generation capabilities

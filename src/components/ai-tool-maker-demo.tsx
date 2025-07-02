@@ -22,38 +22,6 @@ export default function AiToolMakerDemo() {
   const [generatedTool, setGeneratedTool] = useState<GeneratedTool | null>(null);
   const [activeTab, setActiveTab] = useState("preview");
 
-  // Function to format code for better readability
-  const formatCode = (code: string, language: string): string => {
-    // Basic code formatting to improve readability
-    let formatted = code;
-    
-    // Clean up extra whitespace and normalize line breaks
-    formatted = formatted.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    
-    // Add proper indentation for HTML
-    if (language === 'html') {
-      formatted = formatted.replace(/></g, '>\n<');
-      formatted = formatted.replace(/\n\s*\n/g, '\n');
-    }
-    
-    // Add proper spacing for CSS
-    if (language === 'css') {
-      formatted = formatted.replace(/}/g, '}\n');
-      formatted = formatted.replace(/{/g, ' {\n  ');
-      formatted = formatted.replace(/;/g, ';\n  ');
-      formatted = formatted.replace(/\n\s*\n/g, '\n');
-    }
-    
-    // Clean up JavaScript formatting
-    if (language === 'javascript') {
-      formatted = formatted.replace(/;/g, ';\n');
-      formatted = formatted.replace(/{/g, ' {\n  ');
-      formatted = formatted.replace(/}/g, '\n}');
-    }
-    
-    return formatted.trim();
-  };
-
   const generateToolMutation = useMutation({
     mutationFn: async (request: string): Promise<GeneratedTool> => {
       const response = await fetch("/api/generate-tool", {
@@ -84,14 +52,35 @@ export default function AiToolMakerDemo() {
   const renderPreview = () => {
     if (!generatedTool) return null;
 
+    // Create a complete HTML document with JavaScript execution
+    const fullDocument = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <style>
+            body { margin: 0; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+            ${generatedTool.css}
+          </style>
+        </head>
+        <body>
+          ${generatedTool.html}
+          <script>
+            ${generatedTool.js}
+          </script>
+        </body>
+      </html>
+    `;
+
     return (
       <div className="w-full">
-        <style dangerouslySetInnerHTML={{ __html: generatedTool.css }} />
-        <div 
-          dangerouslySetInnerHTML={{ __html: generatedTool.html }}
-          className="border rounded-lg p-4 bg-gray-50 min-h-[400px]"
+        <iframe
+          srcDoc={fullDocument}
+          className="w-full h-[500px] border rounded-lg bg-white"
+          sandbox="allow-scripts allow-same-origin"
+          title="Generated Tool Preview"
         />
-        <script dangerouslySetInnerHTML={{ __html: generatedTool.js }} />
       </div>
     );
   };
@@ -202,7 +191,7 @@ export default function AiToolMakerDemo() {
               </TabsContent>
               
               <TabsContent value="html" className="mt-6">
-                <div className="bg-slate-50 dark:bg-slate-800 border rounded-lg p-6 overflow-auto max-h-96">
+                <div className="bg-slate-50 dark:bg-slate-800 border rounded-lg p-6 overflow-auto max-h-[600px]">
                   <div className="flex items-center justify-between mb-4">
                     <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300">HTML Structure</h4>
                     <Button
@@ -215,14 +204,14 @@ export default function AiToolMakerDemo() {
                       Copy
                     </Button>
                   </div>
-                  <pre className="text-slate-800 dark:text-slate-200 text-sm whitespace-pre-wrap break-words font-mono leading-relaxed">
-                    <code>{formatCode(generatedTool.html, 'html')}</code>
+                  <pre className="text-slate-800 dark:text-slate-200 text-sm whitespace-pre-wrap break-all font-mono leading-relaxed overflow-x-auto">
+                    <code>{generatedTool.html}</code>
                   </pre>
                 </div>
               </TabsContent>
               
               <TabsContent value="css" className="mt-6">
-                <div className="bg-slate-50 dark:bg-slate-800 border rounded-lg p-6 overflow-auto max-h-96">
+                <div className="bg-slate-50 dark:bg-slate-800 border rounded-lg p-6 overflow-auto max-h-[600px]">
                   <div className="flex items-center justify-between mb-4">
                     <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300">CSS Styling</h4>
                     <Button
@@ -235,14 +224,14 @@ export default function AiToolMakerDemo() {
                       Copy
                     </Button>
                   </div>
-                  <pre className="text-slate-800 dark:text-slate-200 text-sm whitespace-pre-wrap break-words font-mono leading-relaxed">
-                    <code>{formatCode(generatedTool.css, 'css')}</code>
+                  <pre className="text-slate-800 dark:text-slate-200 text-sm whitespace-pre-wrap break-all font-mono leading-relaxed overflow-x-auto">
+                    <code>{generatedTool.css}</code>
                   </pre>
                 </div>
               </TabsContent>
               
               <TabsContent value="js" className="mt-6">
-                <div className="bg-slate-50 dark:bg-slate-800 border rounded-lg p-6 overflow-auto max-h-96">
+                <div className="bg-slate-50 dark:bg-slate-800 border rounded-lg p-6 overflow-auto max-h-[600px]">
                   <div className="flex items-center justify-between mb-4">
                     <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300">JavaScript Logic</h4>
                     <Button
@@ -255,8 +244,8 @@ export default function AiToolMakerDemo() {
                       Copy
                     </Button>
                   </div>
-                  <pre className="text-slate-800 dark:text-slate-200 text-sm whitespace-pre-wrap break-words font-mono leading-relaxed">
-                    <code>{formatCode(generatedTool.js, 'javascript')}</code>
+                  <pre className="text-slate-800 dark:text-slate-200 text-sm whitespace-pre-wrap break-all font-mono leading-relaxed overflow-x-auto">
+                    <code>{generatedTool.js}</code>
                   </pre>
                 </div>
               </TabsContent>
