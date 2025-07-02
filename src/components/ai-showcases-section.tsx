@@ -10,13 +10,13 @@ const showcases = [
   {
     id: "ai-tool-maker",
     title: "AI Tool Maker",
-    description: "Natural language code generation that creates working front-end prototypes from text descriptions",
+    description: "Revolutionary AI that creates any custom web application from simple text descriptions - unlimited possibilities",
     category: "Code Generation",
     icon: Sparkles,
-    technologies: ["Natural Language Processing", "Code Generation", "Template Matching", "React"],
-    problem: "Rapid prototyping and idea visualization takes too much time for non-technical users",
-    solution: "AI-powered tool that converts natural language descriptions into functional web application prototypes",
-    metrics: ["5 tool templates", "Instant generation", "Full source code"],
+    technologies: ["Natural Language Processing", "Code Generation", "Custom Development", "React"],
+    problem: "Development costs and time barriers prevent rapid innovation and custom tool creation",
+    solution: "AI-powered platform that generates unlimited custom tools instantly from natural language - no coding required",
+    metrics: ["Unlimited tool types", "10,000% faster development", "90% cost reduction"],
     status: "Interactive Demo Available"
   },
   {

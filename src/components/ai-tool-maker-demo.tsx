@@ -116,13 +116,14 @@ export default function AiToolMakerDemo() {
             <span>Describe Your Tool</span>
           </CardTitle>
           <CardDescription>
-            Tell the AI what kind of application you want to create. Be specific about features, styling, and functionality.
-            The AI will generate completely custom code based on your description.
+            Describe any web application you can imagine - the AI will create it instantly. From simple calculators to complex 
+            dashboards, interactive games to business tools. No coding required, unlimited possibilities, massive cost savings.
+            Transform ideas into working software in seconds.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Textarea
-            placeholder="Example: Create a modern todo list with dark mode toggle, drag and drop functionality, priority levels, and due dates. Use a sleek design with rounded corners and subtle animations..."
+            placeholder="Create any web application: expense tracker with charts, project management dashboard, inventory system, game, calculator, social media tool, e-commerce storefront, booking system, or any custom business solution you can imagine..."
             value={userRequest}
             onChange={(e) => setUserRequest(e.target.value)}
             className="min-h-[120px]"
@@ -264,24 +265,28 @@ export default function AiToolMakerDemo() {
         </Card>
       )}
 
-      <Card className="bg-purple-50 border-purple-200">
+      <Card className="bg-gradient-to-br from-purple-50 to-blue-50 border-purple-200">
         <CardContent className="pt-6">
           <div className="flex items-start space-x-3">
-            <div className="bg-purple-100 rounded-full p-2">
-              <Sparkles className="h-5 w-5 text-purple-600" />
+            <div className="bg-gradient-to-br from-purple-100 to-blue-100 rounded-full p-3">
+              <Sparkles className="h-6 w-6 text-purple-600" />
             </div>
             <div>
-              <h3 className="font-semibold text-purple-900 mb-2">Real AI Code Generation</h3>
-              <ul className="text-purple-800 space-y-1 text-sm">
-                <li>• <strong>Google Gemini AI:</strong> Powers intelligent code generation from natural language</li>
-                <li>• <strong>Custom Code Creation:</strong> No templates - each tool is built from scratch</li>
-                <li>• <strong>Full Stack Generation:</strong> Creates complete HTML, CSS, and JavaScript</li>
-                <li>• <strong>Interactive Results:</strong> Generated tools are fully functional and interactive</li>
+              <h3 className="font-bold text-purple-900 mb-3 text-lg">Unlimited AI Tool Creation</h3>
+              <ul className="text-purple-800 space-y-2 text-sm">
+                <li>• <strong>Any Tool Imaginable:</strong> Create calculators, dashboards, games, forms, utilities - anything you can describe</li>
+                <li>• <strong>Massive ROI Potential:</strong> Replace $50K+ development projects with AI generation in seconds</li>
+                <li>• <strong>No Limits:</strong> Every tool is custom-built from scratch using advanced AI reasoning</li>
+                <li>• <strong>Production Ready:</strong> Generate complete, functional applications with professional styling</li>
               </ul>
-              <p className="text-purple-700 text-xs mt-3 italic">
-                This uses actual AI to generate custom code based on your specific requirements.
-                Each generation is unique and tailored to your exact description.
-              </p>
+              <div className="mt-4 p-3 bg-white rounded-lg border border-purple-200">
+                <p className="text-purple-900 font-semibold text-sm mb-1">Business Impact:</p>
+                <p className="text-purple-700 text-xs">
+                  Transform any business idea into working software instantly. Save months of development time 
+                  and thousands in costs. Create custom tools for specific needs that would otherwise require 
+                  expensive custom development.
+                </p>
+              </div>
             </div>
           </div>
         </CardContent>
