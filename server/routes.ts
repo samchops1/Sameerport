@@ -5,6 +5,7 @@ import { insertChatMessageSchema, insertContactFormSchema } from "@shared/schema
 import { generateChatResponse } from "./services/gemini";
 import { sendContactFormEmail } from "./services/email";
 import { analyzePropertyImage, getAssetRecommendations } from "./services/vision";
+import { generateTool } from "./services/code-generation";
 import { analyzeCompliance } from "./services/compliance";
 import { createAvatarSession, getSessionStatus, sendAvatarMessage, closeAvatarSession, getKnowledgeBaseId, getAuthToken, createResumeKnowledgeBase } from "./services/akool";
 import { z } from "zod";
@@ -330,6 +331,22 @@ Location: Denver, Colorado, United States
     } catch (error) {
       console.error("Vision analysis failed:", error);
       res.status(500).json({ error: "Failed to analyze image: " + (error as Error).message });
+    }
+  });
+
+  // Generate tool with AI
+  app.post("/api/generate-tool", async (req, res) => {
+    try {
+      const { request } = req.body;
+      if (!request || typeof request !== 'string') {
+        return res.status(400).json({ error: "Request description is required" });
+      }
+
+      const generatedTool = await generateTool(request);
+      res.json(generatedTool);
+    } catch (error) {
+      console.error("Code generation error:", error);
+      res.status(500).json({ error: "Failed to generate tool" });
     }
   });
 
