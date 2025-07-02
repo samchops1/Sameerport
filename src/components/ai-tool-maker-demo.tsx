@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Textarea } from "./ui/textarea";
 import { Badge } from "./ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Code, Sparkles, Zap, FileCode, Eye, AlertCircle, Copy, ExternalLink, Maximize2, Rocket } from "lucide-react";
+import { Code, Sparkles, Zap, FileCode, Eye, AlertCircle, Copy, Maximize2, Rocket } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 
 interface GeneratedTool {
@@ -22,62 +22,7 @@ export default function AiToolMakerDemo() {
   const [generatedTool, setGeneratedTool] = useState<GeneratedTool | null>(null);
   const [activeTab, setActiveTab] = useState("preview");
   const [isPopoutOpen, setIsPopoutOpen] = useState(false);
-  const [newTabWindow, setNewTabWindow] = useState<Window | null>(null);
 
-  // Helper function to open tool in new tab
-  const openInNewTab = () => {
-    if (!generatedTool) return;
-    
-    const newWindow = window.open('', '_blank');
-    if (newWindow) {
-      const fullHtml = `
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>${generatedTool.name}</title>
-          <style>
-            body { 
-              margin: 0; 
-              padding: 20px; 
-              font-family: Arial, sans-serif; 
-              background: #f5f5f5;
-            }
-            .exit-btn {
-              position: fixed;
-              top: 20px;
-              right: 20px;
-              background: #ff4444;
-              color: white;
-              border: none;
-              padding: 10px 20px;
-              border-radius: 5px;
-              cursor: pointer;
-              z-index: 9999;
-              font-weight: bold;
-            }
-            .exit-btn:hover {
-              background: #cc3333;
-            }
-            ${generatedTool.css}
-          </style>
-        </head>
-        <body>
-          <button class="exit-btn" onclick="window.close()">✕ Exit</button>
-          ${generatedTool.html}
-          <script>
-            ${generatedTool.js}
-          </script>
-        </body>
-        </html>
-      `;
-      
-      newWindow.document.write(fullHtml);
-      newWindow.document.close();
-      setNewTabWindow(newWindow);
-    }
-  };
 
   // Helper function to open popout preview
   const openPopout = () => {
@@ -198,17 +143,7 @@ export default function AiToolMakerDemo() {
             overflow: 'auto'
           }}
         />
-        <div className="absolute top-2 right-2 opacity-75 hover:opacity-100 transition-opacity">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={openInNewTab}
-            className="bg-white/80 backdrop-blur-sm shadow-sm text-xs"
-          >
-            <ExternalLink className="h-3 w-3 mr-1" />
-            New Tab
-          </Button>
-        </div>
+
       </div>
     );
   };
@@ -308,15 +243,7 @@ export default function AiToolMakerDemo() {
                 <span className="font-semibold text-blue-900">Quick Actions</span>
               </div>
               <div className="flex items-center space-x-3">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={openInNewTab}
-                  className="flex items-center space-x-2 text-blue-700 border-blue-300 hover:bg-blue-50"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  <span>Open in New Tab</span>
-                </Button>
+
                 <Button
                   variant="outline"
                   size="sm"
