@@ -5,6 +5,7 @@ import { insertChatMessageSchema, insertContactFormSchema } from "@shared/schema
 import { generateChatResponse } from "./services/gemini";
 import { sendContactFormEmail } from "./services/email";
 import { analyzePropertyImage, getAssetRecommendations } from "./services/vision";
+import { analyzeCompliance } from "./services/compliance";
 import { createAvatarSession, getSessionStatus, sendAvatarMessage, closeAvatarSession, getKnowledgeBaseId, getAuthToken, createResumeKnowledgeBase } from "./services/akool";
 import { z } from "zod";
 
@@ -329,6 +330,22 @@ Location: Denver, Colorado, United States
     } catch (error) {
       console.error("Vision analysis failed:", error);
       res.status(500).json({ error: "Failed to analyze image: " + (error as Error).message });
+    }
+  });
+
+  // Analyze building compliance with AI
+  app.post("/api/compliance-check", async (req, res) => {
+    try {
+      const { description, area } = req.body;
+      if (!description || typeof description !== 'string') {
+        return res.status(400).json({ error: "Description is required" });
+      }
+
+      const result = await analyzeCompliance(description, area || 'unit');
+      res.json(result);
+    } catch (error) {
+      console.error("Compliance analysis error:", error);
+      res.status(500).json({ error: "Failed to analyze compliance" });
     }
   });
 

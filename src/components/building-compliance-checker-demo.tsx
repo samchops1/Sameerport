@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
-import { Shield, AlertTriangle, CheckCircle, Building, Home, Zap, Dumbbell, Waves } from "lucide-react";
+import { Shield, AlertTriangle, CheckCircle, Building, Home, Zap, Dumbbell, Waves, Loader2 } from "lucide-react";
 
 interface ComplianceRule {
   id: string;
@@ -20,6 +20,8 @@ interface ComplianceResult {
   severity?: 'High' | 'Medium' | 'Low';
   actions?: string[];
   category?: string;
+  confidence?: number;
+  reasoning?: string;
 }
 
 const COMPLIANCE_RULES: ComplianceRule[] = [
@@ -119,6 +121,7 @@ export default function BuildingComplianceCheckerDemo() {
   const [issueDescription, setIssueDescription] = useState('');
   const [selectedViolations, setSelectedViolations] = useState<string[]>([]);
   const [result, setResult] = useState<ComplianceResult | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const toggleViolation = (violationId: string) => {
     setSelectedViolations(prev => {
@@ -137,16 +140,50 @@ export default function BuildingComplianceCheckerDemo() {
     });
   };
 
-  const checkCompliance = () => {
+  const checkCompliance = async () => {
+    if (!issueDescription.trim()) {
+      alert('Please describe the potential issue before checking compliance.');
+      return;
+    }
+
+    setIsAnalyzing(true);
+    setResult(null);
+
+    try {
+      const response = await fetch('/api/compliance-check', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          description: issueDescription,
+          area: selectedArea
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to analyze compliance');
+      }
+
+      const analysisResult = await response.json();
+      setResult(analysisResult);
+    } catch (error) {
+      console.error('Compliance analysis error:', error);
+      // Fallback to rule-based analysis if AI fails
+      performRuleBasedAnalysis();
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const performRuleBasedAnalysis = () => {
     const description = issueDescription.toLowerCase();
     let detectedViolation: ComplianceRule | null = null;
 
-    // Check each compliance rule for a match
     for (const rule of COMPLIANCE_RULES) {
       const ruleKeywords = rule.keywords.map(kw => kw.toLowerCase());
       const negativeKeywords = rule.negativeKeywords.map(kw => kw.toLowerCase());
 
-      // Check if any positive keywords are present AND no negative keywords are present
       const isPositiveMatch = ruleKeywords.some(keyword => description.includes(keyword));
       const isNegativeMatch = negativeKeywords.some(keyword => description.includes(keyword));
 
@@ -190,7 +227,7 @@ export default function BuildingComplianceCheckerDemo() {
       <div className="text-center">
         <h3 className="text-2xl font-bold mb-2">AI-Powered Building Compliance Checker</h3>
         <p className="text-gray-600 mb-4">
-          Quickly identify potential safety and building code violations using AI analysis
+          Real AI analysis using Google Gemini to identify potential safety violations, assess severity, and provide expert recommendations
         </p>
       </div>
 
@@ -250,9 +287,18 @@ export default function BuildingComplianceCheckerDemo() {
               </div>
             </div>
 
-            <Button onClick={checkCompliance} className="w-full">
-              <Shield className="h-4 w-4 mr-2" />
-              Check Compliance
+            <Button onClick={checkCompliance} className="w-full" disabled={isAnalyzing}>
+              {isAnalyzing ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Analyzing with AI...
+                </>
+              ) : (
+                <>
+                  <Shield className="h-4 w-4 mr-2" />
+                  Check Compliance
+                </>
+              )}
             </Button>
           </CardContent>
         </Card>
@@ -309,6 +355,22 @@ export default function BuildingComplianceCheckerDemo() {
                         {result.severity}
                       </Badge>
                     </div>
+
+                    {/* AI Analysis Reasoning */}
+                    {result.reasoning && (
+                      <div className="bg-gray-50 border-l-4 border-gray-400 p-4 rounded">
+                        <h4 className="font-semibold text-gray-800 mb-2">AI Analysis:</h4>
+                        <p className="text-gray-700 text-sm">{result.reasoning}</p>
+                        {result.confidence && (
+                          <div className="mt-3 flex items-center gap-2">
+                            <span className="text-sm text-gray-600">Confidence:</span>
+                            <Badge variant="outline" className="text-xs">
+                              {result.confidence}%
+                            </Badge>
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     {/* AI Recommended Actions */}
                     <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
