@@ -18,6 +18,13 @@ export default function Navigation() {
   }, []);
 
   const scrollToSection = (sectionId: string) => {
+    // If we're not on the home page, navigate to home first
+    if (location !== "/") {
+      window.location.href = `/#${sectionId}`;
+      setIsOpen(false);
+      return;
+    }
+    
     const element = document.getElementById(sectionId);
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });
@@ -73,7 +80,6 @@ export default function Navigation() {
                   key={`nav-${index}`}
                   onClick={() => scrollToSection(item.id)}
                   className="text-gray-800 hover:text-blue-600 transition-colors font-medium"
-                  disabled={location !== "/"}
                 >
                   {item.label}
                 </button>
@@ -115,7 +121,6 @@ export default function Navigation() {
                     key={`mobile-nav-${index}`}
                     onClick={() => scrollToSection(item.id)}
                     className="block w-full text-left px-3 py-2 text-gray-800 hover:text-blue-600 hover:bg-gray-50 rounded-md transition-colors"
-                    disabled={location !== "/"}
                   >
                     {item.label}
                   </button>

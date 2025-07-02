@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Navigation from "../components/navigation";
 import HeroSection from "../components/hero-section";
 import Timeline from "../components/timeline";
@@ -12,17 +12,43 @@ import { contactInfo } from "../lib/resume-data";
 import { Mail, Phone, Linkedin } from "lucide-react";
 
 export default function Home() {
+  useEffect(() => {
+    // Handle URL fragments when page loads
+    const hash = window.location.hash.slice(1); // Remove the # symbol
+    if (hash) {
+      setTimeout(() => {
+        const element = document.getElementById(hash);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 100); // Small delay to ensure elements are rendered
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-white">
       <Navigation />
-      <HeroSection />
-      <Timeline />
-      <SkillsSection />
-
-      <AiChatSection />
-      <LiveAvatarSection />
-      <LinkedInSection />
-      <ContactSection />
+      <div id="home">
+        <HeroSection />
+      </div>
+      <div id="timeline">
+        <Timeline />
+      </div>
+      <div id="skills">
+        <SkillsSection />
+      </div>
+      <div id="ai-chat">
+        <AiChatSection />
+      </div>
+      <div id="live-avatar">
+        <LiveAvatarSection />
+      </div>
+      <div id="linkedin">
+        <LinkedInSection />
+      </div>
+      <div id="contact">
+        <ContactSection />
+      </div>
       
       {/* Footer */}
       <footer className="bg-gray-800 text-white py-12">
