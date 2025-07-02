@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Textarea } from "./ui/textarea";
 import { Badge } from "./ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Code, Sparkles, Zap, FileCode, Eye, AlertCircle } from "lucide-react";
+import { Code, Sparkles, Zap, FileCode, Eye, AlertCircle, Copy } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 
 interface GeneratedTool {
@@ -15,10 +15,44 @@ interface GeneratedTool {
   js: string;
 }
 
+
+
 export default function AiToolMakerDemo() {
   const [userRequest, setUserRequest] = useState("");
   const [generatedTool, setGeneratedTool] = useState<GeneratedTool | null>(null);
   const [activeTab, setActiveTab] = useState("preview");
+
+  // Function to format code for better readability
+  const formatCode = (code: string, language: string): string => {
+    // Basic code formatting to improve readability
+    let formatted = code;
+    
+    // Clean up extra whitespace and normalize line breaks
+    formatted = formatted.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    
+    // Add proper indentation for HTML
+    if (language === 'html') {
+      formatted = formatted.replace(/></g, '>\n<');
+      formatted = formatted.replace(/\n\s*\n/g, '\n');
+    }
+    
+    // Add proper spacing for CSS
+    if (language === 'css') {
+      formatted = formatted.replace(/}/g, '}\n');
+      formatted = formatted.replace(/{/g, ' {\n  ');
+      formatted = formatted.replace(/;/g, ';\n  ');
+      formatted = formatted.replace(/\n\s*\n/g, '\n');
+    }
+    
+    // Clean up JavaScript formatting
+    if (language === 'javascript') {
+      formatted = formatted.replace(/;/g, ';\n');
+      formatted = formatted.replace(/{/g, ' {\n  ');
+      formatted = formatted.replace(/}/g, '\n}');
+    }
+    
+    return formatted.trim();
+  };
 
   const generateToolMutation = useMutation({
     mutationFn: async (request: string): Promise<GeneratedTool> => {
@@ -98,16 +132,17 @@ export default function AiToolMakerDemo() {
             <Button 
               onClick={handleGenerate}
               disabled={generateToolMutation.isPending || !userRequest.trim()}
-              className="flex items-center space-x-2"
+              className="flex items-center space-x-2 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:transform-none disabled:hover:shadow-lg"
+              size="lg"
             >
               {generateToolMutation.isPending ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
                   <span>Generating with AI...</span>
                 </>
               ) : (
                 <>
-                  <Zap className="h-4 w-4" />
+                  <Zap className="h-5 w-5" />
                   <span>Generate with AI</span>
                 </>
               )}
@@ -166,25 +201,61 @@ export default function AiToolMakerDemo() {
               </TabsContent>
               
               <TabsContent value="html" className="mt-6">
-                <div className="bg-gray-900 rounded-lg p-4 overflow-x-auto max-h-96">
-                  <pre className="text-green-400 text-sm">
-                    <code>{generatedTool.html}</code>
+                <div className="bg-slate-50 dark:bg-slate-800 border rounded-lg p-6 overflow-auto max-h-96">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300">HTML Structure</h4>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigator.clipboard.writeText(generatedTool.html)}
+                      className="text-xs"
+                    >
+                      <Copy className="h-3 w-3 mr-1" />
+                      Copy
+                    </Button>
+                  </div>
+                  <pre className="text-slate-800 dark:text-slate-200 text-sm whitespace-pre-wrap break-words font-mono leading-relaxed">
+                    <code>{formatCode(generatedTool.html, 'html')}</code>
                   </pre>
                 </div>
               </TabsContent>
               
               <TabsContent value="css" className="mt-6">
-                <div className="bg-gray-900 rounded-lg p-4 overflow-x-auto max-h-96">
-                  <pre className="text-blue-400 text-sm">
-                    <code>{generatedTool.css}</code>
+                <div className="bg-slate-50 dark:bg-slate-800 border rounded-lg p-6 overflow-auto max-h-96">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300">CSS Styling</h4>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigator.clipboard.writeText(generatedTool.css)}
+                      className="text-xs"
+                    >
+                      <Copy className="h-3 w-3 mr-1" />
+                      Copy
+                    </Button>
+                  </div>
+                  <pre className="text-slate-800 dark:text-slate-200 text-sm whitespace-pre-wrap break-words font-mono leading-relaxed">
+                    <code>{formatCode(generatedTool.css, 'css')}</code>
                   </pre>
                 </div>
               </TabsContent>
               
               <TabsContent value="js" className="mt-6">
-                <div className="bg-gray-900 rounded-lg p-4 overflow-x-auto max-h-96">
-                  <pre className="text-yellow-400 text-sm">
-                    <code>{generatedTool.js}</code>
+                <div className="bg-slate-50 dark:bg-slate-800 border rounded-lg p-6 overflow-auto max-h-96">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300">JavaScript Logic</h4>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigator.clipboard.writeText(generatedTool.js)}
+                      className="text-xs"
+                    >
+                      <Copy className="h-3 w-3 mr-1" />
+                      Copy
+                    </Button>
+                  </div>
+                  <pre className="text-slate-800 dark:text-slate-200 text-sm whitespace-pre-wrap break-words font-mono leading-relaxed">
+                    <code>{formatCode(generatedTool.js, 'javascript')}</code>
                   </pre>
                 </div>
               </TabsContent>
