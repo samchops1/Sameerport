@@ -203,3 +203,8 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - July 2, 2025: Fixed JavaScript execution in AI Tool Maker preview using iframe with proper sandboxing for full functionality
 - July 2, 2025: Increased code display height to 600px and improved text wrapping to prevent cutoff issues
 - July 2, 2025: Portfolio now features 12 comprehensive AI demonstrations showcasing unlimited code generation capabilities
+- July 2, 2025: Enhanced AI Tool Maker with "Open in New Tab" functionality including exit button for full application experience
+- July 2, 2025: Added popout preview window option for expanded tool testing and better user experience
+- July 2, 2025: Improved iframe preview with responsive scaling, resize handles, and better sandbox permissions
+- July 2, 2025: Fixed JavaScript tab accessibility issue - all code sections (HTML, CSS, JS) now properly accessible
+- July 2, 2025: Added action buttons for quick access to new tab and popout functionality directly from preview interface

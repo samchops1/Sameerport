@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Textarea } from "./ui/textarea";
 import { Badge } from "./ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Code, Sparkles, Zap, FileCode, Eye, AlertCircle, Copy } from "lucide-react";
+import { Code, Sparkles, Zap, FileCode, Eye, AlertCircle, Copy, ExternalLink, Maximize2, Rocket } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 
 interface GeneratedTool {
@@ -21,6 +21,105 @@ export default function AiToolMakerDemo() {
   const [userRequest, setUserRequest] = useState("");
   const [generatedTool, setGeneratedTool] = useState<GeneratedTool | null>(null);
   const [activeTab, setActiveTab] = useState("preview");
+  const [isPopoutOpen, setIsPopoutOpen] = useState(false);
+  const [newTabWindow, setNewTabWindow] = useState<Window | null>(null);
+
+  // Helper function to open tool in new tab
+  const openInNewTab = () => {
+    if (!generatedTool) return;
+    
+    const newWindow = window.open('', '_blank');
+    if (newWindow) {
+      const fullHtml = `
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>${generatedTool.name}</title>
+          <style>
+            body { 
+              margin: 0; 
+              padding: 20px; 
+              font-family: Arial, sans-serif; 
+              background: #f5f5f5;
+            }
+            .exit-btn {
+              position: fixed;
+              top: 20px;
+              right: 20px;
+              background: #ff4444;
+              color: white;
+              border: none;
+              padding: 10px 20px;
+              border-radius: 5px;
+              cursor: pointer;
+              z-index: 9999;
+              font-weight: bold;
+            }
+            .exit-btn:hover {
+              background: #cc3333;
+            }
+            ${generatedTool.css}
+          </style>
+        </head>
+        <body>
+          <button class="exit-btn" onclick="window.close()">✕ Exit</button>
+          ${generatedTool.html}
+          <script>
+            ${generatedTool.js}
+          </script>
+        </body>
+        </html>
+      `;
+      
+      newWindow.document.write(fullHtml);
+      newWindow.document.close();
+      setNewTabWindow(newWindow);
+    }
+  };
+
+  // Helper function to open popout preview
+  const openPopout = () => {
+    if (!generatedTool) return;
+    
+    const popoutWindow = window.open('', 'popout', 'width=800,height=600,scrollbars=yes,resizable=yes');
+    if (popoutWindow) {
+      const fullHtml = `
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>${generatedTool.name} - Preview</title>
+          <style>
+            body { 
+              margin: 0; 
+              padding: 0; 
+              font-family: Arial, sans-serif;
+              overflow: auto;
+            }
+            ${generatedTool.css}
+          </style>
+        </head>
+        <body>
+          ${generatedTool.html}
+          <script>
+            ${generatedTool.js}
+          </script>
+        </body>
+        </html>
+      `;
+      
+      popoutWindow.document.write(fullHtml);
+      popoutWindow.document.close();
+      setIsPopoutOpen(true);
+      
+      popoutWindow.addEventListener('beforeunload', () => {
+        setIsPopoutOpen(false);
+      });
+    }
+  };
 
   const generateToolMutation = useMutation({
     mutationFn: async (request: string): Promise<GeneratedTool> => {
@@ -74,13 +173,42 @@ export default function AiToolMakerDemo() {
     `;
 
     return (
-      <div className="w-full">
+      <div className="w-full relative">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-sm font-medium text-gray-700">Live Preview</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={openPopout}
+            className="flex items-center space-x-2 text-xs"
+            disabled={isPopoutOpen}
+          >
+            <Maximize2 className="h-3 w-3" />
+            <span>Expand</span>
+          </Button>
+        </div>
         <iframe
           srcDoc={fullDocument}
-          className="w-full h-[500px] border rounded-lg bg-white"
-          sandbox="allow-scripts allow-same-origin"
+          className="w-full h-[500px] border rounded-lg bg-white resize-y min-h-[300px] max-h-[800px]"
+          sandbox="allow-scripts allow-same-origin allow-forms"
           title="Generated Tool Preview"
+          style={{ 
+            transform: 'scale(1)', 
+            transformOrigin: 'top left',
+            overflow: 'auto'
+          }}
         />
+        <div className="absolute top-2 right-2 opacity-75 hover:opacity-100 transition-opacity">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={openInNewTab}
+            className="bg-white/80 backdrop-blur-sm shadow-sm text-xs"
+          >
+            <ExternalLink className="h-3 w-3 mr-1" />
+            New Tab
+          </Button>
+        </div>
       </div>
     );
   };
@@ -173,6 +301,35 @@ export default function AiToolMakerDemo() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {/* Action Buttons */}
+            <div className="flex items-center justify-between mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
+              <div className="flex items-center space-x-2">
+                <Rocket className="h-5 w-5 text-blue-600" />
+                <span className="font-semibold text-blue-900">Quick Actions</span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={openInNewTab}
+                  className="flex items-center space-x-2 text-blue-700 border-blue-300 hover:bg-blue-50"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  <span>Open in New Tab</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={openPopout}
+                  className="flex items-center space-x-2 text-purple-700 border-purple-300 hover:bg-purple-50"
+                  disabled={isPopoutOpen}
+                >
+                  <Maximize2 className="h-4 w-4" />
+                  <span>{isPopoutOpen ? "Popout Open" : "Popout Preview"}</span>
+                </Button>
+              </div>
+            </div>
+
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="preview" className="flex items-center space-x-2">
