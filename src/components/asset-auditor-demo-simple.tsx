@@ -232,15 +232,20 @@ export default function AssetAuditorDemo() {
       try {
         let predictions: DetectedObject[] = [];
 
-        // FORCE simulated detection for testing canvas drawing  
-        console.log('🎮 FORCING simulated detection for debugging');
-        predictions = generateSimulatedDetections();
-        console.log('🎮 Generated predictions:', predictions);
-        
-        // Also try real model for comparison
+        // Use real TensorFlow.js detection
         if (model && window.tf) {
-          const realPredictions = await model.detect(video);
-          console.log('🤖 Real TensorFlow.js predictions (not used):', realPredictions);
+          console.log('🤖 Using TensorFlow.js real detection');
+          predictions = await model.detect(video);
+          console.log('🤖 Real predictions:', predictions);
+          
+          // Only use simulated if no real predictions
+          if (!predictions || predictions.length === 0) {
+            console.log('🎮 No real predictions, using simulated fallback');
+            predictions = generateSimulatedDetections();
+          }
+        } else {
+          console.log('🎮 Model not loaded, using simulated detection');
+          predictions = generateSimulatedDetections();
         }
 
         // Draw predictions directly on canvas
