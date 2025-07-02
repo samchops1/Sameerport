@@ -17,6 +17,7 @@ export default defineConfig({
     outDir: path.resolve(__dirname, "dist/public"),
     emptyOutDir: true,
     rollupOptions: {
+      input: path.resolve(__dirname, "src/index.html"),
       output: {
         manualChunks: {
           vendor: ["react", "react-dom"],
