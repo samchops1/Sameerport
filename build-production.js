@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 
 import { execSync } from 'child_process';
 import fs from 'fs';
@@ -14,9 +13,9 @@ try {
   
   // Build frontend with timeout protection
   console.log('📦 Building frontend...');
-  execSync('timeout 120s npx vite build', { 
+  execSync('npx vite build --force', { 
     stdio: 'inherit',
-    timeout: 120000 
+    timeout: 180000 
   });
   
   // Build backend
