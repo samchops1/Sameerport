@@ -12,6 +12,8 @@ import EnergyOptimizerDemo from "./energy-optimizer-demo";
 import VirtualTourDemo from "./virtual-tour-demo";
 import MaintenanceRouterDemo from "./maintenance-router-demo";
 import CommunityEventRecommenderDemo from "./community-event-recommender-demo";
+import LeaseRenewalModelerDemo from "./lease-renewal-modeler-demo";
+import BuildingComplianceCheckerDemo from "./building-compliance-checker-demo";
 
 interface AiDemoLauncherProps {
   demoId: string;
@@ -50,6 +52,10 @@ export default function AiDemoLauncher({
         return <MaintenanceRouterDemo />;
       case "community-event-recommender":
         return <CommunityEventRecommenderDemo />;
+      case "lease-renewal-modeler":
+        return <LeaseRenewalModelerDemo />;
+      case "building-compliance-checker":
+        return <BuildingComplianceCheckerDemo />;
       default:
         return (
           <div className="text-center py-8">

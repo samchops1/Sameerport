@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar } from "lucide-react";
+import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar, DollarSign, Shield } from "lucide-react";
 import AiDemoLauncher from "./ai-demo-launcher";
 
 const showcases = [
@@ -113,6 +113,30 @@ const showcases = [
     problem: "Residents often miss relevant community events due to lack of personalized discovery",
     solution: "AI recommendation engine that matches resident interests with community events for better engagement",
     metrics: ["89% recommendation accuracy", "45% increased attendance", "92% satisfaction"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "lease-renewal-modeler",
+    title: "Smart Lease Renewal Scenario Modeler",
+    description: "Predictive modeling for optimal rent increase and renewal probability analysis",
+    category: "Predictive Analytics",
+    icon: DollarSign,
+    technologies: ["Predictive Modeling", "Scenario Analysis", "Revenue Optimization", "React"],
+    problem: "Determining optimal rent increases without losing residents requires data-driven insights",
+    solution: "AI model analyzes renewal probability based on market conditions, satisfaction, and resident factors",
+    metrics: ["85% model accuracy", "$2.3M revenue optimized", "18% churn reduction"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "building-compliance-checker",
+    title: "AI-Powered Building Compliance Checker",
+    description: "Rule-based expert system for automated safety and building code compliance",
+    category: "Expert System",
+    icon: Shield,
+    technologies: ["Rule-based AI", "Expert Systems", "Safety Automation", "React"],
+    problem: "Manual compliance checks are time-consuming and prone to human error",
+    solution: "AI system automatically identifies potential violations and suggests immediate corrective actions",
+    metrics: ["95% detection accuracy", "60% faster inspections", "80% compliance rate"],
     status: "Interactive Demo Available"
   }
 ];

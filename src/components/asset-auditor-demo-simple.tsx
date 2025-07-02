@@ -329,7 +329,7 @@ export default function AssetAuditorDemo() {
       } catch (error) {
         console.error('Detection error:', error);
         // Fallback to simulated detection
-        const predictions = generateSimulatedDetections();
+        const predictions = generateSimulatedAssets();
         drawPredictions(predictions);
         setDetectedAssets(predictions.map(pred => ({
           name: mapClassToAsset(pred.class),

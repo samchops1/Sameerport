@@ -187,3 +187,6 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - July 2, 2025: Implemented checkbox-based interest selection system matching user's detailed specification
 - July 2, 2025: Added event matching algorithm with tag-based scoring and top 5 recommendations display
 - July 2, 2025: Expanded AI portfolio to 9 total interactive demonstrations covering comprehensive multifamily use cases
+- July 2, 2025: Added Smart Lease Renewal Scenario Modeler (10th showcase) with predictive analytics for optimal rent increase recommendations  
+- July 2, 2025: Implemented AI-Powered Building Compliance Checker (11th showcase) with rule-based expert system for safety violation detection
+- July 2, 2025: Portfolio now features 11 comprehensive AI demonstrations covering complete multifamily property management lifecycle
