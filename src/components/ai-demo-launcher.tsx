@@ -14,6 +14,7 @@ import MaintenanceRouterDemo from "./maintenance-router-demo";
 import CommunityEventRecommenderDemo from "./community-event-recommender-demo";
 import LeaseRenewalModelerDemo from "./lease-renewal-modeler-demo";
 import BuildingComplianceCheckerDemo from "./building-compliance-checker-demo";
+import AiToolMakerDemo from "./ai-tool-maker-demo";
 
 interface AiDemoLauncherProps {
   demoId: string;
@@ -56,6 +57,8 @@ export default function AiDemoLauncher({
         return <LeaseRenewalModelerDemo />;
       case "building-compliance-checker":
         return <BuildingComplianceCheckerDemo />;
+      case "ai-tool-maker":
+        return <AiToolMakerDemo />;
       default:
         return (
           <div className="text-center py-8">

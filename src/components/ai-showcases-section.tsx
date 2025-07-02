@@ -3,10 +3,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar, DollarSign, Shield } from "lucide-react";
+import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar, DollarSign, Shield, Sparkles } from "lucide-react";
 import AiDemoLauncher from "./ai-demo-launcher";
 
 const showcases = [
+  {
+    id: "ai-tool-maker",
+    title: "AI Tool Maker",
+    description: "Natural language code generation that creates working front-end prototypes from text descriptions",
+    category: "Code Generation",
+    icon: Sparkles,
+    technologies: ["Natural Language Processing", "Code Generation", "Template Matching", "React"],
+    problem: "Rapid prototyping and idea visualization takes too much time for non-technical users",
+    solution: "AI-powered tool that converts natural language descriptions into functional web application prototypes",
+    metrics: ["5 tool templates", "Instant generation", "Full source code"],
+    status: "Interactive Demo Available"
+  },
   {
     id: "asset-auditor",
     title: "Intelligent Asset Auditor",

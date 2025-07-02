@@ -1,0 +1,784 @@
+That's an ambitious and very creative idea\! An "AI Tool Maker" that simulates building a front-end demo based on a user's request is a compelling way to showcase AI's potential in development, even without full backend functionality. It taps into the magic of instant creation and gives a glimpse into a future where AI assists heavily in rapid prototyping.
+
+Here's how we can outline this "AI Tool Maker" demo:
+
+-----
+
+## AI Tool Maker: Instant Front-End Prototyper
+
+-----
+
+**AI Concept:** **Natural Language Understanding (NLU) / Rule-Based Code Generation (Simulated)**. This AI takes a user's natural language request, interprets key elements (e.g., "chat app," "dashboard," "calculator"), and uses pre-defined templates and rules to generate a basic, non-functional front-end HTML/CSS/JavaScript structure. It simulates the outcome of more complex code generation models.
+
+**The Problem It Solves (Simulated):** The initial hurdle in many software projects is rapidly prototyping ideas to visualize concepts, gather feedback, or simply get a head start on development. Manually coding even a basic front page takes time. This AI offers a glimpse into a future where developers and non-developers alike can **instantly generate visual prototypes** from a text description, accelerating the ideation and design phase.
+
+**Why it's Unique & High Impact:** This project is highly meta – it's an AI *about* building with AI. It directly addresses the evolving relationship between humans and AI in creative and technical fields. It's unique because it presents a *simulated* version of a highly complex task (AI-driven code generation) in a digestible, demo-friendly way. It shows foresight into future development workflows.
+
+**User Story(ies):**
+
+  * As a non-technical entrepreneur, I want to describe a simple app idea and get a basic visual prototype instantly, so I can share it with potential investors or collaborators.
+  * As a developer, I want to quickly scaffold the front-end for common UI patterns (like a chat interface or a dashboard) using a natural language prompt, saving me initial setup time.
+  * As a curious user, I want to experiment with AI's ability to interpret my ideas and see them visually manifested in code.
+
+**Core AI Functionality:**
+
+  * **Input:** A free-form text description from the user (e.g., "build me a simple chat application with a message input and a display area," or "create a personal finance dashboard with charts and a balance summary").
+  * **Processing:**
+    1.  **Intent Recognition (Rule-Based):** The **JavaScript** engine will analyze the input text for **keywords** that map to predefined "tool types" or "UI components" (e.g., "chat," "dashboard," "calculator," "to-do list," "form," "game").
+    2.  **Component Selection:** Based on the recognized intent, the AI selects a corresponding **pre-built HTML/CSS/JS template** for that tool type.
+    3.  **Parameter Extraction (Simulated):** For a slightly more advanced demo, you could have a few very simple parameters like "dark mode" or "responsive," where the AI could pick a slightly different template or add a class. This would be hardcoded logic.
+    4.  **Content Placeholder Generation:** The AI (again, via the template) populates the demo with placeholder text and generic UI elements.
+  * **Output:**
+      * A **visual preview** (rendered HTML/CSS) of the generated front-page demo.
+      * The **raw HTML, CSS, and (empty) JavaScript code** for the generated demo, displayed in separate code blocks.
+      * A **disclaimer** stating that this is a simulated demo, and the generated code is a non-functional front-end prototype.
+
+**Simulated Data (Templates):**
+The core "AI" data will be pre-defined HTML, CSS, and JS snippets for different common "tool" front-ends. These are essentially templates that your JavaScript selects and displays.
+
+**`toolTemplates.js`**
+
+```javascript
+const TOOL_TEMPLATES = {
+    "chat_app": {
+        name: "Chat Application",
+        keywords: ["chat", "messenger", "talk", "conversation"],
+        html: `
+<div class="chat-container">
+    <div class="chat-header">
+        <h2>AI Chat Demo</h2>
+        <span class="status-indicator online">Online</span>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="message received">Hello! How can I help you today?</div>
+        <div class="message sent">I'm testing an AI chat app prototype.</div>
+        <div class="message received">Looks like a good start! What features do you envision?</div>
+    </div>
+    <div class="chat-input-area">
+        <input type="text" placeholder="Type your message..." class="message-input">
+        <button class="send-button">Send</button>
+    </div>
+</div>`,
+        css: `
+.chat-container {
+    width: 100%;
+    max-width: 400px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 500px;
+}
+.chat-header {
+    background-color: #007bff;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1em;
+}
+.status-indicator {
+    font-size: 0.8em;
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+.status-indicator.online { background-color: #28a745; }
+.chat-messages {
+    flex-grow: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background-color: #f0f2f5;
+}
+.message {
+    padding: 8px 12px;
+    border-radius: 15px;
+    margin-bottom: 10px;
+    max-width: 80%;
+    line-height: 1.4;
+}
+.message.received {
+    background-color: #e2e6ea;
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+}
+.message.sent {
+    background-color: #007bff;
+    color: white;
+    align-self: flex-end;
+    margin-left: auto;
+    border-bottom-right-radius: 2px;
+}
+.chat-input-area {
+    display: flex;
+    padding: 15px;
+    border-top: 1px solid #e0e0e0;
+}
+.message-input {
+    flex-grow: 1;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    font-size: 1em;
+    margin-right: 10px;
+}
+.send-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.2s;
+}
+.send-button:hover { background-color: #0056b3; }
+`,
+        js: `
+// JavaScript for Chat App Demo (non-functional for demo purposes)
+document.addEventListener('DOMContentLoaded', () => {
+    const messageInput = document.querySelector('.message-input');
+    const sendButton = document.querySelector('.send-button');
+    const chatMessages = document.getElementById('chatMessages');
+
+    sendButton.addEventListener('click', () => {
+        // This is a demo. In a real app, this would send to a server.
+        const messageText = messageInput.value.trim();
+        if (messageText) {
+            const newMessage = document.createElement('div');
+            newMessage.className = 'message sent';
+            newMessage.textContent = messageText;
+            chatMessages.appendChild(newMessage);
+            messageInput.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight; // Scroll to bottom
+
+            // Simulate a very basic AI response
+            setTimeout(() => {
+                const aiResponse = document.createElement('div');
+                aiResponse.className = 'message received';
+                aiResponse.textContent = "Thank you for your message! This is a demo response.";
+                chatMessages.appendChild(aiResponse);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000);
+        }
+    });
+
+    messageInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            sendButton.click();
+        }
+    });
+});
+`
+    },
+    "todo_list": {
+        name: "To-Do List",
+        keywords: ["todo", "task", "list", "organizer"],
+        html: `
+<div class="todo-container">
+    <h2>My To-Do List</h2>
+    <div class="todo-input-area">
+        <input type="text" placeholder="Add a new task..." class="task-input">
+        <button class="add-task-button">Add Task</button>
+    </div>
+    <ul class="task-list" id="taskList">
+        <li class="task-item">
+            <input type="checkbox"> Buy groceries
+            <button class="delete-task-button">X</button>
+        </li>
+        <li class="task-item completed">
+            <input type="checkbox" checked> Finish AI project
+            <button class="delete-task-button">X</button>
+        </li>
+        <li class="task-item">
+            <input type="checkbox"> Call plumber
+            <button class="delete-task-button">X</button>
+        </li>
+    </ul>
+</div>`,
+        css: `
+.todo-container {
+    width: 100%;
+    max-width: 450px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    padding: 25px;
+}
+.todo-container h2 {
+    text-align: center;
+    color: #34495e;
+    margin-bottom: 25px;
+}
+.todo-input-area {
+    display: flex;
+    margin-bottom: 25px;
+}
+.task-input {
+    flex-grow: 1;
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1em;
+    margin-right: 10px;
+}
+.add-task-button {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.2s;
+}
+.add-task-button:hover { background-color: #218838; }
+.task-list {
+    list-style: none;
+    padding: 0;
+}
+.task-item {
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1em;
+    transition: all 0.3s ease;
+}
+.task-item input[type="checkbox"] {
+    margin-right: 15px;
+    transform: scale(1.3);
+    cursor: pointer;
+}
+.task-item.completed {
+    background-color: #e9f7ef;
+    color: #6c757d;
+    text-decoration: line-through;
+    opacity: 0.7;
+}
+.delete-task-button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    font-size: 0.8em;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+.delete-task-button:hover { background-color: #c82333; }
+`,
+        js: `
+// JavaScript for To-Do List Demo (non-functional for demo purposes)
+document.addEventListener('DOMContentLoaded', () => {
+    const taskInput = document.querySelector('.task-input');
+    const addTaskButton = document.querySelector('.add-task-button');
+    const taskList = document.getElementById('taskList');
+
+    addTaskButton.addEventListener('click', () => {
+        const taskText = taskInput.value.trim();
+        if (taskText) {
+            const li = document.createElement('li');
+            li.className = 'task-item';
+            li.innerHTML = \`
+                <input type="checkbox"> \${taskText}
+                <button class="delete-task-button">X</button>
+            \`;
+            taskList.appendChild(li);
+            taskInput.value = '';
+
+            // Add event listeners for the newly created elements
+            li.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    li.classList.add('completed');
+                } else {
+                    li.classList.remove('completed');
+                }
+            });
+
+            li.querySelector('.delete-task-button').addEventListener('click', () => {
+                taskList.removeChild(li);
+            });
+        }
+    });
+
+    taskInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            addTaskButton.click();
+        }
+    });
+
+    // Add initial event listeners for pre-existing items
+    document.querySelectorAll('.task-item input[type="checkbox"]').forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                e.target.closest('.task-item').classList.add('completed');
+            } else {
+                e.target.closest('.task-item').classList.remove('completed');
+            }
+        });
+    });
+
+    document.querySelectorAll('.task-item .delete-task-button').forEach(button => {
+        button.addEventListener('click', (e) => {
+            e.target.closest('.task-item').remove();
+        });
+    });
+});
+`
+    },
+    // Add more templates for different tool types here
+    "calculator": {
+        name: "Basic Calculator",
+        keywords: ["calculator", "math", "calculate", "numbers"],
+        html: `
+<div class="calculator-container">
+    <div class="calculator-display">0</div>
+    <div class="calculator-buttons">
+        <button class="btn light-grey">AC</button>
+        <button class="btn light-grey">+/-</button>
+        <button class="btn light-grey">%</button>
+        <button class="btn orange">/</button>
+        <button class="btn">7</button>
+        <button class="btn">8</button>
+        <button class="btn">9</button>
+        <button class="btn orange">x</button>
+        <button class="btn">4</button>
+        <button class="btn">5</button>
+        <button class="btn">6</button>
+        <button class="btn orange">-</button>
+        <button class="btn">1</button>
+        <button class="btn">2</button>
+        <button class="btn">3</button>
+        <button class="btn orange">+</button>
+        <button class="btn zero">0</button>
+        <button class="btn">.</button>
+        <button class="btn orange">=</button>
+    </div>
+</div>`,
+        css: `
+.calculator-container {
+    width: 100%;
+    max-width: 280px;
+    background-color: #000;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    overflow: hidden;
+    padding: 10px;
+}
+.calculator-display {
+    color: white;
+    font-size: 3.5em;
+    padding: 20px;
+    text-align: right;
+    background-color: #000;
+    min-height: 80px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    word-break: break-all;
+    overflow: hidden;
+}
+.calculator-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 10px;
+}
+.calculator-buttons .btn {
+    background-color: #333;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    height: 60px;
+    font-size: 1.8em;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.calculator-buttons .btn:active {
+    background-color: #666;
+}
+.calculator-buttons .btn.light-grey {
+    background-color: #a6a6a6;
+    color: black;
+}
+.calculator-buttons .btn.light-grey:active {
+    background-color: #d4d4d4;
+}
+.calculator-buttons .btn.orange {
+    background-color: #ff9500;
+}
+.calculator-buttons .btn.orange:active {
+    background-color: #cc7700;
+}
+.calculator-buttons .btn.zero {
+    grid-column: span 2;
+    border-radius: 30px;
+    justify-content: flex-start;
+    padding-left: 25px;
+}
+`,
+        js: `
+// JavaScript for Calculator Demo (basic functionality for demo purposes)
+document.addEventListener('DOMContentLoaded', () => {
+    const display = document.querySelector('.calculator-display');
+    const buttons = document.querySelectorAll('.calculator-buttons .btn');
+    let currentInput = '0';
+    let operator = null;
+    let previousInput = null;
+
+    function updateDisplay() {
+        display.textContent = currentInput;
+    }
+
+    buttons.forEach(button => {
+        button.addEventListener('click', () => {
+            const value = button.textContent;
+
+            if (value === 'AC') {
+                currentInput = '0';
+                operator = null;
+                previousInput = null;
+            } else if (value === '+/-') {
+                currentInput = (parseFloat(currentInput) * -1).toString();
+            } else if (value === '%') {
+                currentInput = (parseFloat(currentInput) / 100).toString();
+            } else if (['/', 'x', '-', '+'].includes(value)) {
+                if (operator && previousInput !== null) {
+                    // Chain operations
+                    calculate();
+                }
+                operator = value;
+                previousInput = currentInput;
+                currentInput = '0'; // Ready for next number
+            } else if (value === '=') {
+                calculate();
+                operator = null;
+                previousInput = null;
+            } else if (value === '.') {
+                if (!currentInput.includes('.')) {
+                    currentInput += '.';
+                }
+            } else { // Numbers
+                if (currentInput === '0' || (operator && currentInput === previousInput)) {
+                    currentInput = value;
+                } else {
+                    currentInput += value;
+                }
+            }
+            updateDisplay();
+        });
+    });
+
+    function calculate() {
+        const prev = parseFloat(previousInput);
+        const current = parseFloat(currentInput);
+        if (isNaN(prev) || isNaN(current) || !operator) return;
+
+        let result;
+        switch (operator) {
+            case '+': result = prev + current; break;
+            case '-': result = prev - current; break;
+            case 'x': result = prev * current; break;
+            case '/': result = prev / current; break;
+            default: return;
+        }
+        currentInput = result.toString();
+    }
+
+    updateDisplay(); // Initialize display
+});
+`
+    }
+};
+```
+
+**Wireframe Idea:**
+
+```
++-------------------------------------------------+
+| AI Tool Maker: Instant Front-End Prototyper     |
+|-------------------------------------------------|
+|  Describe the app you want to build, and AI will|
+|  generate a basic front-end prototype!          |
+|                                                 |
+|  Tell me what you want to build:                |
+|  [_______________________________________]      |
+|  (e.g., "a simple chat app", "a todo list",     |
+|  "a basic calculator")                          |
+|                                                 |
+|  [Generate Prototype] Button                    |
+|-------------------------------------------------|
+|  Generated Prototype Preview:                   |
+|  +-------------------------------------------+  |
+|  | (Rendered Demo of Chat App/Todo/Calc)     |  |
+|  | (This area dynamically changes)           |  |
+|  +-------------------------------------------+  |
+|                                                 |
+|  Code Output:                                   |
+|  HTML:                                          |
+|  <pre><code>... (generated HTML code) ...</code></pre> |
+|                                                 |
+|  CSS:                                           |
+|  <pre><code>... (generated CSS code) ...</code></pre> |
+|                                                 |
+|  JavaScript:                                    |
+|  <pre><code>... (generated JS code) ...</code></pre> |
++-------------------------------------------------+
+|  Disclaimer: This is a demo. Generated code is  |
+|  a non-functional front-end prototype and does  |
+|  not represent full AI code generation capabilities.|
++-------------------------------------------------+
+```
+
+**Technologies:**
+
+  * **Frontend:** HTML, CSS, JavaScript
+  * **AI Logic:** **Pure JavaScript** for keyword-based intent recognition and dynamic content injection from predefined templates. This is the "rule-based code generation" simulation.
+
+**Code Structure & Key Snippets:**
+
+**`index.html`**
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tool Maker - Front-End Prototyper Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>AI Tool Maker: Instant Front-End Prototyper</h1>
+        <p>Describe the app you want to build, and AI will generate a basic front-end prototype!</p>
+
+        <div class="input-section">
+            <h2>Tell me what you want to build:</h2>
+            <input type="text" id="appDescription" placeholder="e.g., 'a simple chat app', 'a todo list', 'a basic calculator'">
+            <button id="generateBtn" class="control-btn"><i class="fas fa-magic"></i> Generate Prototype</button>
+        </div>
+
+        <div class="results-section">
+            <h2>Generated Prototype Preview:</h2>
+            <div id="prototypePreview" class="prototype-frame">
+                <p class="placeholder">Your generated prototype will appear here.</p>
+            </div>
+
+            <h2 class="mt-4">Code Output:</h2>
+            <div class="code-output">
+                <h3>HTML:</h3>
+                <pre><code id="htmlOutput" class="language-html"></code></pre>
+            </div>
+            <div class="code-output">
+                <h3>CSS:</h3>
+                <pre><code id="cssOutput" class="language-css"></code></pre>
+            </div>
+            <div class="code-output">
+                <h3>JavaScript:</h3>
+                <pre><code id="jsOutput" class="language-javascript"></code></pre>
+            </div>
+        </div>
+        <p class="disclaimer"><em>Disclaimer: This is a demonstration using a simplified AI model. The generated code is a non-functional front-end prototype and does not represent full AI code generation capabilities for complex applications.</em></p>
+    </div>
+    <script src="toolTemplates.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+```
+
+**`style.css`**
+
+```css
+/* Re-use general styles from previous projects (.container, h1, p, .control-btn) */
+input[type="text"] {
+    width: calc(100% - 20px);
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1.1em;
+}
+#generateBtn {
+    width: auto;
+    padding: 12px 30px;
+    font-size: 1.1em;
+    margin-bottom: 20px;
+}
+.prototype-frame {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    min-height: 400px;
+    background-color: #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden; /* Important for embedded content */
+    margin-bottom: 30px;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+}
+.prototype-frame .placeholder {
+    color: #888;
+    font-style: italic;
+}
+
+.code-output {
+    background-color: #282c34; /* Dark background for code */
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    overflow-x: auto; /* Enable horizontal scrolling for code */
+}
+.code-output h3 {
+    color: #61dafb; /* Light blue for headings */
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.1em;
+}
+.code-output pre {
+    margin: 0;
+    padding: 0;
+}
+.code-output code {
+    display: block;
+    white-space: pre-wrap; /* Preserve whitespace and wrap long lines */
+    word-break: break-all; /* Break long words */
+    color: #abb2bf; /* Light gray for code text */
+    font-family: 'Fira Code', 'Cascadia Code', monospace; /* Monospace font */
+    font-size: 0.9em;
+    line-height: 1.4;
+}
+.disclaimer {
+    font-size: 0.85em;
+    color: #777;
+    margin-top: 25px;
+}
+.mt-4 { margin-top: 2rem; }
+
+/* Styles for the embedded demo - ensure they don't leak out */
+/* This specific demo is set up to load content directly into #prototypePreview,
+   so these styles need to be either scoped to the #prototypePreview div
+   or specifically target elements within it. For this simple demo, we'll
+   assume the generated HTML/CSS has unique class names that won't conflict
+   with the main page styles. */
+```
+
+**`script.js`**
+
+```javascript
+document.addEventListener('DOMContentLoaded', () => {
+    const appDescriptionInput = document.getElementById('appDescription');
+    const generateBtn = document.getElementById('generateBtn');
+    const prototypePreview = document.getElementById('prototypePreview');
+    const htmlOutput = document.getElementById('htmlOutput');
+    const cssOutput = document.getElementById('cssOutput');
+    const jsOutput = document.getElementById('jsOutput');
+
+    generateBtn.addEventListener('click', () => {
+        const description = appDescriptionInput.value.toLowerCase().trim();
+        let selectedTemplate = null;
+
+        // Simple intent recognition based on keywords
+        for (const key in TOOL_TEMPLATES) {
+            const template = TOOL_TEMPLATES[key];
+            const keywordsFound = template.keywords.some(keyword => description.includes(keyword));
+            if (keywordsFound) {
+                selectedTemplate = template;
+                break; // Found a match, use this template
+            }
+        }
+
+        if (selectedTemplate) {
+            // Display the prototype preview
+            prototypePreview.innerHTML = selectedTemplate.html;
+
+            // Apply the CSS directly to the head of the *preview* iframe or embed it
+            // For a pure div implementation, we'll inject it into a style tag inside the div
+            // However, a more robust solution for isolation would be an iframe.
+            // For simplicity in this demo, we'll apply it globally via a new style tag
+            // or assume the main style.css includes classes for the templates.
+            // A better way for pure client-side isolated demo would be using an iframe's contentDocument.
+            // For now, let's just make sure the `style.css` in the main app contains these:
+            // The provided style.css *does not* have these, so we need to add a dynamic style.
+            const dynamicStyle = document.createElement('style');
+            dynamicStyle.setAttribute('id', 'generated-prototype-style');
+            dynamicStyle.textContent = selectedTemplate.css;
+            const existingStyle = document.getElementById('generated-prototype-style');
+            if (existingStyle) {
+                existingStyle.remove();
+            }
+            document.head.appendChild(dynamicStyle);
+
+
+            // Display the code
+            htmlOutput.textContent = selectedTemplate.html.trim();
+            cssOutput.textContent = selectedTemplate.css.trim();
+            jsOutput.textContent = selectedTemplate.js.trim();
+
+            // Execute the JS if needed for the demo.
+            // For a true sandbox, this would be in an iframe.
+            // For this specific simple demo, we'll execute it directly after rendering HTML.
+            // This is generally unsafe for untrusted code but fine for our controlled templates.
+            const oldScript = document.getElementById('generated-prototype-script');
+            if (oldScript) {
+                oldScript.remove();
+            }
+            const scriptElement = document.createElement('script');
+            scriptElement.setAttribute('id', 'generated-prototype-script');
+            // This approach avoids putting raw JS in an iframe and lets it run on the page.
+            // It relies on the template's JS being safe and not conflicting.
+            // For the demo, this is acceptable.
+            scriptElement.textContent = selectedTemplate.js;
+            document.body.appendChild(scriptElement); // Append to body to ensure elements are parsed
+
+
+        } else {
+            prototypePreview.innerHTML = '<p class="placeholder">Sorry, I couldn\'t find a template for that description. Try "chat app", "todo list", or "calculator".</p>';
+            htmlOutput.textContent = '';
+            cssOutput.textContent = '';
+            jsOutput.textContent = '';
+            const existingStyle = document.getElementById('generated-prototype-style');
+            if (existingStyle) existingStyle.remove();
+            const existingScript = document.getElementById('generated-prototype-script');
+            if (existingScript) existingScript.remove();
+        }
+    });
+
+    // Initial state
+    prototypePreview.innerHTML = '<p class="placeholder">Your generated prototype will appear here.</p>';
+    htmlOutput.textContent = '';
+    cssOutput.textContent = '';
+    jsOutput.textContent = '';
+});
+```
+
+**Hosting Notes (Replit/Vite/General):**
+
+  * **Replit/Vite/General:** Standard HTML/CSS/JS setup. The key is that `toolTemplates.js` must be loaded *before* `script.js`.
+  * **Crucial for CSS/JS execution:** For this demo, the CSS of the *generated* tool is dynamically added to the main page's `<head>`. The JS for the *generated* tool is also dynamically added to the `<body>`. This is important because if you just put the code *inside* the `#prototypePreview` div, it won't execute as a script or apply its styles correctly. A more isolated and robust solution would typically involve rendering the prototype within an `<iframe>`, but that adds complexity for a simple demo. The current approach is a good compromise for a visual and code-display demo.
+
+**Portfolio Description Focus:**
+"The **AI Tool Maker: Instant Front-End Prototyper** is a meta-AI project that showcases **simulated AI-driven code generation** based on natural language input. Users describe a desired application (e.g., 'a simple chat app'), and a **rule-based JavaScript engine** interprets the request to instantly render a basic, non-functional front-end prototype along with its underlying HTML, CSS, and JavaScript code. This project demonstrates my ability to conceptualize and build **intelligent rapid prototyping tools** that could accelerate development workflows, enable non-technical users to visualize ideas, and push the boundaries of human-AI collaboration in software design."
+
+-----
+
+This AI Tool Maker demo is a fantastic conversation starter. It's sophisticated in concept but keeps the underlying "AI" simple with rule-based template selection. It highlights creativity and forward-thinking in your portfolio.
+
+Would you like to refine any aspects of this, or perhaps brainstorm another unique concept?
