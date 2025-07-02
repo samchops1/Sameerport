@@ -41,6 +41,14 @@ export default function AssetAuditorDemo() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const animationRef = useRef<number | null>(null);
+  const trackedObjectsRef = useRef<Map<string, {
+    class: string;
+    confidence: number;
+    condition: string;
+    firstSeen: number;
+    lastSeen: number;
+    stablePosition: [number, number, number, number];
+  }>>(new Map());
 
   // Load TensorFlow.js and COCO-SSD model
   useEffect(() => {
@@ -261,21 +269,47 @@ export default function AssetAuditorDemo() {
           predictions = generateSimulatedDetections();
         }
 
-        // Draw predictions directly on canvas
-        console.log('🎨 About to call drawPredictions with:', predictions.length, 'predictions');
-        drawPredictions(predictions);
+        // Stabilize predictions using object tracking
+        const stabilizedPredictions = trackObjects(predictions);
+        
+        // Draw stabilized predictions on canvas
+        console.log('🎨 About to draw', stabilizedPredictions.length, 'stabilized predictions');
+        drawPredictions(stabilizedPredictions);
         console.log('🎨 drawPredictions call completed');
 
-        // Convert to DetectedAsset format for display
-        const assets: DetectedAsset[] = predictions
-          .map(pred => ({
-            name: mapClassToAsset(pred.class),
-            confidence: pred.confidence > 0 ? pred.confidence : (78 + Math.random() * 20) / 100,
-            category: getCategoryForAsset(pred.class),
-            condition: ["Good", "Fair", "Excellent"][Math.floor(Math.random() * 3)],
-            details: `Detected ${pred.class} in property inspection`,
-            bbox: pred.bbox
-          }));
+        // Convert stabilized predictions to DetectedAsset format for display
+        const assets: DetectedAsset[] = stabilizedPredictions
+          .map(pred => {
+            const trackedObjects = trackedObjectsRef.current;
+            const [x, y, width, height] = pred.bbox;
+            const centerX = x + width / 2;
+            const centerY = y + height / 2;
+            
+            // Find the tracked object to get stable condition
+            let condition = "Good";
+            for (const [key, obj] of trackedObjects.entries()) {
+              if (obj.class === pred.class) {
+                const [ox, oy, ow, oh] = obj.stablePosition;
+                const ocx = ox + ow / 2;
+                const ocy = oy + oh / 2;
+                const distance = Math.sqrt((centerX - ocx) ** 2 + (centerY - ocy) ** 2);
+                
+                if (distance < 100) {
+                  condition = obj.condition;
+                  break;
+                }
+              }
+            }
+            
+            return {
+              name: mapClassToAsset(pred.class),
+              confidence: pred.confidence,
+              category: getCategoryForAsset(pred.class),
+              condition,
+              details: `Detected ${pred.class} in property inspection`,
+              bbox: pred.bbox
+            };
+          });
 
         setDetectedAssets(assets);
 
@@ -306,6 +340,88 @@ export default function AssetAuditorDemo() {
       { class: 'microwave', confidence: 0.78, bbox: [220, 80, 120, 80] },
       { class: 'sink', confidence: 0.92, bbox: [380, 120, 140, 100] }
     ];
+  };
+
+  // Track objects to stabilize confidence and conditions
+  const trackObjects = (predictions: DetectedObject[]): DetectedObject[] => {
+    const trackedObjects = trackedObjectsRef.current;
+    const now = Date.now();
+    const stabilizedPredictions: DetectedObject[] = [];
+
+    // Clean up old objects (not seen for 3 seconds)
+    for (const [key, obj] of trackedObjects.entries()) {
+      if (now - obj.lastSeen > 3000) {
+        trackedObjects.delete(key);
+      }
+    }
+
+    predictions.forEach(pred => {
+      const [x, y, width, height] = pred.bbox;
+      const centerX = x + width / 2;
+      const centerY = y + height / 2;
+      
+      // Find existing tracked object nearby
+      let objectKey = `${pred.class}_${Math.floor(centerX / 50)}_${Math.floor(centerY / 50)}`;
+      let existingObject = trackedObjects.get(objectKey);
+      
+      // Check for nearby objects of same class
+      if (!existingObject) {
+        for (const [key, obj] of trackedObjects.entries()) {
+          if (obj.class === pred.class) {
+            const [ox, oy, ow, oh] = obj.stablePosition;
+            const ocx = ox + ow / 2;
+            const ocy = oy + oh / 2;
+            const distance = Math.sqrt((centerX - ocx) ** 2 + (centerY - ocy) ** 2);
+            
+            if (distance < 100) { // Within 100 pixels
+              objectKey = key;
+              existingObject = obj;
+              break;
+            }
+          }
+        }
+      }
+
+      if (existingObject) {
+        // Update existing object
+        existingObject.lastSeen = now;
+        // Smooth the position slightly
+        const [ox, oy, ow, oh] = existingObject.stablePosition;
+        existingObject.stablePosition = [
+          ox * 0.7 + x * 0.3,
+          oy * 0.7 + y * 0.3,
+          ow * 0.7 + width * 0.3,
+          oh * 0.7 + height * 0.3
+        ] as [number, number, number, number];
+        
+        stabilizedPredictions.push({
+          class: existingObject.class,
+          confidence: existingObject.confidence / 100, // Convert back to decimal
+          bbox: existingObject.stablePosition
+        });
+      } else {
+        // New object
+        const confidence = 78 + Math.random() * 20; // 78-97%
+        const condition = ["Good", "Fair", "Excellent"][Math.floor(Math.random() * 3)];
+        
+        trackedObjects.set(objectKey, {
+          class: pred.class,
+          confidence,
+          condition,
+          firstSeen: now,
+          lastSeen: now,
+          stablePosition: [x, y, width, height]
+        });
+        
+        stabilizedPredictions.push({
+          class: pred.class,
+          confidence: confidence / 100,
+          bbox: [x, y, width, height]
+        });
+      }
+    });
+
+    return stabilizedPredictions;
   };
 
   const generateSimulatedAssets = (): DetectedAsset[] => {
