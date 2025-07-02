@@ -234,8 +234,17 @@ export default function AssetAuditorDemo() {
 
     // Only proceed if video is ready
     if (video.readyState === 4) {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+      // Set canvas dimensions to match video dimensions exactly
+      const videoWidth = video.videoWidth || 640;
+      const videoHeight = video.videoHeight || 480;
+      
+      canvas.width = videoWidth;
+      canvas.height = videoHeight;
+      
+      // Also set CSS size to match the video element's display size
+      const computedStyle = window.getComputedStyle(video);
+      canvas.style.width = computedStyle.width;
+      canvas.style.height = computedStyle.height;
 
       try {
         let predictions: DetectedObject[] = [];
@@ -626,7 +635,11 @@ export default function AssetAuditorDemo() {
                   <canvas
                     ref={canvasRef}
                     className="absolute top-0 left-0 w-full h-full pointer-events-none"
-                    style={{ zIndex: 10 }}
+                    style={{ 
+                      zIndex: 10,
+                      objectFit: 'contain',
+                      display: 'block'
+                    }}
                   />
                 </>
               ) : uploadedImage ? (
