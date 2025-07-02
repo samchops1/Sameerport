@@ -232,19 +232,32 @@ export default function AssetAuditorDemo() {
       try {
         let predictions: DetectedObject[] = [];
 
+        // Debug model availability
+        console.log('🔍 Model check:', {
+          model: !!model,
+          windowTf: !!window.tf,
+          windowCocoSsd: !!window.cocoSsd,
+          modelType: typeof model
+        });
+        
         // Use real TensorFlow.js detection
-        if (model && window.tf) {
+        if (model && (window.tf || window.cocoSsd)) {
           console.log('🤖 Using TensorFlow.js real detection');
-          predictions = await model.detect(video);
-          console.log('🤖 Real predictions:', predictions);
-          
-          // Only use simulated if no real predictions
-          if (!predictions || predictions.length === 0) {
-            console.log('🎮 No real predictions, using simulated fallback');
+          try {
+            predictions = await model.detect(video);
+            console.log('🤖 Real predictions received:', predictions?.length || 0, 'objects');
+            
+            // Only use simulated if no real predictions
+            if (!predictions || predictions.length === 0) {
+              console.log('🎮 No real predictions, using simulated fallback');
+              predictions = generateSimulatedDetections();
+            }
+          } catch (error) {
+            console.error('🚨 Detection error:', error);
             predictions = generateSimulatedDetections();
           }
         } else {
-          console.log('🎮 Model not loaded, using simulated detection');
+          console.log('🎮 Model not available - model:', !!model, 'tf:', !!window.tf, 'cocoSsd:', !!window.cocoSsd);
           predictions = generateSimulatedDetections();
         }
 
