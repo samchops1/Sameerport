@@ -38,7 +38,7 @@ export default function HeroSection() {
           
           <p className="text-xl lg:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
             Bilingual technology leader with 17 years of experience transforming infrastructure 
-            and team dynamics for global leaders like Amazon and MGM.
+            and team dynamics for global leaders like Amazon and MGM. <strong>Pioneer in AI Tool Maker technology</strong> - creating any custom application from natural language.
           </p>
         </motion.div>
 

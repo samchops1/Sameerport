@@ -474,7 +474,7 @@ export default function LiveAvatarSection() {
             Live AI Avatar Chat
           </h2>
           <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            Thinking of hiring me? See if I'd be a good fit with a quick chat with my AI Avatar.
+            Thinking of hiring me? See if I'd be a good fit with a quick chat with my AI Avatar. Ask about my <strong>AI Tool Maker technology</strong> that can create any application from natural language.
           </p>
         </motion.div>
 
