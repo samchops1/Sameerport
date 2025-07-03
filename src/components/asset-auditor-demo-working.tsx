@@ -263,7 +263,7 @@ export default function AssetAuditorDemo() {
       ctx.strokeRect(scaledX, scaledY, scaledWidth, scaledHeight);
 
       // Draw label background
-      const label = `${mapClassToAsset(prediction.class)} (${Math.round(prediction.score * 100)}%)`;
+      const label = `${prediction.class} (${Math.round(prediction.score * 100)}%)`;
       ctx.font = '14px Arial';
       const textWidth = ctx.measureText(label).width;
       
@@ -319,22 +319,24 @@ export default function AssetAuditorDemo() {
           drawBoundingBoxes(predictions);
         }
 
-        // Update assets list with stable detections only
-        if (stablePredictions.length > 0) {
+        // Update assets list more frequently for better responsiveness
+        if (predictions.length > 0) {
           const now = Date.now();
-          if (now - lastUpdateRef.current > 2000) { // Update list every 2 seconds for stability
-            const assets = stablePredictions.map((pred: any) => ({
-              name: pred.class,
-              confidence: Math.round(pred.score * 100),
-              category: getCategoryForObject(pred.class),
-              condition: "Detected",
-              details: `Stable detection: ${pred.class} with ${Math.round(pred.score * 100)}% confidence`,
-              bbox: pred.bbox
-            }));
+          if (now - lastUpdateRef.current > 1000) { // Update every 1 second
+            const assets = predictions
+              .filter(pred => pred.score > 0.5) // Only show confident detections
+              .map((pred: any) => ({
+                name: pred.class,
+                confidence: Math.round(pred.score * 100),
+                category: getCategoryForObject(pred.class),
+                condition: "Detected",
+                details: `Detected ${pred.class} with ${Math.round(pred.score * 100)}% confidence`,
+                bbox: pred.bbox
+              }));
             
             setDetectedAssets(assets);
             lastUpdateRef.current = now;
-            console.log('📋 Updated stable assets list with', assets.length, 'items');
+            console.log('📋 Updated assets list with', assets.length, 'items');
           }
         } else {
           // Clear canvas if nothing detected
