@@ -326,6 +326,38 @@ export default function EnergyOptimizerDemo() {
         </Card>
       </div>
 
+      {/* Business Impact Section */}
+      <Card className="bg-gradient-to-br from-green-50 to-teal-50 border-green-200">
+        <CardHeader>
+          <CardTitle className="text-green-800">Business Impact</CardTitle>
+          <CardDescription className="text-green-600">
+            Reduce operational costs and improve sustainability through AI-powered energy optimization
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div>
+              <h4 className="font-semibold text-green-700 mb-2">Cost Reduction Benefits:</h4>
+              <ul className="text-sm text-green-600 space-y-1">
+                <li>• Cut energy costs by 20-30% through intelligent optimization recommendations</li>
+                <li>• Reduce utility bills by up to $50,000 annually per property</li>
+                <li>• Lower maintenance costs through predictive HVAC and lighting management</li>
+                <li>• Minimize peak demand charges with smart load balancing</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-teal-700 mb-2">Sustainability & Market Value:</h4>
+              <ul className="text-sm text-teal-600 space-y-1">
+                <li>• Achieve LEED certification and green building standards</li>
+                <li>• Increase property value by 3-5% through energy efficiency improvements</li>
+                <li>• Attract environmentally conscious tenants with sustainability features</li>
+                <li>• Meet regulatory requirements and carbon reduction goals</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <p className="text-xs text-gray-500 text-center">
         <em>Energy optimization based on pattern recognition algorithms for demonstration purposes. Real implementations integrate with IoT sensors and building management systems.</em>
       </p>

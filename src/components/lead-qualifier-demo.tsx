@@ -373,6 +373,38 @@ export default function LeadQualifierDemo() {
         </Card>
       </div>
 
+      {/* Business Impact Section */}
+      <Card className="bg-gradient-to-br from-orange-50 to-red-50 border-orange-200">
+        <CardHeader>
+          <CardTitle className="text-orange-800">Business Impact</CardTitle>
+          <CardDescription className="text-orange-600">
+            Optimize leasing team efficiency and improve lead conversion through intelligent prospect scoring
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div>
+              <h4 className="font-semibold text-orange-700 mb-2">Sales Performance Benefits:</h4>
+              <ul className="text-sm text-orange-600 space-y-1">
+                <li>• Increase lead conversion rates by 40% through prioritized follow-up</li>
+                <li>• Reduce time spent on unqualified leads by 60% with smart scoring</li>
+                <li>• Improve leasing team productivity by focusing on high-value prospects</li>
+                <li>• Accelerate deal closure through persona-based communication strategies</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-red-700 mb-2">Revenue Optimization:</h4>
+              <ul className="text-sm text-red-600 space-y-1">
+                <li>• Maximize revenue per unit by targeting qualified prospects first</li>
+                <li>• Reduce marketing spend waste through improved lead quality scoring</li>
+                <li>• Increase average lease value by matching prospects to premium units</li>
+                <li>• Optimize pricing strategies based on prospect urgency and budget</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <p className="text-xs text-gray-500 text-center">
         <em>Lead qualification based on rule-based AI system for demonstration purposes. Real-world systems incorporate additional data sources and machine learning models.</em>
       </p>

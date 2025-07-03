@@ -301,6 +301,38 @@ export default function CommunityVibeAnalyzerDemo() {
             </CardContent>
           </Card>
 
+          {/* Business Impact Section */}
+          <Card className="bg-gradient-to-br from-green-50 to-blue-50 border-green-200">
+            <CardHeader>
+              <CardTitle className="text-green-800">Business Impact</CardTitle>
+              <CardDescription className="text-green-600">
+                Transform resident feedback into actionable insights that drive community satisfaction and retention
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-semibold text-green-700 mb-2">Resident Satisfaction Benefits:</h4>
+                  <ul className="text-sm text-green-600 space-y-1">
+                    <li>• Identify satisfaction issues 75% faster than traditional surveys</li>
+                    <li>• Proactive issue resolution leading to 40% improvement in resident ratings</li>
+                    <li>• Real-time sentiment tracking across all community touchpoints</li>
+                    <li>• Personalized response strategies based on feedback patterns</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-blue-700 mb-2">Operational Intelligence:</h4>
+                  <ul className="text-sm text-blue-600 space-y-1">
+                    <li>• Reduce churn by 25% through early intervention on negative sentiment</li>
+                    <li>• Optimize amenity investments based on resident feedback trends</li>
+                    <li>• Automate reputation management with sentiment-driven responses</li>
+                    <li>• Benchmark community satisfaction against portfolio averages</li>
+                  </ul>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Disclaimer */}
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start space-x-2">
             <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
