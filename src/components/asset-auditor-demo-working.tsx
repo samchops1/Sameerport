@@ -44,6 +44,7 @@ export default function AssetAuditorDemo() {
   const modelRef = useRef<any>(null);
   const isLiveModeRef = useRef<boolean>(false);
   const streamRef = useRef<MediaStream | null>(null);
+  const lastUpdateRef = useRef<number>(0);
 
   // Load TensorFlow.js and COCO-SSD model on demand
   const loadModelOnDemand = async () => {
@@ -228,31 +229,31 @@ export default function AssetAuditorDemo() {
           });
         }
         
-        // Filter for relevant objects that could be property assets
-        const relevantPredictions = predictions.filter((prediction: any) => 
-          ['person', 'chair', 'couch', 'potted plant', 'bed', 'dining table', 
-           'toilet', 'tv', 'laptop', 'mouse', 'remote', 'keyboard', 'cell phone',
-           'microwave', 'oven', 'toaster', 'sink', 'refrigerator', 'book', 'clock'].includes(prediction.class)
-        );
+        // Use all detected objects (no filtering)
+        const relevantPredictions = predictions;
 
-        console.log('🏠 Property-relevant predictions:', relevantPredictions.length);
+        console.log('🔍 All detected objects:', relevantPredictions.length);
 
         if (relevantPredictions.length > 0) {
-          console.log('🎨 Drawing bounding boxes for:', relevantPredictions.map(p => p.class));
+          // Always draw bounding boxes for smooth visual feedback
           drawBoundingBoxes(relevantPredictions);
           
-          // Convert to asset format
-          const assets = relevantPredictions.map((pred: any) => ({
-            name: mapClassToAsset(pred.class),
-            confidence: Math.round(pred.score * 100),
-            category: getCategoryForAsset(mapClassToAsset(pred.class)),
-            condition: "Good",
-            details: `Detected ${pred.class} in property inspection`,
-            bbox: pred.bbox
-          }));
-          
-          setDetectedAssets(assets);
-          console.log('📋 Updated detected assets list with', assets.length, 'items');
+          // Throttle list updates to reduce jittery behavior
+          const now = Date.now();
+          if (now - lastUpdateRef.current > 1000) { // Update list only every 1 second
+            const assets = relevantPredictions.map((pred: any) => ({
+              name: pred.class,
+              confidence: Math.round(pred.score * 100),
+              category: "Object",
+              condition: "Detected",
+              details: `Detected ${pred.class} with ${Math.round(pred.score * 100)}% confidence`,
+              bbox: pred.bbox
+            }));
+            
+            setDetectedAssets(assets);
+            lastUpdateRef.current = now;
+            console.log('📋 Updated detected assets list with', assets.length, 'items');
+          }
         } else {
           // Clear canvas if nothing detected
           if (canvasRef.current) {
@@ -402,10 +403,10 @@ export default function AssetAuditorDemo() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Camera className="h-5 w-5" />
-            Intelligent Asset Auditor
+            Intelligent Object Detector
           </CardTitle>
           <CardDescription>
-            AI-powered property inspection using computer vision to identify and catalog assets
+            AI-powered object detection using computer vision to identify and catalog objects in real-time
           </CardDescription>
         </CardHeader>
         <CardContent>
