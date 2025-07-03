@@ -45,6 +45,8 @@ export default function AssetAuditorDemo() {
   const isLiveModeRef = useRef<boolean>(false);
   const streamRef = useRef<MediaStream | null>(null);
   const lastUpdateRef = useRef<number>(0);
+  const stableDetectionsRef = useRef<any[]>([]);
+  const detectionHistoryRef = useRef<any[][]>([]);
 
   // Load TensorFlow.js and COCO-SSD model on demand
   const loadModelOnDemand = async () => {
@@ -123,6 +125,41 @@ export default function AssetAuditorDemo() {
     };
     return categories[asset] || "General";
   }
+
+  // Stabilize detections by tracking objects over multiple frames
+  const stabilizeDetections = (currentPredictions: any[]): any[] => {
+    // Add current predictions to history
+    detectionHistoryRef.current.push(currentPredictions);
+    
+    // Keep only last 5 frames for stability analysis
+    if (detectionHistoryRef.current.length > 5) {
+      detectionHistoryRef.current.shift();
+    }
+    
+    // Need at least 3 frames to stabilize
+    if (detectionHistoryRef.current.length < 3) {
+      return stableDetectionsRef.current;
+    }
+    
+    // Find objects that appear consistently across frames
+    const stableObjects: any[] = [];
+    
+    currentPredictions.forEach(pred => {
+      // Count how many recent frames contain this object type
+      const appearances = detectionHistoryRef.current.reduce((count, frame) => {
+        return count + (frame.some((p: any) => p.class === pred.class && p.score > 0.4) ? 1 : 0);
+      }, 0);
+      
+      // Object must appear in at least 60% of recent frames with good confidence
+      if (appearances >= Math.ceil(detectionHistoryRef.current.length * 0.6) && pred.score > 0.5) {
+        stableObjects.push(pred);
+      }
+    });
+    
+    // Update stable detections
+    stableDetectionsRef.current = stableObjects;
+    return stableObjects;
+  };
 
   const getCategoryForObject = (objectName: string): string => {
     const categories: Record<string, string> = {
@@ -296,30 +333,32 @@ export default function AssetAuditorDemo() {
           });
         }
         
-        // Use all detected objects (no filtering)
-        const relevantPredictions = predictions;
+        // Stabilize detections across multiple frames
+        const stablePredictions = stabilizeDetections(predictions);
 
-        console.log('🔍 All detected objects:', relevantPredictions.length);
+        console.log('🔍 Raw detections:', predictions.length, 'Stable detections:', stablePredictions.length);
 
-        if (relevantPredictions.length > 0) {
-          // Always draw bounding boxes for smooth visual feedback
-          drawBoundingBoxes(relevantPredictions);
-          
-          // Throttle list updates to reduce jittery behavior
+        // Always draw current predictions for real-time feedback
+        if (predictions.length > 0) {
+          drawBoundingBoxes(predictions);
+        }
+
+        // Update assets list with stable detections only
+        if (stablePredictions.length > 0) {
           const now = Date.now();
-          if (now - lastUpdateRef.current > 1000) { // Update list only every 1 second
-            const assets = relevantPredictions.map((pred: any) => ({
+          if (now - lastUpdateRef.current > 2000) { // Update list every 2 seconds for stability
+            const assets = stablePredictions.map((pred: any) => ({
               name: pred.class,
               confidence: Math.round(pred.score * 100),
               category: getCategoryForObject(pred.class),
               condition: "Detected",
-              details: `Detected ${pred.class} with ${Math.round(pred.score * 100)}% confidence`,
+              details: `Stable detection: ${pred.class} with ${Math.round(pred.score * 100)}% confidence`,
               bbox: pred.bbox
             }));
             
             setDetectedAssets(assets);
             lastUpdateRef.current = now;
-            console.log('📋 Updated detected assets list with', assets.length, 'items');
+            console.log('📋 Updated stable assets list with', assets.length, 'items');
           }
         } else {
           // Clear canvas if nothing detected
@@ -413,6 +452,9 @@ export default function AssetAuditorDemo() {
       }
     }
 
+    // Clear detection history for fresh start
+    detectionHistoryRef.current = [];
+    stableDetectionsRef.current = [];
     setDetectedAssets([]);
     setRecommendations([]);
   };
