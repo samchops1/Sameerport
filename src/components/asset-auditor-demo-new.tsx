@@ -228,15 +228,18 @@ export default function AssetAuditorDemo() {
       // Analyze with Gemini Vision API
       await analyzeImage(imageData);
       console.log('✅ Live detection analysis completed');
+      console.log('📊 Assets in ref:', latestAssetsRef.current.length, latestAssetsRef.current);
       
       // Draw bounding boxes directly here since we have the canvas context
       if (latestAssetsRef.current.length > 0) {
         console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets directly...');
         
-        // Draw the video frame again since it was cleared
-        ctx.drawImage(video, 0, 0);
+        // Clear canvas and ensure it's visible
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        console.log('🖼️ Canvas cleared, size:', canvas.width, 'x', canvas.height);
         
-        // Draw bounding boxes directly
+        // Don't redraw the video frame - just draw the boxes over the live video
+        // Draw bounding boxes directly  
         latestAssetsRef.current.forEach((asset, index) => {
           let bbox = asset.bbox;
           
@@ -268,15 +271,19 @@ export default function AssetAuditorDemo() {
 
           console.log(`Drawing box ${index}: (${clampedX}, ${clampedY}) ${clampedWidth}x${clampedHeight}`);
 
-          // Draw thick neon green rectangle
+          // Draw super bright neon green rectangle with thick border
           ctx.strokeStyle = '#00FF00'; // Bright green
-          ctx.lineWidth = 6;
+          ctx.lineWidth = 8; // Even thicker for better visibility
           ctx.strokeRect(clampedX, clampedY, clampedWidth, clampedHeight);
           
-          // Add white inner border for contrast
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(clampedX + 3, clampedY + 3, clampedWidth - 6, clampedHeight - 6);
+          // Add bright yellow inner border for maximum contrast
+          ctx.strokeStyle = '#FFFF00'; // Yellow
+          ctx.lineWidth = 4;
+          ctx.strokeRect(clampedX + 4, clampedY + 4, clampedWidth - 8, clampedHeight - 8);
+          
+          // Add a semi-transparent fill for extra visibility
+          ctx.fillStyle = 'rgba(0, 255, 0, 0.1)';
+          ctx.fillRect(clampedX, clampedY, clampedWidth, clampedHeight);
 
           // Draw label background
           ctx.fillStyle = 'rgba(0, 255, 0, 0.9)'; // Bright green background
