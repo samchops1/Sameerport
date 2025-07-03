@@ -214,3 +214,6 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - July 2, 2025: Portfolio now features 14 comprehensive AI demonstrations covering complete multifamily ecosystem with community insights and legal tech
 - July 3, 2025: Fixed mobile navigation scroll behavior - Home page now properly scrolls to top when navigating from showcase page
 - July 3, 2025: Updated navigation component to use proper Link components for better routing consistency across devices
+- July 3, 2025: Fixed Intelligent Asset Auditor green bounding box detection issues by switching from TensorFlow.js to Gemini Vision API
+- July 3, 2025: Enhanced canvas positioning with proper z-index and styling for better visibility of green detection squares
+- July 3, 2025: Added comprehensive debugging and test button for forcing green bounding boxes to appear for troubleshooting

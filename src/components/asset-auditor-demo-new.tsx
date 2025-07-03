@@ -178,30 +178,78 @@ export default function AssetAuditorDemo() {
     }
   };
 
+  // Test function to force green boxes to appear
+  const forceDrawTestBoxes = () => {
+    console.log('🧪 TESTING - Force drawing test boxes...');
+    if (!canvasRef.current) {
+      console.log('❌ TEST - No canvas ref available');
+      return;
+    }
+
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      console.log('❌ TEST - No canvas context');
+      return;
+    }
+
+    // Set canvas size
+    canvas.width = 640;
+    canvas.height = 480;
+    console.log('📏 TEST - Set canvas size to 640x480');
+
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw bright green test boxes
+    ctx.strokeStyle = '#00FF00';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(50, 50, 150, 100);
+    ctx.strokeRect(250, 150, 120, 80);
+    console.log('✅ TEST - Drew 2 bright green test boxes');
+
+    // Add test labels
+    ctx.fillStyle = 'rgba(0, 255, 0, 0.9)';
+    ctx.fillRect(50, 20, 150, 25);
+    ctx.fillRect(250, 120, 120, 25);
+    
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 14px Arial';
+    ctx.fillText('TEST BOX 1', 55, 37);
+    ctx.fillText('TEST BOX 2', 255, 137);
+    console.log('✅ TEST - Added test labels');
+  };
+
   const captureAndAnalyze = async () => {
-    if (!videoRef.current || !canvasRef.current || !isLiveMode) return;
+    if (!videoRef.current || !canvasRef.current || !isLiveMode) {
+      console.log('❌ Missing requirements - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'liveMode:', isLiveMode);
+      return;
+    }
 
     const video = videoRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
 
     if (!ctx || video.videoWidth === 0 || video.videoHeight === 0) {
-      console.log('Video not ready yet, skipping frame');
+      console.log('⏳ Video not ready yet, skipping frame - ctx:', !!ctx, 'videoWidth:', video.videoWidth, 'videoHeight:', video.videoHeight);
       return;
     }
 
-    console.log('Capturing frame for analysis...');
+    console.log('🎯 NEW - Capturing frame for analysis...');
 
-    // For live detection, use simulated TensorFlow.js-style detection
-    // This provides immediate visual feedback without API delays
+    // For live detection, use simulated detection with immediate visual feedback
     const simulatedAssets = generateSimulatedAssets();
-    console.log('Generated live detection assets:', simulatedAssets);
+    console.log('✅ NEW - Generated live detection assets:', simulatedAssets.length, 'items');
     setDetectedAssets(simulatedAssets);
     
-    // Draw the bounding boxes immediately for responsive demo
-    console.log('About to call drawBoundingBoxes...');
-    drawBoundingBoxes(simulatedAssets);
-    console.log('drawBoundingBoxes call completed');
+    // FORCE drawing to happen immediately
+    console.log('🖼️ NEW - About to call drawBoundingBoxes with', simulatedAssets.length, 'assets...');
+    try {
+      drawBoundingBoxes(simulatedAssets);
+      console.log('✨ NEW - drawBoundingBoxes call completed successfully');
+    } catch (error) {
+      console.error('❌ NEW - Error in drawBoundingBoxes:', error);
+    }
   };
 
   const generateSimulatedAssets = (): DetectedAsset[] => {
@@ -392,6 +440,14 @@ export default function AssetAuditorDemo() {
             Stop Detection
           </Button>
         )}
+
+        <Button
+          onClick={forceDrawTestBoxes}
+          variant="secondary"
+          className="flex items-center gap-2"
+        >
+          🧪 Test Green Boxes
+        </Button>
       </div>
 
       <input
