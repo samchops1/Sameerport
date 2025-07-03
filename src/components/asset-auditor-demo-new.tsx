@@ -189,46 +189,7 @@ export default function AssetAuditorDemo() {
   };
 
   // Test function to force green boxes to appear
-  const forceDrawTestBoxes = () => {
-    console.log('🧪 TESTING - Force drawing test boxes...');
-    if (!canvasRef.current) {
-      console.log('❌ TEST - No canvas ref available');
-      return;
-    }
 
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      console.log('❌ TEST - No canvas context');
-      return;
-    }
-
-    // Set canvas size
-    canvas.width = 640;
-    canvas.height = 480;
-    console.log('📏 TEST - Set canvas size to 640x480');
-
-    // Clear canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-    // Draw bright green test boxes
-    ctx.strokeStyle = '#00FF00';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(50, 50, 150, 100);
-    ctx.strokeRect(250, 150, 120, 80);
-    console.log('✅ TEST - Drew 2 bright green test boxes');
-
-    // Add test labels
-    ctx.fillStyle = 'rgba(0, 255, 0, 0.9)';
-    ctx.fillRect(50, 20, 150, 25);
-    ctx.fillRect(250, 120, 120, 25);
-    
-    ctx.fillStyle = '#000000';
-    ctx.font = 'bold 14px Arial';
-    ctx.fillText('TEST BOX 1', 55, 37);
-    ctx.fillText('TEST BOX 2', 255, 137);
-    console.log('✅ TEST - Added test labels');
-  };
 
   const captureAndAnalyze = async () => {
     console.log('🔍 captureAndAnalyze called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'liveMode:', isLiveModeRef.current, 'stream:', !!streamRef.current);
@@ -268,13 +229,11 @@ export default function AssetAuditorDemo() {
       await analyzeImage(imageData);
       console.log('✅ Live detection analysis completed');
       
-      // Draw bounding boxes after analysis completes
-      setTimeout(() => {
-        if (latestAssetsRef.current.length > 0) {
-          console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets...');
-          drawBoundingBoxes(latestAssetsRef.current);
-        }
-      }, 100); // Small delay to ensure state updates
+      // Draw bounding boxes immediately after analysis completes
+      if (latestAssetsRef.current.length > 0) {
+        console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets...');
+        drawBoundingBoxes(latestAssetsRef.current);
+      }
     } catch (error) {
       console.error('❌ Live detection analysis failed:', error);
       // Fall back to previous detection results if available
@@ -437,13 +396,7 @@ export default function AssetAuditorDemo() {
           </Button>
         )}
 
-        <Button
-          onClick={forceDrawTestBoxes}
-          variant="secondary"
-          className="flex items-center gap-2"
-        >
-          🧪 Test Green Boxes
-        </Button>
+
       </div>
 
       <input
