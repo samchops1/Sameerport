@@ -20,7 +20,18 @@ export default function Navigation() {
   const scrollToSection = (sectionId: string) => {
     // If we're not on the home page, navigate to home first
     if (location !== "/") {
-      window.location.href = `/#${sectionId}`;
+      if (sectionId === "home") {
+        window.location.href = "/";
+      } else {
+        window.location.href = `/#${sectionId}`;
+      }
+      setIsOpen(false);
+      return;
+    }
+    
+    // Special handling for home - scroll to top
+    if (sectionId === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
       setIsOpen(false);
       return;
     }
@@ -36,7 +47,7 @@ export default function Navigation() {
     | { label: string; path: string; type: "route" }
     | { label: string; id: string; type: "scroll" }
   > = [
-    { label: "Home", path: "/", type: "route" },
+    { label: "Home", id: "home", type: "scroll" },
     { label: "Showcase", path: "/showcase", type: "route" },
     { label: "Journey", id: "timeline", type: "scroll" },
     { label: "Skills", id: "skills", type: "scroll" },
