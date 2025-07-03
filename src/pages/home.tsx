@@ -5,7 +5,7 @@ import Timeline from "../components/timeline";
 import SkillsSection from "../components/skills-section";
 
 import AiChatSection from "../components/ai-chat-section";
-import LiveAvatarSection from "../components/live-avatar-section";
+import InterviewAvatarSection from "../components/interview-avatar-section";
 import LinkedInSection from "../components/linkedin-section";
 import ContactSection from "../components/contact-section";
 import { contactInfo } from "../lib/resume-data";
@@ -51,7 +51,7 @@ export default function Home() {
         <AiChatSection />
       </div>
       <div id="live-avatar">
-        <LiveAvatarSection />
+        <InterviewAvatarSection />
       </div>
       <div id="linkedin">
         <LinkedInSection />

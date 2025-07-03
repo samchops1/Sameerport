@@ -28,6 +28,7 @@ export default function AssetAuditorDemo() {
   const detectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const isLiveModeRef = useRef<boolean>(false);
+  const latestAssetsRef = useRef<DetectedAsset[]>([]);
 
   // Cleanup function
   useEffect(() => {
@@ -63,7 +64,9 @@ export default function AssetAuditorDemo() {
       const result = await response.json();
 
       if (result.success) {
-        setDetectedAssets(result.assets || []);
+        const assets = result.assets || [];
+        setDetectedAssets(assets);
+        latestAssetsRef.current = assets;
         setRecommendations(result.recommendations || []);
       } else {
         throw new Error(result.error || 'Analysis failed');
@@ -80,6 +83,7 @@ export default function AssetAuditorDemo() {
       ];
 
       setDetectedAssets(simulatedAssets);
+      latestAssetsRef.current = simulatedAssets;
       setRecommendations([
         "Schedule annual HVAC maintenance",
         "Consider refrigerator handle replacement",
@@ -263,6 +267,14 @@ export default function AssetAuditorDemo() {
       // Analyze with Gemini Vision API
       await analyzeImage(imageData);
       console.log('✅ Live detection analysis completed');
+      
+      // Draw bounding boxes after analysis completes
+      setTimeout(() => {
+        if (latestAssetsRef.current.length > 0) {
+          console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets...');
+          drawBoundingBoxes(latestAssetsRef.current);
+        }
+      }, 100); // Small delay to ensure state updates
     } catch (error) {
       console.error('❌ Live detection analysis failed:', error);
       // Fall back to previous detection results if available
