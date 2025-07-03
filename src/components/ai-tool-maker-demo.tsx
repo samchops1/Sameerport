@@ -243,17 +243,7 @@ export default function AiToolMakerDemo() {
                 <span className="font-semibold text-blue-900">Quick Actions</span>
               </div>
               <div className="flex items-center space-x-3">
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={openPopout}
-                  className="flex items-center space-x-2 text-purple-700 border-purple-300 hover:bg-purple-50"
-                  disabled={isPopoutOpen}
-                >
-                  <Maximize2 className="h-4 w-4" />
-                  <span>{isPopoutOpen ? "Popout Open" : "Popout Preview"}</span>
-                </Button>
+                <span className="text-sm text-blue-700">Use the Live Preview tab to test your generated tool</span>
               </div>
             </div>
 
