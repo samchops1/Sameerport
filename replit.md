@@ -208,3 +208,7 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - July 2, 2025: Improved iframe preview with responsive scaling, resize handles, and better sandbox permissions
 - July 2, 2025: Fixed JavaScript tab accessibility issue - all code sections (HTML, CSS, JS) now properly accessible
 - July 2, 2025: Added action buttons for quick access to new tab and popout functionality directly from preview interface
+- July 2, 2025: Successfully removed "Open in New Tab" option from AI Tool Maker demo per user request for simplified UX
+- July 2, 2025: Added Community Vibe Analyzer (14th showcase) - AI sentiment analysis for understanding community emotional pulse and resident satisfaction
+- July 2, 2025: Added Automated Lease Document Analyzer (15th showcase) - AI-powered legal document processing that simplifies complex lease terms
+- July 2, 2025: Portfolio now features 14 comprehensive AI demonstrations covering complete multifamily ecosystem with community insights and legal tech

@@ -1,0 +1,284 @@
+1. Community Vibe Analyzer
+AI Concept: Sentiment Analysis (Simplified) & Rule-Based Categorization/Aggregation. This AI processes qualitative data (like simulated survey responses or event feedback) to gauge the overall sentiment and identify prevailing "vibes" within a multifamily community.
+
+The Problem It Solves: Property managers often struggle to truly understand the intangible "feel" of their community. Are residents happy with social events? Do they feel a sense of belonging? Are there unmet needs for quiet spaces or energetic activities? This tool helps managers move beyond anecdotal evidence to quantify and visualize the community's emotional pulse, allowing for more data-driven resident engagement strategies.
+
+Why it's Unique & High Impact: This stands out because it tackles a "soft" problem (community feeling) with an "AI" solution. It demonstrates how AI can derive insights from unstructured text and event participation, transforming subjective feedback into actionable intelligence. Most property management tools focus on operations or finances; this focuses on resident experience at a deeper level.
+
+User Story(ies):
+
+As a property manager, I want to quickly grasp the prevailing sentiment around recent community events so I can plan future activities that truly resonate with residents.
+
+As a community director, I want to identify which amenities are fostering the most positive social interactions and which might be underutilized or causing friction.
+
+As a prospective resident, I want to see a summarized "vibe" report for a property to understand if it aligns with my lifestyle before moving in (simulated output for this, of course).
+
+Core AI Functionality:
+
+Input: Simulated resident feedback – this could be short text snippets (e.g., "Loved the BBQ!", "Too noisy," "Great yoga class, but crowded") or simple numerical ratings for events/amenities, alongside simulated attendance data.
+
+Processing:
+
+Keyword/Sentiment Matching: For textual feedback, use a simple keyword dictionary (e.g., positive words like "loved," "great," "fun"; negative words like "noisy," "crowded," "boring"). Assign a simple sentiment score (+1 for positive, -1 for negative, 0 for neutral) to each piece of feedback.
+
+Categorization: Group feedback by event type, amenity, or theme based on associated keywords.
+
+Aggregation: Calculate average sentiment scores per category. Count positive/negative mentions. Sum up attendance numbers.
+
+Vibe Keyword Assignment: Based on aggregated scores and popular keywords, assign overarching "vibe tags" to the community or specific areas (e.g., "Active & Social," "Quiet & Relaxed," "Family-Friendly").
+
+Output:
+
+A visual dashboard (simulated, using HTML/CSS) with:
+
+Overall community sentiment (e.g., "Positive," "Mixed," "Needs Improvement") with a large emoji.
+
+Breakdown by categories (e.g., "Social Events," "Fitness Center," "Co-working Space") showing sentiment scores and top positive/negative keywords.
+
+"Trending Vibes" section with derived tags.
+
+A "Recommendation" section based on the analysis (e.g., "Consider more quiet zones," "Organize another family BBQ").
+
+Simulated Data:
+
+communityData.js
+
+JavaScript
+
+const COMMUNITY_FEEDBACK = [
+    // Social Events
+    { type: 'event', name: 'Summer BBQ Bash', feedback: 'Loved the BBQ! Great food and music. Very social!', rating: 5, tags: ['positive', 'social', 'food', 'music'] },
+    { type: 'event', name: 'Summer BBQ Bash', feedback: 'A bit too crowded, but overall fun.', rating: 4, tags: ['mixed', 'crowded', 'fun'] },
+    { type: 'event', name: 'Yoga in the Park', feedback: 'Very relaxing and peaceful. Great instructor!', rating: 5, tags: ['positive', 'relaxing', 'peaceful', 'fitness'] },
+    { type: 'event', name: 'Yoga in the Park', feedback: 'Too many people, hard to focus.', rating: 2, tags: ['negative', 'crowded', 'fitness'] },
+    { type: 'event', name: 'Book Club Meetup', feedback: 'Quiet, intellectual discussion. Perfect.', rating: 5, tags: ['positive', 'quiet', 'intellectual'] },
+    { type: 'event', name: 'Book Club Meetup', feedback: 'Was okay, wished there were more people.', rating: 3, tags: ['neutral', 'social'] },
+
+    // Amenities
+    { type: 'amenity', name: 'Fitness Center', feedback: 'Always clean and good equipment. Can get busy evenings.', rating: 4, tags: ['positive', 'clean', 'equipment', 'busy', 'fitness'] },
+    { type: 'amenity', name: 'Fitness Center', feedback: 'Too crowded after work, impossible to use machines.', rating: 2, tags: ['negative', 'crowded', 'busy', 'fitness'] },
+    { type: 'amenity', name: 'Co-working Space', feedback: 'Great for focused work, quiet and good wifi.', rating: 5, tags: ['positive', 'quiet', 'productive', 'wifi'] },
+    { type: 'amenity', name: 'Co-working Space', feedback: 'Good concept but sometimes people are too loud on calls.', rating: 3, tags: ['mixed', 'noisy', 'productive'] },
+    { type: 'amenity', name: 'Pet Park', feedback: 'Our dog loves it! A great place for pets and owners to socialize.', rating: 5, tags: ['positive', 'pets', 'social'] },
+    { type: 'amenity', name: 'Swimming Pool', feedback: 'Lovely pool, but often too many kids screaming.', rating: 3, tags: ['mixed', 'noisy', 'kids', 'family'] },
+
+    // General Community
+    { type: 'general', name: 'Overall Community Feeling', feedback: 'Love living here, feels very friendly and welcoming.', rating: 5, tags: ['positive', 'friendly', 'welcoming'] },
+    { type: 'general', name: 'Overall Community Feeling', feedback: 'Sometimes it feels a bit isolated, wish there were more impromptu gatherings.', rating: 3, tags: ['neutral', 'isolated', 'social'] },
+    { type: 'general', name: 'Overall Community Feeling', feedback: 'Great place for families.', rating: 4, tags: ['positive', 'family'] },
+];
+
+const POSITIVE_KEYWORDS = ['love', 'loved', 'great', 'excellent', 'fantastic', 'amazing', 'fun', 'happy', 'good', 'clean', 'peaceful', 'relaxing', 'friendly', 'welcoming', 'perfect', 'awesome'];
+const NEGATIVE_KEYWORDS = ['too noisy', 'noisy', 'crowded', 'loud', 'boring', 'bad', 'difficult', 'isolated', 'struggle', 'impossible'];
+Wireframe Idea:
+
++-----------------------------------------------------+
+| Community Vibe Analyzer (Multifamily AI Demo)       |
+|-----------------------------------------------------|
+|  Uncover the true pulse of your community through AI! |
+|                                                     |
+|  [Analyze Community Feedback] Button                |
+|-----------------------------------------------------|
+|  Overall Community Vibe:                            |
+|  [😊] Positive & Engaged!                            |
+|  (Based on aggregated resident feedback)            |
+|                                                     |
+|  ---------------------------------------------------|
+|                                                     |
+|  Vibe Breakdown by Category:                        |
+|                                                     |
+|  Social Events:                                     |
+|  Sentiment: [🟢 Very Positive] (Avg. 4.5/5)         |
+|  Top Keywords: "fun", "social", "great food"        |
+|  Recommendations: Plan more outdoor social events.  |
+|                                                     |
+|  Fitness Center:                                    |
+|  Sentiment: [🟡 Mixed] (Avg. 3.0/5)                  |
+|  Top Keywords: "crowded", "equipment", "busy"       |
+|  Recommendations: Consider expanding hours or adding equipment. |
+|                                                     |
+|  Co-working Space:                                  |
+|  Sentiment: [🟢 Positive] (Avg. 4.0/5)             |
+|  Top Keywords: "quiet", "productive", "wifi"        |
+|  Recommendations: Promote as a quiet focus area.    |
+|                                                     |
+|  ---------------------------------------------------|
+|                                                     |
+|  Emerging Themes/Keywords:                          |
+|  - #FamilyFriendly: High positive mentions          |
+|  - #PetOwners: Strong engagement                    |
+|  - #QuietSpacesNeeded: Recurring negative feedback  |
++-----------------------------------------------------+
+|  Disclaimer: Demo uses simulated data & basic NLP.  |
++-----------------------------------------------------+
+Technologies:
+
+Frontend: HTML, CSS, JavaScript.
+
+AI Logic: Pure JavaScript for string searching, keyword matching, sentiment scoring (simple positive/negative keyword count), and aggregation. No external NLP libraries needed for this demo.
+
+2. Automated Lease Document Analyzer
+AI Concept: Rule-Based Information Extraction & Simplification (NLP-Lite). This AI identifies key clauses in a simulated lease document and presents them in a simplified, human-readable format, acting as a smart "cliffs notes" for complex legal text.
+
+The Problem It Solves: Lease agreements are notoriously long, complex, and filled with legal jargon. Residents often sign them without fully understanding critical clauses like pet policies, early termination fees, or maintenance responsibilities. This tool aims to demystify legal documents, empowering residents with clearer information and reducing misunderstandings or disputes.
+
+Why it's Unique & High Impact: This is incredibly practical and addresses a common pain point for both residents and property managers. It demonstrates AI's ability to extract structured data from unstructured text, a core NLP task, and then present it in an easily digestible way. It highlights AI's role in improving transparency and user experience in real estate transactions.
+
+User Story(ies):
+
+As a new resident, I want to quickly understand the most important clauses in my lease agreement without reading 50 pages of legalese.
+
+As a property manager, I want to provide a tool that helps residents self-serve answers to common lease questions, reducing inquiries to my team.
+
+As someone reviewing a lease for a friend, I want a quick way to identify the "gotchas" or critical terms.
+
+Core AI Functionality:
+
+Input: Simulated lease text (a long string containing various clauses).
+
+Processing:
+
+Keyword/Phrase Matching: The JavaScript will iterate through the simulated lease text, looking for specific trigger phrases or keywords associated with critical clauses (e.g., "pet policy," "early termination," "security deposit," "maintenance responsibility," "notice to vacate").
+
+Contextual Extraction: Once a keyword is found, extract the surrounding sentence or paragraph.
+
+Simplification/Highlighting: Present the extracted clause. For the demo, you can pair the complex clause with a pre-written simplified explanation.
+
+Categorization: Group extracted clauses by topic (e.g., "Financials," "Living Rules," "Lease End").
+
+Output:
+
+A "Key Clauses Overview" section summarizing the findings.
+
+Detailed sections for each identified clause, showing:
+
+The exact (simulated) legal text from the lease.
+
+A "Simplified Explanation" generated by the AI (pre-written for the demo).
+
+Relevant figures (e.g., "Security Deposit: $X," "Notice Period: Y days").
+
+Simulated Data:
+
+leaseData.js
+
+JavaScript
+
+const SIMULATED_LEASE_TEXT = `
+This Lease Agreement (the "Agreement") is entered into as of July 1, 2025, between Landlord LLC ("Landlord") and Jane Doe ("Tenant"). The Premises located at 123 Main St, Apt 4B, Centennial, CO, 80112, shall be used solely for residential purposes.
+
+**Article 3.0: Rent and Payment Terms.** Tenant agrees to pay monthly rent of One Thousand Eight Hundred Dollars ($1,800.00) on the first day of each month. A late fee of $50.00 will be assessed for payments received after the 5th day of the month.
+
+**Article 4.0: Security Deposit.** Tenant shall pay a security deposit of Two Thousand Five Hundred Dollars ($2,500.00) upon signing this Agreement. This deposit is refundable within 30 days of lease termination, less any deductions for damages beyond normal wear and tear, or unpaid rent.
+
+**Article 6.0: Pet Policy.** Tenant may keep up to two (2) domestic pets, provided they weigh no more than 40 pounds each. A non-refundable pet fee of $300.00 per pet is required. Certain breeds, including Pit Bulls, Rottweilers, and Doberman Pinschers, are strictly prohibited. All pets must be registered with the Landlord.
+
+**Article 9.0: Maintenance and Repairs.** Tenant is responsible for minor maintenance, including changing light bulbs and air filters. Landlord is responsible for structural repairs, plumbing, and major appliance repairs. Tenant must submit all maintenance requests in writing via the tenant portal.
+
+**Article 11.0: Early Termination.** In the event Tenant wishes to terminate this Agreement prior to the end of the Lease Term, Tenant shall be liable for two (2) months' rent as an early termination fee, in addition to all outstanding rent until a new tenant is secured. A 60-day written notice is also required.
+
+**Article 12.0: Notice to Vacate.** Tenant must provide Landlord with a minimum of sixty (60) days written notice prior to the lease expiration date if Tenant intends to vacate the Premises. Failure to provide timely notice may result in forfeiture of the security deposit.
+`;
+
+const LEASE_CLAUSES = [
+    {
+        keyword: "rent and payment terms",
+        title: "Rent & Payment Terms",
+        explanation: "Your monthly rent amount and when it's due. Also, details on late fees.",
+        extract_pattern: /Article 3\.0: Rent and Payment Terms\.([\s\S]*?)Article/i, // Non-greedy match until next Article
+        data_extraction: {
+            rent: /\$(\d[\d,\.]+\.\d{2})/,
+            late_fee: /\$(\d+\.\d{2}) will be assessed/
+        }
+    },
+    {
+        keyword: "security deposit",
+        title: "Security Deposit",
+        explanation: "The amount of your security deposit and conditions for its refund.",
+        extract_pattern: /Article 4\.0: Security Deposit\.([\s\S]*?)Article/i,
+        data_extraction: {
+            deposit_amount: /\$(\d[\d,\.]+\.\d{2})/,
+            refund_period: /(\d+) days of lease termination/
+        }
+    },
+    {
+        keyword: "pet policy",
+        title: "Pet Policy",
+        explanation: "Rules regarding pets, including types, fees, and prohibited breeds.",
+        extract_pattern: /Article 6\.0: Pet Policy\.([\s\S]*?)Article/i,
+        data_extraction: {
+            max_pets: /(\d+) domestic pets/,
+            pet_fee: /\$(\d+\.\d{2}) per pet/,
+            prohibited_breeds: /prohibited\. (.*?)\./ // Extract until end of sentence
+        }
+    },
+    {
+        keyword: "early termination",
+        title: "Early Termination",
+        explanation: "What happens if you need to break your lease early, including fees and notice period.",
+        extract_pattern: /Article 11\.0: Early Termination\.([\s\S]*?)Article/i,
+        data_extraction: {
+            fee: /(\d+) \((\w+)\) months' rent as an early termination fee/,
+            notice_period: /(\d+)-day written notice is also required/
+        }
+    },
+    {
+        keyword: "maintenance and repairs",
+        title: "Maintenance & Repairs",
+        explanation: "Clarifies who is responsible for different types of repairs (tenant vs. landlord).",
+        extract_pattern: /Article 9\.0: Maintenance and Repairs\.([\s\S]*?)Article/i,
+        data_extraction: {} // No specific numbers to extract for demo, just text
+    },
+    {
+        keyword: "notice to vacate",
+        title: "Notice to Vacate",
+        explanation: "The notice period you must give before moving out at the end of your lease term.",
+        extract_pattern: /Article 12\.0: Notice to Vacate\.([\s\S]*?)$/i, // Match to end of string if it's the last clause
+        data_extraction: {
+            notice_period: /(\d+) \((\w+)\) days written notice/
+        }
+    }
+];
+Wireframe Idea:
+
++-----------------------------------------------------+
+| Automated Lease Document Analyzer (Multifamily AI)  |
+|-----------------------------------------------------|
+|  Understand your lease agreement quickly with AI!   |
+|                                                     |
+|  [Analyze My Lease] Button                          |
+|  (Using pre-loaded simulated lease text)            |
+|-----------------------------------------------------|
+|  Key Clauses Overview:                              |
+|                                                     |
+|  [📋] Financials: Rent, Security Deposit            |
+|  [🐾] Living Rules: Pet Policy                      |
+|  [🛠️] Property Care: Maintenance & Repairs          |
+|  [👋] Lease End: Early Termination, Notice to Vacate |
+|                                                     |
+|  ---------------------------------------------------|
+|                                                     |
+|  Detailed Clause Breakdown:                         |
+|                                                     |
+|  1. Rent & Payment Terms                            |
+|     Legal Text: "Tenant agrees to pay monthly rent of |
+|     One Thousand Eight Hundred Dollars ($1,800.00)..."|
+|     Simplified: "Your rent is $1,800/month, due on the |
+|     1st. Late fee of $50 after the 5th."            |
+|                                                     |
+|  2. Security Deposit                                |
+|     Legal Text: "Tenant shall pay a security deposit of |
+|     Two Thousand Five Hundred Dollars ($2,500.00)..."|
+|     Simplified: "Deposit is $2,500. Refundable within |
+|     30 days, less damages/unpaid rent."             |
+|                                                     |
+|  (Continue for other identified clauses)            |
++-----------------------------------------------------+
+|  Disclaimer: Demo uses simulated data & basic NLP.  |
+|   Not legal advice. Consult a lawyer for real leases.|
++-----------------------------------------------------+
+Technologies:
+
+Frontend: HTML, CSS, JavaScript.
+
+AI Logic: Pure JavaScript for regular expression (regex) matching to extract clauses and simple string manipulation. The "simplification" is pre-defined for each clause in the data.

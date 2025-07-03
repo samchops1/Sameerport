@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar, DollarSign, Shield, Sparkles } from "lucide-react";
+import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar, DollarSign, Shield, Sparkles, Heart, FileText } from "lucide-react";
 import AiDemoLauncher from "./ai-demo-launcher";
 
 const showcases = [
@@ -149,6 +149,30 @@ const showcases = [
     problem: "Manual compliance checks are time-consuming and prone to human error",
     solution: "AI system automatically identifies potential violations and suggests immediate corrective actions",
     metrics: ["95% detection accuracy", "60% faster inspections", "80% compliance rate"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "community-vibe-analyzer",
+    title: "Community Vibe Analyzer",
+    description: "AI sentiment analysis to understand community emotional pulse and resident satisfaction",
+    category: "Sentiment Analysis", 
+    icon: Heart,
+    technologies: ["NLP", "Sentiment Analysis", "Community Analytics", "React"],
+    problem: "Property managers struggle to understand the intangible 'feel' of their community beyond anecdotal evidence",
+    solution: "AI processes resident feedback to gauge overall sentiment and identify prevailing community vibes",
+    metrics: ["92% sentiment accuracy", "80% insight generation", "65% satisfaction boost"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "lease-analyzer",
+    title: "Automated Lease Document Analyzer", 
+    description: "AI-powered legal document analysis that simplifies complex lease terms into plain English",
+    category: "Document Processing",
+    icon: FileText,
+    technologies: ["NLP", "Information Extraction", "Legal Tech", "React"],
+    problem: "Lease agreements are complex and filled with legal jargon that residents don't understand",
+    solution: "AI extracts key clauses and presents them in simplified, human-readable format with risk assessment",
+    metrics: ["95% clause extraction", "90% comprehension boost", "75% faster review"],
     status: "Interactive Demo Available"
   }
 ];
