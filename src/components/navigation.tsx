@@ -52,12 +52,12 @@ export default function Navigation() {
     }`}>
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <button 
-            onClick={() => scrollToSection("home")}
+          <Link
+            href="/"
             className="font-serif font-semibold text-xl text-gray-800 hover:text-blue-600 transition-colors"
           >
             Sameer Chopra
-          </button>
+          </Link>
           
           {/* Desktop Navigation */}
           <div className="hidden md:flex space-x-8">

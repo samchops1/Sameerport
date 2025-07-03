@@ -212,3 +212,5 @@ LinkedIn Profile: https://www.linkedin.com/in/sameer-chopra-78721116/
 - July 2, 2025: Added Community Vibe Analyzer (14th showcase) - AI sentiment analysis for understanding community emotional pulse and resident satisfaction
 - July 2, 2025: Added Automated Lease Document Analyzer (15th showcase) - AI-powered legal document processing that simplifies complex lease terms
 - July 2, 2025: Portfolio now features 14 comprehensive AI demonstrations covering complete multifamily ecosystem with community insights and legal tech
+- July 3, 2025: Fixed mobile navigation scroll behavior - Home page now properly scrolls to top when navigating from showcase page
+- July 3, 2025: Updated navigation component to use proper Link components for better routing consistency across devices

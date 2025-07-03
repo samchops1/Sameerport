@@ -28,6 +28,13 @@ export default function Home() {
     }
   }, []);
 
+  // Also scroll to top when navigating to home page
+  useEffect(() => {
+    if (window.location.pathname === "/" && !window.location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-white">
       <Navigation />
