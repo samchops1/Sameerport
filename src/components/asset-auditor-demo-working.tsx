@@ -42,6 +42,7 @@ export default function AssetAuditorDemo() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const animationRef = useRef<number | null>(null);
   const modelRef = useRef<any>(null);
+  const isLiveModeRef = useRef<boolean>(false);
 
   // Load TensorFlow.js and COCO-SSD model on demand
   const loadModelOnDemand = async () => {
@@ -194,10 +195,10 @@ export default function AssetAuditorDemo() {
   };
 
   const detectObjectsInVideo = async () => {
-    console.log('🔄 Detection loop running - live mode:', isLiveMode, 'video ready:', videoRef.current?.readyState, 'canvas:', !!canvasRef.current);
+    console.log('🔄 Detection loop running - live mode:', isLiveModeRef.current, 'video ready:', videoRef.current?.readyState, 'canvas:', !!canvasRef.current);
     
-    if (!videoRef.current || !canvasRef.current || !isLiveMode || !stream) {
-      console.log('❌ Missing requirements - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'live:', isLiveMode, 'stream:', !!stream);
+    if (!videoRef.current || !canvasRef.current || !isLiveModeRef.current || !stream) {
+      console.log('❌ Missing requirements - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'live:', isLiveModeRef.current, 'stream:', !!stream);
       return;
     }
 
@@ -269,7 +270,7 @@ export default function AssetAuditorDemo() {
     }
 
     // Continue detection loop
-    if (isLiveMode) {
+    if (isLiveModeRef.current) {
       animationRef.current = requestAnimationFrame(detectObjectsInVideo);
     }
   };
@@ -287,6 +288,7 @@ export default function AssetAuditorDemo() {
       }
 
       setIsLiveMode(true);
+      isLiveModeRef.current = true;
 
       const mediaStream = await navigator.mediaDevices.getUserMedia({ 
         video: { 
@@ -302,6 +304,7 @@ export default function AssetAuditorDemo() {
         videoRef.current.srcObject = mediaStream;
         videoRef.current.onloadeddata = () => {
           console.log('Video stream started - beginning TensorFlow.js detection');
+          console.log('✅ Live mode ref set to:', isLiveModeRef.current);
           detectObjectsInVideo();
         };
       }
@@ -314,6 +317,7 @@ export default function AssetAuditorDemo() {
 
   const stopLiveDetection = () => {
     setIsLiveMode(false);
+    isLiveModeRef.current = false;
     
     if (animationRef.current) {
       cancelAnimationFrame(animationRef.current);
