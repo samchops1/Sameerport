@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Alert, AlertDescription } from "./ui/alert";
@@ -13,28 +13,17 @@ interface DetectedAsset {
   details?: string;
 }
 
-interface DetectedObject {
-  class: string;
-  confidence: number;
-  bbox: [number, number, number, number];
-}
-
 export default function AssetAuditorDemo() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isWebcamActive, setIsWebcamActive] = useState(false);
   const [detectedAssets, setDetectedAssets] = useState<DetectedAsset[]>([]);
   const [recommendations, setRecommendations] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [isModelLoading, setIsModelLoading] = useState(false);
-  const [modelLoaded, setModelLoaded] = useState(false);
-  const [detectedObjects, setDetectedObjects] = useState<DetectedObject[]>([]);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const modelRef = useRef<any>(null);
-  const animationRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
@@ -386,38 +375,6 @@ export default function AssetAuditorDemo() {
                 <li>• Maintenance issue identification and categorization</li>
                 <li>• Move-in/move-out condition documentation</li>
                 <li>• Compliance verification for safety equipment</li>
-              </ul>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Business Impact Section */}
-      <Card className="bg-gradient-to-br from-green-50 to-blue-50 border-green-200">
-        <CardHeader>
-          <CardTitle className="text-green-800">Business Impact</CardTitle>
-          <CardDescription className="text-green-600">
-            Revolutionize property inspections with AI-powered asset detection and automated maintenance recommendations
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div>
-              <h4 className="font-semibold text-green-700 mb-2">Inspection Efficiency Benefits:</h4>
-              <ul className="text-sm text-green-600 space-y-1">
-                <li>• Reduce inspection time by 70% with automated asset detection</li>
-                <li>• Eliminate human error in asset identification and condition assessment</li>
-                <li>• Generate detailed inspection reports instantly with AI analysis</li>
-                <li>• Scale inspections across entire portfolios without additional staff</li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-blue-700 mb-2">Maintenance & Cost Savings:</h4>
-              <ul className="text-sm text-blue-600 space-y-1">
-                <li>• Prevent costly breakdowns with predictive maintenance recommendations</li>
-                <li>• Reduce maintenance costs by 40% through early problem detection</li>
-                <li>• Automate compliance documentation for insurance and regulatory requirements</li>
-                <li>• Optimize capital expenditure planning with asset condition tracking</li>
               </ul>
             </div>
           </div>
