@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Camera, Upload, StopCircle, AlertCircle } from "lucide-react";
@@ -69,7 +69,7 @@ export default function AssetAuditorDemo() {
         setDetectedAssets(assets);
         latestAssetsRef.current = assets;
         setRecommendations(result.recommendations || []);
-        
+
         // Update live bounding boxes for CSS overlay
         if (isLiveModeRef.current) {
           setLiveBoundingBoxes(assets);
@@ -199,7 +199,7 @@ export default function AssetAuditorDemo() {
 
   const captureAndAnalyze = async () => {
     console.log('🔍 captureAndAnalyze called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'liveMode:', isLiveModeRef.current, 'stream:', !!streamRef.current);
-    
+
     if (!videoRef.current || !canvasRef.current) {
       console.log('❌ Missing video or canvas refs - video:', !!videoRef.current, 'canvas:', !!canvasRef.current);
       return;
@@ -229,19 +229,19 @@ export default function AssetAuditorDemo() {
 
     // Get image data for AI analysis
     const imageData = canvas.toDataURL('image/jpeg', 0.8);
-    
+
     try {
       // Analyze with Gemini Vision API
       await analyzeImage(imageData);
       console.log('✅ Live detection analysis completed');
-      
+
       // Draw bounding boxes immediately after analysis completes
       if (latestAssetsRef.current.length > 0) {
         console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets...');
         // Use setTimeout to ensure refs are still available after async operation
         setTimeout(() => {
           if (canvasRef.current && videoRef.current) {
-            drawBoundingBoxes(latestAssetsRef.current);
+            drawPredictions(latestAssetsRef.current);
           } else {
             console.log('❌ Refs lost after async operation - canvas:', !!canvasRef.current, 'video:', !!videoRef.current);
           }
@@ -270,9 +270,9 @@ export default function AssetAuditorDemo() {
     return categories[asset] || "General";
   };
 
-  const drawBoundingBoxes = (assets: DetectedAsset[]) => {
+  const drawPredictions = (assets: DetectedAsset[]) => {
     console.log('🎨 drawPredictions called with', assets.length, 'assets');
-    
+
     if (!canvasRef.current || !videoRef.current) {
       console.log('❌ Canvas or video ref missing - canvas:', !!canvasRef.current, 'video:', !!videoRef.current);
       return;
@@ -306,19 +306,19 @@ export default function AssetAuditorDemo() {
     // Draw bright green bounding boxes for detected assets
     assets.forEach((asset, index) => {
       let bbox = asset.bbox;
-      
+
       // If no bbox provided, create a visible one for demo
       if (!bbox || !Array.isArray(bbox) || bbox.length !== 4) {
         const cols = 2;
         const colIndex = index % cols;
         const rowIndex = Math.floor(index / cols);
-        
+
         // Create bigger, more visible boxes
         const boxWidth = Math.min(canvas.width * 0.35, 220);
         const boxHeight = Math.min(canvas.height * 0.25, 140);
         const marginX = canvas.width * 0.05;
         const marginY = canvas.height * 0.05;
-        
+
         bbox = [
           marginX + colIndex * (boxWidth + 30),
           marginY + rowIndex * (boxHeight + 30),
@@ -341,7 +341,7 @@ export default function AssetAuditorDemo() {
       ctx.strokeStyle = '#00FF00'; // Bright green
       ctx.lineWidth = 6;
       ctx.strokeRect(clampedX, clampedY, clampedWidth, clampedHeight);
-      
+
       // Add white inner border for contrast
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 2;
@@ -458,24 +458,24 @@ export default function AssetAuditorDemo() {
                       display: 'block'
                     }}
                   />
-                  
+
                   {/* CSS Overlay Bounding Boxes */}
                   {liveBoundingBoxes.length > 0 && (
                     <div className="absolute top-0 left-0 w-full h-full pointer-events-none" style={{ zIndex: 15 }}>
                       {liveBoundingBoxes.map((asset, index) => {
                         const bbox = asset.bbox || [50 + index * 150, 50, 120, 90];
                         const [x, y, width, height] = bbox;
-                        
+
                         // Use the actual canvas dimensions from the logs (640x480)
                         const canvasWidth = 640;
                         const canvasHeight = 480;
-                        
+
                         // Calculate percentage positions for responsive overlay
                         const leftPercent = Math.max(0, Math.min(95, (x / canvasWidth) * 100));
                         const topPercent = Math.max(0, Math.min(95, (y / canvasHeight) * 100));
                         const widthPercent = Math.max(5, Math.min(90, (width / canvasWidth) * 100));
                         const heightPercent = Math.max(5, Math.min(90, (height / canvasHeight) * 100));
-                        
+
                         return (
                           <div
                             key={`${index}-${asset.name}`}
@@ -589,38 +589,6 @@ export default function AssetAuditorDemo() {
           </CardContent>
         </Card>
       </div>
-
-      {/* Business Impact Section */}
-      <Card className="bg-gradient-to-br from-green-50 to-blue-50 border-green-200">
-        <CardHeader>
-          <CardTitle className="text-green-800">Business Impact</CardTitle>
-          <CardDescription className="text-green-600">
-            Revolutionize property inspections with AI-powered asset detection and automated maintenance recommendations
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div>
-              <h4 className="font-semibold text-green-700 mb-2">Inspection Efficiency Benefits:</h4>
-              <ul className="text-sm text-green-600 space-y-1">
-                <li>• Reduce inspection time by 70% with automated asset detection</li>
-                <li>• Eliminate human error in asset identification and condition assessment</li>
-                <li>• Generate detailed inspection reports instantly with AI analysis</li>
-                <li>• Scale inspections across entire portfolios without additional staff</li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-blue-700 mb-2">Maintenance & Cost Savings:</h4>
-              <ul className="text-sm text-blue-600 space-y-1">
-                <li>• Prevent costly breakdowns with predictive maintenance recommendations</li>
-                <li>• Reduce maintenance costs by 40% through early problem detection</li>
-                <li>• Automate compliance documentation for insurance and regulatory requirements</li>
-                <li>• Optimize capital expenditure planning with asset condition tracking</li>
-              </ul>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
