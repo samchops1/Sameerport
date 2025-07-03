@@ -22,6 +22,9 @@ export default function Home() {
           element.scrollIntoView({ behavior: "smooth" });
         }
       }, 100); // Small delay to ensure elements are rendered
+    } else {
+      // Scroll to top if no fragment
+      window.scrollTo(0, 0);
     }
   }, []);
 
