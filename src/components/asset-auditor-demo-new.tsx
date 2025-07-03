@@ -26,6 +26,8 @@ export default function AssetAuditorDemo() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const detectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const isLiveModeRef = useRef<boolean>(false);
 
   // Cleanup function
   useEffect(() => {
@@ -120,6 +122,8 @@ export default function AssetAuditorDemo() {
       });
 
       setStream(mediaStream);
+      streamRef.current = mediaStream;
+      isLiveModeRef.current = true;
 
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
@@ -152,8 +156,9 @@ export default function AssetAuditorDemo() {
   };
 
   const stopLiveDetection = () => {
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
       setStream(null);
     }
 
@@ -162,6 +167,7 @@ export default function AssetAuditorDemo() {
       detectionIntervalRef.current = null;
     }
 
+    isLiveModeRef.current = false;
     setIsLiveMode(false);
     setDetectedAssets([]);
 
@@ -221,16 +227,16 @@ export default function AssetAuditorDemo() {
   };
 
   const captureAndAnalyze = async () => {
-    console.log('🔍 captureAndAnalyze called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'liveMode:', isLiveMode, 'stream:', !!stream);
+    console.log('🔍 captureAndAnalyze called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'liveMode:', isLiveModeRef.current, 'stream:', !!streamRef.current);
     
     if (!videoRef.current || !canvasRef.current) {
       console.log('❌ Missing video or canvas refs - video:', !!videoRef.current, 'canvas:', !!canvasRef.current);
       return;
     }
 
-    // Use stream as the primary indicator instead of isLiveMode
-    if (!stream) {
-      console.log('❌ No stream available, exiting detection');
+    // Use streamRef as the primary indicator instead of state
+    if (!streamRef.current || !isLiveModeRef.current) {
+      console.log('❌ No stream available or live mode disabled, exiting detection');
       return;
     }
 
