@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Shield, AlertTriangle, CheckCircle, Building, Home, Zap, Dumbbell, Waves, Loader2 } from "lucide-react";
@@ -400,27 +400,37 @@ export default function BuildingComplianceCheckerDemo() {
         </Card>
       </div>
 
-      {/* Business Impact Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="text-center">
-          <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-blue-600 mb-1">95%</div>
-            <div className="text-sm text-gray-600">Detection Accuracy</div>
-          </CardContent>
-        </Card>
-        <Card className="text-center">
-          <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-green-600 mb-1">60%</div>
-            <div className="text-sm text-gray-600">Faster Inspections</div>
-          </CardContent>
-        </Card>
-        <Card className="text-center">
-          <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-purple-600 mb-1">80%</div>
-            <div className="text-sm text-gray-600">Compliance Rate</div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Business Impact Section */}
+      <Card className="bg-gradient-to-br from-red-50 to-orange-50 border-red-200">
+        <CardHeader>
+          <CardTitle className="text-red-800">Business Impact</CardTitle>
+          <CardDescription className="text-red-600">
+            Protect your investment and ensure tenant safety through intelligent compliance monitoring
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div>
+              <h4 className="font-semibold text-red-700 mb-2">Risk Mitigation Benefits:</h4>
+              <ul className="text-sm text-red-600 space-y-1">
+                <li>• Prevent $500,000+ liability exposure through proactive violation detection</li>
+                <li>• Reduce insurance premiums by 15-25% with documented compliance monitoring</li>
+                <li>• Avoid costly code violations and municipal fines with early detection</li>
+                <li>• Minimize legal risks through systematic safety documentation</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-orange-700 mb-2">Operational Excellence:</h4>
+              <ul className="text-sm text-orange-600 space-y-1">
+                <li>• Accelerate inspection processes by 60% with AI-powered analysis</li>
+                <li>• Standardize compliance checks across entire portfolio</li>
+                <li>• Reduce inspection costs through automated preliminary assessments</li>
+                <li>• Improve property manager efficiency with instant violation alerts</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="text-center">
         <p className="text-sm text-gray-500 italic">

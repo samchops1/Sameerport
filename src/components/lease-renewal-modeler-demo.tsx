@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { TrendingUp, DollarSign, User, Calendar } from "lucide-react";
@@ -298,27 +298,37 @@ export default function LeaseRenewalModelerDemo() {
         </Card>
       </div>
 
-      {/* Business Impact Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="text-center">
-          <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-blue-600 mb-1">85%</div>
-            <div className="text-sm text-gray-600">Model Accuracy</div>
-          </CardContent>
-        </Card>
-        <Card className="text-center">
-          <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-green-600 mb-1">$2.3M</div>
-            <div className="text-sm text-gray-600">Revenue Optimized</div>
-          </CardContent>
-        </Card>
-        <Card className="text-center">
-          <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-purple-600 mb-1">18%</div>
-            <div className="text-sm text-gray-600">Churn Reduction</div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Business Impact Section */}
+      <Card className="bg-gradient-to-br from-green-50 to-teal-50 border-green-200">
+        <CardHeader>
+          <CardTitle className="text-green-800">Business Impact</CardTitle>
+          <CardDescription className="text-green-600">
+            Optimize rental revenue and minimize vacancy risks through data-driven renewal strategies
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div>
+              <h4 className="font-semibold text-green-700 mb-2">Revenue Optimization Benefits:</h4>
+              <ul className="text-sm text-green-600 space-y-1">
+                <li>• Maximize rental income with AI-powered price optimization strategies</li>
+                <li>• Increase renewal rates by 25% through personalized rental scenarios</li>
+                <li>• Prevent $2.3M+ revenue loss through predictive churn modeling</li>
+                <li>• Balance rent growth with tenant retention for sustainable profitability</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-teal-700 mb-2">Strategic Advantages:</h4>
+              <ul className="text-sm text-teal-600 space-y-1">
+                <li>• Reduce vacancy costs by 40% with data-driven renewal timing</li>
+                <li>• Optimize lease terms based on market conditions and tenant profiles</li>
+                <li>• Automate complex renewal negotiations with scenario modeling</li>
+                <li>• Improve property manager efficiency through intelligent recommendations</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="text-center">
         <p className="text-sm text-gray-500 italic">
