@@ -21,6 +21,7 @@ export default function AssetAuditorDemo() {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isLiveMode, setIsLiveMode] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const [liveBoundingBoxes, setLiveBoundingBoxes] = useState<DetectedAsset[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -68,6 +69,11 @@ export default function AssetAuditorDemo() {
         setDetectedAssets(assets);
         latestAssetsRef.current = assets;
         setRecommendations(result.recommendations || []);
+        
+        // Update live bounding boxes for CSS overlay
+        if (isLiveModeRef.current) {
+          setLiveBoundingBoxes(assets);
+        }
       } else {
         throw new Error(result.error || 'Analysis failed');
       }
@@ -515,6 +521,43 @@ export default function AssetAuditorDemo() {
                       display: 'block'
                     }}
                   />
+                  
+                  {/* CSS Overlay Bounding Boxes */}
+                  {liveBoundingBoxes.length > 0 && (
+                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none" style={{ zIndex: 15 }}>
+                      {liveBoundingBoxes.map((asset, index) => {
+                        const bbox = asset.bbox || [50 + index * 150, 50, 120, 90];
+                        const [x, y, width, height] = bbox;
+                        
+                        // Calculate percentage positions for responsive overlay
+                        const leftPercent = (x / 640) * 100;
+                        const topPercent = (y / 480) * 100;
+                        const widthPercent = (width / 640) * 100;
+                        const heightPercent = (height / 480) * 100;
+                        
+                        return (
+                          <div
+                            key={index}
+                            className="absolute border-4 border-green-500 bg-green-500 bg-opacity-10"
+                            style={{
+                              left: `${leftPercent}%`,
+                              top: `${topPercent}%`,
+                              width: `${widthPercent}%`,
+                              height: `${heightPercent}%`,
+                              minWidth: '60px',
+                              minHeight: '40px',
+                              maxWidth: '90%',
+                              maxHeight: '90%'
+                            }}
+                          >
+                            <div className="absolute -top-8 left-0 bg-green-500 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                              {asset.name} ({(asset.confidence * 100).toFixed(0)}%)
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </>
               ) : uploadedImage ? (
                 <img
