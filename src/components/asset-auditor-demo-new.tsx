@@ -229,10 +229,72 @@ export default function AssetAuditorDemo() {
       await analyzeImage(imageData);
       console.log('✅ Live detection analysis completed');
       
-      // Draw bounding boxes immediately after analysis completes
+      // Draw bounding boxes directly here since we have the canvas context
       if (latestAssetsRef.current.length > 0) {
-        console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets...');
-        drawBoundingBoxes(latestAssetsRef.current);
+        console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets directly...');
+        
+        // Draw the video frame again since it was cleared
+        ctx.drawImage(video, 0, 0);
+        
+        // Draw bounding boxes directly
+        latestAssetsRef.current.forEach((asset, index) => {
+          let bbox = asset.bbox;
+          
+          // If no bbox provided, generate one
+          if (!bbox) {
+            const marginX = 50;
+            const marginY = 50;
+            const boxWidth = 120;
+            const boxHeight = 90;
+            const cols = Math.floor((canvas.width - 2 * marginX + 30) / (boxWidth + 30));
+            const rowIndex = Math.floor(index / cols);
+            const colIndex = index % cols;
+            
+            bbox = [
+              marginX + colIndex * (boxWidth + 30),
+              marginY + rowIndex * (boxHeight + 30),
+              boxWidth,
+              boxHeight
+            ];
+          }
+
+          const [x, y, width, height] = bbox;
+
+          // Ensure coordinates are within canvas bounds
+          const clampedX = Math.max(2, Math.min(x, canvas.width - width - 2));
+          const clampedY = Math.max(2, Math.min(y, canvas.height - height - 2));
+          const clampedWidth = Math.min(width, canvas.width - clampedX - 2);
+          const clampedHeight = Math.min(height, canvas.height - clampedY - 2);
+
+          console.log(`Drawing box ${index}: (${clampedX}, ${clampedY}) ${clampedWidth}x${clampedHeight}`);
+
+          // Draw thick neon green rectangle
+          ctx.strokeStyle = '#00FF00'; // Bright green
+          ctx.lineWidth = 6;
+          ctx.strokeRect(clampedX, clampedY, clampedWidth, clampedHeight);
+          
+          // Add white inner border for contrast
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(clampedX + 3, clampedY + 3, clampedWidth - 6, clampedHeight - 6);
+
+          // Draw label background
+          ctx.fillStyle = 'rgba(0, 255, 0, 0.9)'; // Bright green background
+          const textHeight = 30;
+          const labelY = clampedY > textHeight + 5 ? clampedY - textHeight - 2 : clampedY + clampedHeight + 5;
+          const labelWidth = Math.max(clampedWidth, 200);
+          ctx.fillRect(clampedX, labelY, labelWidth, textHeight);
+
+          // Draw text label
+          ctx.fillStyle = '#000000'; // Black text
+          ctx.font = 'bold 16px Arial';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          const label = `${asset.name} (${(asset.confidence * 100).toFixed(0)}%)`;
+          ctx.fillText(label, clampedX + 8, labelY + textHeight / 2);
+        });
+        
+        console.log('✅ Direct drawing completed');
       }
     } catch (error) {
       console.error('❌ Live detection analysis failed:', error);
