@@ -6,7 +6,7 @@ import { Camera, Upload, StopCircle, AlertCircle } from "lucide-react";
 
 interface DetectedObject {
   class: string;
-  confidence: number;
+  score: number;
   bbox: [number, number, number, number];
 }
 
@@ -194,7 +194,10 @@ export default function AssetAuditorDemo() {
   };
 
   const detectObjectsInVideo = async () => {
+    console.log('🔄 Detection loop running - live mode:', isLiveMode, 'video ready:', videoRef.current?.readyState, 'canvas:', !!canvasRef.current);
+    
     if (!videoRef.current || !canvasRef.current || !isLiveMode || !stream) {
+      console.log('❌ Missing requirements - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'live:', isLiveMode, 'stream:', !!stream);
       return;
     }
 
@@ -210,9 +213,18 @@ export default function AssetAuditorDemo() {
 
     if (videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA) {
       try {
+        console.log('🔍 Running TensorFlow.js detection...');
         // Perform detection using TensorFlow.js
         const predictions = await model.detect(videoRef.current);
-        console.log('Detected objects:', predictions.length);
+        console.log('✅ Raw TensorFlow.js predictions:', predictions.length, predictions.map(p => `${p.class} (${Math.round(p.score*100)}%)`));
+        
+        // Show ALL predictions first, then filter
+        if (predictions.length > 0) {
+          console.log('🎯 All detected objects:');
+          predictions.forEach((pred: any, i: number) => {
+            console.log(`  ${i}: ${pred.class} - ${Math.round(pred.score*100)}% confidence`);
+          });
+        }
         
         // Filter for relevant objects that could be property assets
         const relevantPredictions = predictions.filter((prediction: any) => 
@@ -221,9 +233,10 @@ export default function AssetAuditorDemo() {
            'microwave', 'oven', 'toaster', 'sink', 'refrigerator', 'book', 'clock'].includes(prediction.class)
         );
 
-        console.log('Relevant predictions:', relevantPredictions.length);
+        console.log('🏠 Property-relevant predictions:', relevantPredictions.length);
 
         if (relevantPredictions.length > 0) {
+          console.log('🎨 Drawing bounding boxes for:', relevantPredictions.map(p => p.class));
           drawBoundingBoxes(relevantPredictions);
           
           // Convert to asset format
@@ -237,6 +250,7 @@ export default function AssetAuditorDemo() {
           }));
           
           setDetectedAssets(assets);
+          console.log('📋 Updated detected assets list with', assets.length, 'items');
         } else {
           // Clear canvas if nothing detected
           if (canvasRef.current) {
@@ -248,8 +262,10 @@ export default function AssetAuditorDemo() {
           setDetectedAssets([]);
         }
       } catch (error) {
-        console.error('Detection error:', error);
+        console.error('❌ Detection error:', error);
       }
+    } else {
+      console.log('⏳ Video not ready yet, readyState:', videoRef.current.readyState);
     }
 
     // Continue detection loop
