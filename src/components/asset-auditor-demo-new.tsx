@@ -139,7 +139,7 @@ export default function AssetAuditorDemo() {
               detectionIntervalRef.current = setInterval(() => {
                 console.log('Capturing frame for analysis...');
                 captureAndAnalyze();
-              }, 1500); // 1.5 seconds for more responsive demo
+              }, 5000); // 5 seconds to avoid API overload
             }, 1000);
           }).catch((error) => {
             console.error('Video play failed:', error);
@@ -249,57 +249,27 @@ export default function AssetAuditorDemo() {
       return;
     }
 
-    console.log('🎯 NEW - Capturing frame for analysis...');
+    console.log('📸 Capturing frame for AI analysis...');
 
-    // For live detection, use simulated detection with immediate visual feedback
-    const simulatedAssets = generateSimulatedAssets();
-    console.log('✅ NEW - Generated live detection assets:', simulatedAssets.length, 'items');
-    setDetectedAssets(simulatedAssets);
+    // Draw current frame to canvas for analysis
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
+
+    // Get image data for AI analysis
+    const imageData = canvas.toDataURL('image/jpeg', 0.8);
     
-    // FORCE drawing to happen immediately
-    console.log('🖼️ NEW - About to call drawBoundingBoxes with', simulatedAssets.length, 'assets...');
     try {
-      drawBoundingBoxes(simulatedAssets);
-      console.log('✨ NEW - drawBoundingBoxes call completed successfully');
+      // Analyze with Gemini Vision API
+      await analyzeImage(imageData);
+      console.log('✅ Live detection analysis completed');
     } catch (error) {
-      console.error('❌ NEW - Error in drawBoundingBoxes:', error);
+      console.error('❌ Live detection analysis failed:', error);
+      // Fall back to previous detection results if available
     }
   };
 
-  const generateSimulatedAssets = (): DetectedAsset[] => {
-    console.log('generateSimulatedAssets called');
-    const assets = [
-      { name: "Refrigerator", category: "Kitchen Appliance" },
-      { name: "Microwave", category: "Kitchen Appliance" },
-      { name: "Kitchen Sink", category: "Plumbing Fixture" },
-      { name: "Ceiling Light", category: "Lighting" },
-      { name: "Electrical Outlet", category: "Electrical" },
-      { name: "Cabinet", category: "Furniture" },
-      { name: "Window", category: "Structural" },
-      { name: "Door", category: "Structural" }
-    ];
 
-    // Select 2-4 random assets
-    const numAssets = Math.floor(Math.random() * 3) + 2;
-    const selectedAssets = assets.sort(() => 0.5 - Math.random()).slice(0, numAssets);
-
-    const result = selectedAssets.map((asset, index) => ({
-      name: asset.name,
-      confidence: 0.82 + Math.random() * 0.15, // 82-97% confidence
-      category: asset.category,
-      condition: ["Good", "Fair", "Excellent"][Math.floor(Math.random() * 3)],
-      details: `Detected ${asset.name.toLowerCase()} in property inspection`,
-      bbox: [
-        50 + index * 120,  // Spread horizontally
-        50 + (index % 2) * 100,  // Alternate vertically
-        100 + Math.random() * 50, // width 100-150
-        80 + Math.random() * 40   // height 80-120
-      ] as [number, number, number, number]
-    }));
-    
-    console.log('Generated assets with bboxes:', result);
-    return result;
-  };
 
   const getCategoryForAsset = (asset: string): string => {
     const categories: { [key: string]: string } = {
