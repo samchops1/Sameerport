@@ -40,7 +40,14 @@ export default function AssetAuditorDemo() {
   // This is cleaner and triggers whenever the assets change, for both live and static images.
   useEffect(() => {
     if (detectedAssets.length > 0) {
-      drawBoundingBoxes(detectedAssets);
+      // Add small delay to ensure refs are available after async operations
+      const timeoutId = setTimeout(() => {
+        console.log('🎨 Drawing', detectedAssets.length, 'detected assets...');
+        console.log('❌ Refs lost after async operation - canvas:', !!canvasRef.current, 'video:', !!videoRef.current);
+        drawBoundingBoxes(detectedAssets);
+      }, 100);
+      
+      return () => clearTimeout(timeoutId);
     } else {
       // Clear canvas if no assets are detected
       const canvas = canvasRef.current;
