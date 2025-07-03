@@ -149,7 +149,7 @@ export default function AssetAuditorDemo() {
               detectionIntervalRef.current = setInterval(() => {
                 console.log('Capturing frame for analysis...');
                 captureAndAnalyze();
-              }, 5000); // 5 seconds to avoid API overload
+              }, 15000); // 15 seconds to avoid performance issues
             }, 1000);
           }).catch((error) => {
             console.error('Video play failed:', error);
@@ -198,10 +198,10 @@ export default function AssetAuditorDemo() {
 
 
   const captureAndAnalyze = async () => {
-    console.log('🔍 captureAndAnalyze called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'liveMode:', isLiveModeRef.current, 'stream:', !!streamRef.current);
+    console.log('🔍 captureAndAnalyze called - video:', !!videoRef.current, 'liveMode:', isLiveModeRef.current, 'stream:', !!streamRef.current);
     
-    if (!videoRef.current || !canvasRef.current) {
-      console.log('❌ Missing video or canvas refs - video:', !!videoRef.current, 'canvas:', !!canvasRef.current);
+    if (!videoRef.current) {
+      console.log('❌ Missing video ref');
       return;
     }
 
@@ -212,106 +212,38 @@ export default function AssetAuditorDemo() {
     }
 
     const video = videoRef.current;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
 
-    if (!ctx || video.videoWidth === 0 || video.videoHeight === 0) {
-      console.log('⏳ Video not ready yet, skipping frame - ctx:', !!ctx, 'videoWidth:', video.videoWidth, 'videoHeight:', video.videoHeight);
+    if (video.videoWidth === 0 || video.videoHeight === 0) {
+      console.log('⏳ Video not ready yet, skipping frame - videoWidth:', video.videoWidth, 'videoHeight:', video.videoHeight);
       return;
     }
 
     console.log('📸 Capturing frame for AI analysis...');
 
-    // Draw current frame to canvas for analysis
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    ctx.drawImage(video, 0, 0);
+    // Create temporary canvas for image capture only - no rendering
+    const tempCanvas = document.createElement('canvas');
+    const tempCtx = tempCanvas.getContext('2d');
+    
+    if (!tempCtx) {
+      console.log('❌ Cannot create temporary canvas');
+      return;
+    }
+
+    // Set canvas size and capture frame
+    tempCanvas.width = video.videoWidth;
+    tempCanvas.height = video.videoHeight;
+    tempCtx.drawImage(video, 0, 0);
 
     // Get image data for AI analysis
-    const imageData = canvas.toDataURL('image/jpeg', 0.8);
+    const imageData = tempCanvas.toDataURL('image/jpeg', 0.8);
     
     try {
       // Analyze with Gemini Vision API
       await analyzeImage(imageData);
       console.log('✅ Live detection analysis completed');
       console.log('📊 Assets in ref:', latestAssetsRef.current.length, latestAssetsRef.current);
-      
-      // Draw bounding boxes directly here since we have the canvas context
-      if (latestAssetsRef.current.length > 0) {
-        console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets directly...');
-        
-        // Clear canvas and ensure it's visible
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        console.log('🖼️ Canvas cleared, size:', canvas.width, 'x', canvas.height);
-        
-        // Don't redraw the video frame - just draw the boxes over the live video
-        // Draw bounding boxes directly  
-        latestAssetsRef.current.forEach((asset, index) => {
-          let bbox = asset.bbox;
-          
-          // If no bbox provided, generate one
-          if (!bbox) {
-            const marginX = 50;
-            const marginY = 50;
-            const boxWidth = 120;
-            const boxHeight = 90;
-            const cols = Math.floor((canvas.width - 2 * marginX + 30) / (boxWidth + 30));
-            const rowIndex = Math.floor(index / cols);
-            const colIndex = index % cols;
-            
-            bbox = [
-              marginX + colIndex * (boxWidth + 30),
-              marginY + rowIndex * (boxHeight + 30),
-              boxWidth,
-              boxHeight
-            ];
-          }
-
-          const [x, y, width, height] = bbox;
-
-          // Ensure coordinates are within canvas bounds
-          const clampedX = Math.max(2, Math.min(x, canvas.width - width - 2));
-          const clampedY = Math.max(2, Math.min(y, canvas.height - height - 2));
-          const clampedWidth = Math.min(width, canvas.width - clampedX - 2);
-          const clampedHeight = Math.min(height, canvas.height - clampedY - 2);
-
-          console.log(`Drawing box ${index}: (${clampedX}, ${clampedY}) ${clampedWidth}x${clampedHeight}`);
-
-          // Draw super bright neon green rectangle with thick border
-          ctx.strokeStyle = '#00FF00'; // Bright green
-          ctx.lineWidth = 8; // Even thicker for better visibility
-          ctx.strokeRect(clampedX, clampedY, clampedWidth, clampedHeight);
-          
-          // Add bright yellow inner border for maximum contrast
-          ctx.strokeStyle = '#FFFF00'; // Yellow
-          ctx.lineWidth = 4;
-          ctx.strokeRect(clampedX + 4, clampedY + 4, clampedWidth - 8, clampedHeight - 8);
-          
-          // Add a semi-transparent fill for extra visibility
-          ctx.fillStyle = 'rgba(0, 255, 0, 0.1)';
-          ctx.fillRect(clampedX, clampedY, clampedWidth, clampedHeight);
-
-          // Draw label background
-          ctx.fillStyle = 'rgba(0, 255, 0, 0.9)'; // Bright green background
-          const textHeight = 30;
-          const labelY = clampedY > textHeight + 5 ? clampedY - textHeight - 2 : clampedY + clampedHeight + 5;
-          const labelWidth = Math.max(clampedWidth, 200);
-          ctx.fillRect(clampedX, labelY, labelWidth, textHeight);
-
-          // Draw text label
-          ctx.fillStyle = '#000000'; // Black text
-          ctx.font = 'bold 16px Arial';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          const label = `${asset.name} (${(asset.confidence * 100).toFixed(0)}%)`;
-          ctx.fillText(label, clampedX + 8, labelY + textHeight / 2);
-        });
-        
-        console.log('✅ Direct drawing completed');
-      }
     } catch (error) {
       console.error('❌ Live detection analysis failed:', error);
-      // Fall back to previous detection results if available
     }
   };
 
@@ -511,21 +443,11 @@ export default function AssetAuditorDemo() {
                     className="w-full h-auto"
                     style={{ display: 'block' }}
                   />
-                  <canvas
-                    ref={canvasRef}
-                    className="absolute top-0 left-0 w-full h-full"
-                    style={{ 
-                      pointerEvents: 'none',
-                      zIndex: 10,
-                      objectFit: 'contain',
-                      display: 'block'
-                    }}
-                  />
+                  {/* Canvas removed to improve performance */}
                   
                   {/* CSS Overlay Bounding Boxes */}
                   {liveBoundingBoxes.length > 0 && (
                     <div className="absolute top-0 left-0 w-full h-full pointer-events-none" style={{ zIndex: 15 }}>
-                      {console.log('🔥 Rendering CSS overlay with', liveBoundingBoxes.length, 'boxes')}
                       {liveBoundingBoxes.map((asset, index) => {
                         const bbox = asset.bbox || [50 + index * 150, 50, 120, 90];
                         const [x, y, width, height] = bbox;
