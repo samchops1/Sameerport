@@ -149,7 +149,7 @@ export default function AssetAuditorDemo() {
               detectionIntervalRef.current = setInterval(() => {
                 console.log('Capturing frame for analysis...');
                 captureAndAnalyze();
-              }, 15000); // 15 seconds to avoid performance issues
+              }, 5000); // 5 seconds to avoid API overload
             }, 1000);
           }).catch((error) => {
             console.error('Video play failed:', error);
@@ -198,10 +198,10 @@ export default function AssetAuditorDemo() {
 
 
   const captureAndAnalyze = async () => {
-    console.log('🔍 captureAndAnalyze called - video:', !!videoRef.current, 'liveMode:', isLiveModeRef.current, 'stream:', !!streamRef.current);
+    console.log('🔍 captureAndAnalyze called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'liveMode:', isLiveModeRef.current, 'stream:', !!streamRef.current);
     
-    if (!videoRef.current) {
-      console.log('❌ Missing video ref');
+    if (!videoRef.current || !canvasRef.current) {
+      console.log('❌ Missing video or canvas refs - video:', !!videoRef.current, 'canvas:', !!canvasRef.current);
       return;
     }
 
@@ -212,36 +212,34 @@ export default function AssetAuditorDemo() {
     }
 
     const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
 
-    if (video.videoWidth === 0 || video.videoHeight === 0) {
-      console.log('⏳ Video not ready yet, skipping frame - videoWidth:', video.videoWidth, 'videoHeight:', video.videoHeight);
+    if (!ctx || video.videoWidth === 0 || video.videoHeight === 0) {
+      console.log('⏳ Video not ready yet, skipping frame - ctx:', !!ctx, 'videoWidth:', video.videoWidth, 'videoHeight:', video.videoHeight);
       return;
     }
 
     console.log('📸 Capturing frame for AI analysis...');
 
-    // Create temporary canvas for image capture only - no rendering
-    const tempCanvas = document.createElement('canvas');
-    const tempCtx = tempCanvas.getContext('2d');
-    
-    if (!tempCtx) {
-      console.log('❌ Cannot create temporary canvas');
-      return;
-    }
-
-    // Set canvas size and capture frame
-    tempCanvas.width = video.videoWidth;
-    tempCanvas.height = video.videoHeight;
-    tempCtx.drawImage(video, 0, 0);
+    // Draw current frame to canvas for analysis
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
 
     // Get image data for AI analysis
-    const imageData = tempCanvas.toDataURL('image/jpeg', 0.8);
+    const imageData = canvas.toDataURL('image/jpeg', 0.8);
     
     try {
       // Analyze with Gemini Vision API
       await analyzeImage(imageData);
       console.log('✅ Live detection analysis completed');
-      console.log('📊 Assets in ref:', latestAssetsRef.current.length, latestAssetsRef.current);
+      
+      // Draw bounding boxes immediately after analysis completes
+      if (latestAssetsRef.current.length > 0) {
+        console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets...');
+        drawBoundingBoxes(latestAssetsRef.current);
+      }
     } catch (error) {
       console.error('❌ Live detection analysis failed:', error);
     }
@@ -443,7 +441,16 @@ export default function AssetAuditorDemo() {
                     className="w-full h-auto"
                     style={{ display: 'block' }}
                   />
-                  {/* Canvas removed to improve performance */}
+                  <canvas
+                    ref={canvasRef}
+                    className="absolute top-0 left-0 w-full h-full"
+                    style={{ 
+                      pointerEvents: 'none',
+                      zIndex: 10,
+                      objectFit: 'contain',
+                      display: 'block'
+                    }}
+                  />
                   
                   {/* CSS Overlay Bounding Boxes */}
                   {liveBoundingBoxes.length > 0 && (
