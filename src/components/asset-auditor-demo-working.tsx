@@ -122,6 +122,73 @@ export default function AssetAuditorDemo() {
       "Personal Item": "General"
     };
     return categories[asset] || "General";
+  }
+
+  const getCategoryForObject = (objectName: string): string => {
+    const categories: Record<string, string> = {
+      // Electronics
+      'laptop': 'Electronics',
+      'cell phone': 'Electronics',
+      'tv': 'Electronics',
+      'remote': 'Electronics',
+      'keyboard': 'Electronics',
+      'mouse': 'Electronics',
+      
+      // Furniture
+      'chair': 'Furniture',
+      'couch': 'Furniture',
+      'bed': 'Furniture',
+      'dining table': 'Furniture',
+      
+      // Appliances
+      'microwave': 'Appliances',
+      'oven': 'Appliances',
+      'toaster': 'Appliances',
+      'refrigerator': 'Appliances',
+      
+      // Plumbing
+      'sink': 'Plumbing',
+      'toilet': 'Plumbing',
+      
+      // Personal Items
+      'bottle': 'Personal Items',
+      'cup': 'Personal Items',
+      'book': 'Personal Items',
+      'handbag': 'Personal Items',
+      'backpack': 'Personal Items',
+      
+      // Food & Drinks
+      'banana': 'Food & Drinks',
+      'apple': 'Food & Drinks',
+      'orange': 'Food & Drinks',
+      'sandwich': 'Food & Drinks',
+      'pizza': 'Food & Drinks',
+      'wine glass': 'Food & Drinks',
+      
+      // Transportation
+      'car': 'Transportation',
+      'bicycle': 'Transportation',
+      'motorcycle': 'Transportation',
+      'bus': 'Transportation',
+      
+      // Animals
+      'person': 'People',
+      'cat': 'Animals',
+      'dog': 'Animals',
+      'bird': 'Animals',
+      
+      // Sports
+      'sports ball': 'Sports',
+      'tennis racket': 'Sports',
+      'baseball bat': 'Sports',
+      'skateboard': 'Sports',
+      
+      // Tools
+      'scissors': 'Tools',
+      'hair drier': 'Tools',
+      'toothbrush': 'Tools'
+    };
+    return categories[objectName] || 'Objects';
   };
 
   const drawBoundingBoxes = (predictions: DetectedObject[]) => {
@@ -244,7 +311,7 @@ export default function AssetAuditorDemo() {
             const assets = relevantPredictions.map((pred: any) => ({
               name: pred.class,
               confidence: Math.round(pred.score * 100),
-              category: "Object",
+              category: getCategoryForObject(pred.class),
               condition: "Detected",
               details: `Detected ${pred.class} with ${Math.round(pred.score * 100)}% confidence`,
               bbox: pred.bbox
