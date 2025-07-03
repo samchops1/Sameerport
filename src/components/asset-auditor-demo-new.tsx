@@ -525,32 +525,46 @@ export default function AssetAuditorDemo() {
                   {/* CSS Overlay Bounding Boxes */}
                   {liveBoundingBoxes.length > 0 && (
                     <div className="absolute top-0 left-0 w-full h-full pointer-events-none" style={{ zIndex: 15 }}>
+                      {console.log('🔥 Rendering CSS overlay with', liveBoundingBoxes.length, 'boxes')}
                       {liveBoundingBoxes.map((asset, index) => {
                         const bbox = asset.bbox || [50 + index * 150, 50, 120, 90];
                         const [x, y, width, height] = bbox;
                         
+                        // Use the actual canvas dimensions from the logs (640x480)
+                        const canvasWidth = 640;
+                        const canvasHeight = 480;
+                        
                         // Calculate percentage positions for responsive overlay
-                        const leftPercent = (x / 640) * 100;
-                        const topPercent = (y / 480) * 100;
-                        const widthPercent = (width / 640) * 100;
-                        const heightPercent = (height / 480) * 100;
+                        const leftPercent = Math.max(0, Math.min(95, (x / canvasWidth) * 100));
+                        const topPercent = Math.max(0, Math.min(95, (y / canvasHeight) * 100));
+                        const widthPercent = Math.max(5, Math.min(90, (width / canvasWidth) * 100));
+                        const heightPercent = Math.max(5, Math.min(90, (height / canvasHeight) * 100));
                         
                         return (
                           <div
-                            key={index}
-                            className="absolute border-4 border-green-500 bg-green-500 bg-opacity-10"
+                            key={`${index}-${asset.name}`}
+                            className="absolute border-4 border-green-400 bg-green-400 bg-opacity-20 shadow-lg"
                             style={{
                               left: `${leftPercent}%`,
                               top: `${topPercent}%`,
                               width: `${widthPercent}%`,
                               height: `${heightPercent}%`,
-                              minWidth: '60px',
-                              minHeight: '40px',
-                              maxWidth: '90%',
-                              maxHeight: '90%'
+                              minWidth: '80px',
+                              minHeight: '60px',
+                              borderColor: '#22c55e',
+                              borderWidth: '3px',
+                              borderStyle: 'solid',
+                              boxShadow: '0 0 10px rgba(34, 197, 94, 0.5)'
                             }}
                           >
-                            <div className="absolute -top-8 left-0 bg-green-500 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                            <div 
+                              className="absolute left-0 bg-green-500 text-white text-xs px-2 py-1 rounded-r font-semibold whitespace-nowrap shadow-md"
+                              style={{
+                                top: topPercent > 10 ? '-28px' : '100%',
+                                backgroundColor: '#22c55e',
+                                zIndex: 20
+                              }}
+                            >
                               {asset.name} ({(asset.confidence * 100).toFixed(0)}%)
                             </div>
                           </div>
