@@ -221,8 +221,16 @@ export default function AssetAuditorDemo() {
   };
 
   const captureAndAnalyze = async () => {
-    if (!videoRef.current || !canvasRef.current || !isLiveMode) {
-      console.log('❌ Missing requirements - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'liveMode:', isLiveMode);
+    console.log('🔍 captureAndAnalyze called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'liveMode:', isLiveMode, 'stream:', !!stream);
+    
+    if (!videoRef.current || !canvasRef.current) {
+      console.log('❌ Missing video or canvas refs - video:', !!videoRef.current, 'canvas:', !!canvasRef.current);
+      return;
+    }
+
+    // Use stream as the primary indicator instead of isLiveMode
+    if (!stream) {
+      console.log('❌ No stream available, exiting detection');
       return;
     }
 
