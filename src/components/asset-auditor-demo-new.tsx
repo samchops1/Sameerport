@@ -21,31 +21,30 @@ export default function AssetAuditorDemo() {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isLiveMode, setIsLiveMode] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
-  const [liveBoundingBoxes, setLiveBoundingBoxes] = useState<DetectedAsset[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const detectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
   const isLiveModeRef = useRef<boolean>(false);
-  const latestAssetsRef = useRef<DetectedAsset[]>([]);
+  const isAnalyzingRef = useRef<boolean>(false);
 
-  // Cleanup function
+  // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-      }
-      if (detectionIntervalRef.current) {
-        clearInterval(detectionIntervalRef.current);
-      }
+      stopLiveDetection();
     };
-  }, [stream]);
+  }, []);
 
   const analyzeImage = async (imageData: string) => {
+    if (isAnalyzingRef.current) {
+      console.log('Analysis already in progress, skipping...');
+      return;
+    }
+
     try {
       setIsAnalyzing(true);
+      isAnalyzingRef.current = true;
       setError(null);
 
       const response = await fetch('/api/vision/analyze', {
@@ -67,12 +66,11 @@ export default function AssetAuditorDemo() {
       if (result.success) {
         const assets = result.assets || [];
         setDetectedAssets(assets);
-        latestAssetsRef.current = assets;
         setRecommendations(result.recommendations || []);
 
-        // Update live bounding boxes for CSS overlay
-        if (isLiveModeRef.current) {
-          setLiveBoundingBoxes(assets);
+        // Draw bounding boxes only in live mode
+        if (isLiveModeRef.current && assets.length > 0) {
+          setTimeout(() => drawBoundingBoxes(assets), 100);
         }
       } else {
         throw new Error(result.error || 'Analysis failed');
@@ -81,22 +79,38 @@ export default function AssetAuditorDemo() {
       console.error('Analysis error:', err);
       setError(err instanceof Error ? err.message : 'Analysis failed');
 
-      // Fallback to simulated data for demo
-      const simulatedAssets: DetectedAsset[] = [
-        { name: "HVAC Unit", confidence: 0.92, category: "Climate Control", condition: "Good", details: "Central air conditioning unit appears to be in working condition" },
-        { name: "Refrigerator", confidence: 0.88, category: "Kitchen Appliance", condition: "Fair", details: "Standard refrigerator, visible wear on handles" },
-        { name: "Sink", confidence: 0.95, category: "Plumbing Fixture", condition: "Good", details: "Kitchen sink with standard faucet" }
+      // Fallback to demo data
+      const demoAssets: DetectedAsset[] = [
+        { 
+          name: "HVAC Unit", 
+          confidence: 0.92, 
+          category: "Climate Control", 
+          condition: "Good", 
+          details: "Central air conditioning unit",
+          bbox: [50, 50, 150, 100]
+        },
+        { 
+          name: "Refrigerator", 
+          confidence: 0.88, 
+          category: "Kitchen Appliance", 
+          condition: "Fair", 
+          details: "Standard refrigerator",
+          bbox: [220, 80, 140, 120]
+        }
       ];
 
-      setDetectedAssets(simulatedAssets);
-      latestAssetsRef.current = simulatedAssets;
+      setDetectedAssets(demoAssets);
       setRecommendations([
         "Schedule annual HVAC maintenance",
-        "Consider refrigerator handle replacement",
-        "Check sink drainage and faucet operation"
+        "Consider refrigerator handle replacement"
       ]);
+
+      if (isLiveModeRef.current) {
+        setTimeout(() => drawBoundingBoxes(demoAssets), 100);
+      }
     } finally {
       setIsAnalyzing(false);
+      isAnalyzingRef.current = false;
     }
   };
 
@@ -121,66 +135,86 @@ export default function AssetAuditorDemo() {
   const startLiveDetection = async () => {
     try {
       setError(null);
-      setIsLiveMode(true);
+
+      // Stop any existing detection first
+      stopLiveDetection();
+
+      console.log('Starting camera access...');
 
       const mediaStream = await navigator.mediaDevices.getUserMedia({ 
         video: { 
-          width: { ideal: 640 }, 
-          height: { ideal: 480 },
-          facingMode: 'environment'
+          width: { ideal: 640, max: 1280 }, 
+          height: { ideal: 480, max: 720 },
+          facingMode: 'environment',
+          frameRate: { ideal: 15, max: 30 } // Limit frame rate for performance
         } 
       });
 
       setStream(mediaStream);
-      streamRef.current = mediaStream;
+      setIsLiveMode(true);
       isLiveModeRef.current = true;
 
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
 
         const playPromise = videoRef.current.play();
-
         if (playPromise !== undefined) {
-          playPromise.then(() => {
-            console.log('Video playback started successfully');
-            // Start detection after video stabilizes
-            setTimeout(() => {
-              console.log('Starting live detection interval');
-              detectionIntervalRef.current = setInterval(() => {
-                console.log('Capturing frame for analysis...');
-                captureAndAnalyze();
-              }, 5000); // 5 seconds to avoid API overload
-            }, 1000);
-          }).catch((error) => {
-            console.error('Video play failed:', error);
-            setError('Failed to start video playback. Please try again.');
-          });
+          await playPromise;
+          console.log('Video started successfully');
+
+          // Start detection with longer interval for better performance
+          setTimeout(() => {
+            if (isLiveModeRef.current) {
+              startDetectionLoop();
+            }
+          }, 2000); // Wait for video to stabilize
         }
       }
 
     } catch (err) {
       console.error('Camera access error:', err);
-      setError('Unable to access camera. Please check permissions and ensure you are using HTTPS.');
-      setIsLiveMode(false);
+      setError('Unable to access camera. Please check permissions.');
+      stopLiveDetection();
     }
   };
 
-  const stopLiveDetection = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-      setStream(null);
+  const startDetectionLoop = () => {
+    if (detectionIntervalRef.current) {
+      clearInterval(detectionIntervalRef.current);
     }
 
+    // Reduced frequency to prevent performance issues
+    detectionIntervalRef.current = setInterval(() => {
+      if (isLiveModeRef.current && !isAnalyzingRef.current) {
+        captureAndAnalyze();
+      }
+    }, 8000); // 8 seconds between detections for better performance
+  };
+
+  const stopLiveDetection = () => {
+    console.log('Stopping live detection...');
+
+    // Clear interval first
     if (detectionIntervalRef.current) {
       clearInterval(detectionIntervalRef.current);
       detectionIntervalRef.current = null;
     }
 
+    // Stop camera stream
+    if (stream) {
+      stream.getTracks().forEach(track => {
+        track.stop();
+        console.log('Stopped track:', track.kind);
+      });
+      setStream(null);
+    }
+
+    // Reset states
     isLiveModeRef.current = false;
     setIsLiveMode(false);
     setDetectedAssets([]);
 
+    // Clear video
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
@@ -194,20 +228,8 @@ export default function AssetAuditorDemo() {
     }
   };
 
-  // Test function to force green boxes to appear
-
-
   const captureAndAnalyze = async () => {
-    console.log('🔍 captureAndAnalyze called - video:', !!videoRef.current, 'canvas:', !!canvasRef.current, 'liveMode:', isLiveModeRef.current, 'stream:', !!streamRef.current);
-
-    if (!videoRef.current || !canvasRef.current) {
-      console.log('❌ Missing video or canvas refs - video:', !!videoRef.current, 'canvas:', !!canvasRef.current);
-      return;
-    }
-
-    // Use streamRef as the primary indicator instead of state
-    if (!streamRef.current || !isLiveModeRef.current) {
-      console.log('❌ No stream available or live mode disabled, exiting detection');
+    if (!videoRef.current || !canvasRef.current || !isLiveModeRef.current) {
       return;
     }
 
@@ -216,112 +238,56 @@ export default function AssetAuditorDemo() {
     const ctx = canvas.getContext('2d');
 
     if (!ctx || video.videoWidth === 0 || video.videoHeight === 0) {
-      console.log('⏳ Video not ready yet, skipping frame - ctx:', !!ctx, 'videoWidth:', video.videoWidth, 'videoHeight:', video.videoHeight);
+      console.log('Video not ready, skipping frame');
       return;
     }
 
-    console.log('📸 Capturing frame for AI analysis...');
+    console.log('Capturing frame for analysis...');
 
-    // Draw current frame to canvas for analysis
+    // Set canvas size to match video
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
+
+    // Draw current frame
     ctx.drawImage(video, 0, 0);
 
-    // Get image data for AI analysis
-    const imageData = canvas.toDataURL('image/jpeg', 0.8);
+    // Get image data
+    const imageData = canvas.toDataURL('image/jpeg', 0.7); // Reduced quality for performance
 
-    try {
-      // Analyze with Gemini Vision API
-      await analyzeImage(imageData);
-      console.log('✅ Live detection analysis completed');
-
-      // Draw bounding boxes immediately after analysis completes
-      if (latestAssetsRef.current.length > 0) {
-        console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets...');
-        // Use setTimeout to ensure refs are still available after async operation
-        setTimeout(() => {
-          if (canvasRef.current && videoRef.current) {
-            drawPredictions(latestAssetsRef.current);
-          } else {
-            console.log('❌ Refs lost after async operation - canvas:', !!canvasRef.current, 'video:', !!videoRef.current);
-          }
-        }, 100);
-      }
-    } catch (error) {
-      console.error('❌ Live detection analysis failed:', error);
-    }
+    // Analyze
+    await analyzeImage(imageData);
   };
 
-
-
-  const getCategoryForAsset = (asset: string): string => {
-    const categories: { [key: string]: string } = {
-      "HVAC Unit": "Climate Control",
-      "Refrigerator": "Kitchen Appliance", 
-      "Oven": "Kitchen Appliance",
-      "Dishwasher": "Kitchen Appliance",
-      "Sink": "Plumbing Fixture",
-      "Toilet": "Plumbing Fixture",
-      "Shower": "Bathroom Fixture",
-      "Water Heater": "Utilities",
-      "Electrical Panel": "Electrical",
-      "Light Fixture": "Lighting"
-    };
-    return categories[asset] || "General";
-  };
-
-  const drawPredictions = (assets: DetectedAsset[]) => {
-    console.log('🎨 drawPredictions called with', assets.length, 'assets');
-
-    if (!canvasRef.current || !videoRef.current) {
-      console.log('❌ Canvas or video ref missing - canvas:', !!canvasRef.current, 'video:', !!videoRef.current);
+  const drawBoundingBoxes = (assets: DetectedAsset[]) => {
+    if (!canvasRef.current || !videoRef.current || !isLiveModeRef.current) {
       return;
     }
 
     const canvas = canvasRef.current;
     const video = videoRef.current;
     const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      console.log('❌ Canvas context missing');
-      return;
-    }
+    if (!ctx) return;
 
-    // Get the actual rendered size of the video element
-    const videoRect = video.getBoundingClientRect();
-    const displayWidth = Math.floor(videoRect.width);
-    const displayHeight = Math.floor(videoRect.height);
+    // Ensure canvas matches video size
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
 
-    // Set canvas size to match the video display size
-    canvas.width = displayWidth;
-    canvas.height = displayHeight;
-
-    console.log('📏 Canvas dimensions:', canvas.width, 'x', canvas.height);
-    console.log('📏 Canvas style:', canvas.style.cssText);
-    console.log('👁️ Canvas visibility:', window.getComputedStyle(canvas).visibility);
-    console.log('🖼️ Canvas display:', window.getComputedStyle(canvas).display);
-
-    // Clear the canvas (transparent overlay)
+    // Clear previous drawings
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Draw bright green bounding boxes for detected assets
+    // Draw bounding boxes
     assets.forEach((asset, index) => {
       let bbox = asset.bbox;
 
-      // If no bbox provided, create a visible one for demo
+      // Generate fallback bbox if not provided
       if (!bbox || !Array.isArray(bbox) || bbox.length !== 4) {
-        const cols = 2;
-        const colIndex = index % cols;
-        const rowIndex = Math.floor(index / cols);
-
-        // Create bigger, more visible boxes
-        const boxWidth = Math.min(canvas.width * 0.35, 220);
-        const boxHeight = Math.min(canvas.height * 0.25, 140);
-        const marginX = canvas.width * 0.05;
-        const marginY = canvas.height * 0.05;
+        const boxWidth = Math.min(canvas.width * 0.25, 160);
+        const boxHeight = Math.min(canvas.height * 0.2, 120);
+        const margin = 20;
 
         bbox = [
-          marginX + colIndex * (boxWidth + 30),
-          marginY + rowIndex * (boxHeight + 30),
+          margin + (index % 2) * (boxWidth + margin),
+          margin + Math.floor(index / 2) * (boxHeight + margin),
           boxWidth,
           boxHeight
         ];
@@ -329,42 +295,34 @@ export default function AssetAuditorDemo() {
 
       const [x, y, width, height] = bbox;
 
-      // Ensure coordinates are within canvas bounds
-      const clampedX = Math.max(2, Math.min(x, canvas.width - width - 2));
-      const clampedY = Math.max(2, Math.min(y, canvas.height - height - 2));
-      const clampedWidth = Math.min(width, canvas.width - clampedX - 2);
-      const clampedHeight = Math.min(height, canvas.height - clampedY - 2);
+      // Ensure coordinates are within bounds
+      const clampedX = Math.max(0, Math.min(x, canvas.width - width));
+      const clampedY = Math.max(0, Math.min(y, canvas.height - height));
+      const clampedWidth = Math.min(width, canvas.width - clampedX);
+      const clampedHeight = Math.min(height, canvas.height - clampedY);
 
-      console.log(`Drawing box ${index}: (${clampedX}, ${clampedY}) ${clampedWidth}x${clampedHeight}`);
-
-      // Draw thick neon green rectangle
-      ctx.strokeStyle = '#00FF00'; // Bright green
-      ctx.lineWidth = 6;
+      // Draw green bounding box
+      ctx.strokeStyle = '#00FF00';
+      ctx.lineWidth = 3;
       ctx.strokeRect(clampedX, clampedY, clampedWidth, clampedHeight);
 
-      // Add white inner border for contrast
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(clampedX + 3, clampedY + 3, clampedWidth - 6, clampedHeight - 6);
-
-      // Draw label background
-      ctx.fillStyle = 'rgba(0, 255, 0, 0.9)'; // Bright green background
-      const textHeight = 30;
-      const labelY = clampedY > textHeight + 5 ? clampedY - textHeight - 2 : clampedY + clampedHeight + 5;
-      const labelWidth = Math.max(clampedWidth, 200);
-      ctx.fillRect(clampedX, labelY, labelWidth, textHeight);
-
-      // Draw text label
-      ctx.fillStyle = '#000000'; // Black text
-      ctx.font = 'bold 16px Arial';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
+      // Draw label
       const label = `${asset.name} (${(asset.confidence * 100).toFixed(0)}%)`;
-      ctx.fillText(label, clampedX + 8, labelY + textHeight / 2);
+      ctx.fillStyle = 'rgba(0, 255, 0, 0.8)';
+      ctx.font = '14px Arial';
+      const textMetrics = ctx.measureText(label);
+      const textWidth = textMetrics.width + 8;
+      const textHeight = 20;
+
+      // Label background
+      ctx.fillRect(clampedX, clampedY - textHeight - 2, textWidth, textHeight);
+
+      // Label text
+      ctx.fillStyle = '#000000';
+      ctx.fillText(label, clampedX + 4, clampedY - 6);
     });
 
-    console.log('📋 Completed drawing', assets.length, 'bounding boxes');
-    console.log('🎨 drawPredictions call completed');
+    console.log(`Drew ${assets.length} bounding boxes`);
   };
 
   return (
@@ -407,8 +365,6 @@ export default function AssetAuditorDemo() {
             Stop Detection
           </Button>
         )}
-
-
       </div>
 
       <input
@@ -439,76 +395,24 @@ export default function AssetAuditorDemo() {
           <CardContent>
             <div className="relative bg-gray-100 rounded-lg overflow-hidden" style={{ minHeight: '300px' }}>
               {isLiveMode ? (
-                <>
+                <div className="relative">
                   <video
                     ref={videoRef}
                     autoPlay
                     playsInline
                     muted
                     className="w-full h-auto"
-                    style={{ display: 'block' }}
+                    style={{ display: 'block', maxHeight: '480px' }}
                   />
                   <canvas
                     ref={canvasRef}
-                    className="absolute top-0 left-0 w-full h-full"
+                    className="absolute top-0 left-0 w-full h-full pointer-events-none"
                     style={{ 
-                      pointerEvents: 'none',
                       zIndex: 10,
-                      objectFit: 'contain',
-                      display: 'block'
+                      objectFit: 'contain'
                     }}
                   />
-
-                  {/* CSS Overlay Bounding Boxes */}
-                  {liveBoundingBoxes.length > 0 && (
-                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none" style={{ zIndex: 15 }}>
-                      {liveBoundingBoxes.map((asset, index) => {
-                        const bbox = asset.bbox || [50 + index * 150, 50, 120, 90];
-                        const [x, y, width, height] = bbox;
-
-                        // Use the actual canvas dimensions from the logs (640x480)
-                        const canvasWidth = 640;
-                        const canvasHeight = 480;
-
-                        // Calculate percentage positions for responsive overlay
-                        const leftPercent = Math.max(0, Math.min(95, (x / canvasWidth) * 100));
-                        const topPercent = Math.max(0, Math.min(95, (y / canvasHeight) * 100));
-                        const widthPercent = Math.max(5, Math.min(90, (width / canvasWidth) * 100));
-                        const heightPercent = Math.max(5, Math.min(90, (height / canvasHeight) * 100));
-
-                        return (
-                          <div
-                            key={`${index}-${asset.name}`}
-                            className="absolute border-4 border-green-400 bg-green-400 bg-opacity-20 shadow-lg"
-                            style={{
-                              left: `${leftPercent}%`,
-                              top: `${topPercent}%`,
-                              width: `${widthPercent}%`,
-                              height: `${heightPercent}%`,
-                              minWidth: '80px',
-                              minHeight: '60px',
-                              borderColor: '#22c55e',
-                              borderWidth: '3px',
-                              borderStyle: 'solid',
-                              boxShadow: '0 0 10px rgba(34, 197, 94, 0.5)'
-                            }}
-                          >
-                            <div 
-                              className="absolute left-0 bg-green-500 text-white text-xs px-2 py-1 rounded-r font-semibold whitespace-nowrap shadow-md"
-                              style={{
-                                top: topPercent > 10 ? '-28px' : '100%',
-                                backgroundColor: '#22c55e',
-                                zIndex: 20
-                              }}
-                            >
-                              {asset.name} ({(asset.confidence * 100).toFixed(0)}%)
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </>
+                </div>
               ) : uploadedImage ? (
                 <img
                   src={uploadedImage}
