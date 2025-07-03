@@ -43,42 +43,45 @@ export default function AssetAuditorDemo() {
   const animationRef = useRef<number | null>(null);
   const modelRef = useRef<any>(null);
 
-  // Load TensorFlow.js and COCO-SSD model
-  useEffect(() => {
-    const loadModel = async () => {
-      try {
-        setModelLoading(true);
-        
-        // Load TensorFlow.js
-        if (!window.tf) {
-          const script1 = document.createElement('script');
-          script1.src = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0/dist/tf.min.js';
-          document.head.appendChild(script1);
-          await new Promise(resolve => script1.onload = resolve);
-        }
+  // Load TensorFlow.js and COCO-SSD model on demand
+  const loadModelOnDemand = async () => {
+    if (modelRef.current || modelLoading) return modelRef.current;
+    
+    try {
+      setModelLoading(true);
+      
+      // Load TensorFlow.js
+      if (!window.tf) {
+        const script1 = document.createElement('script');
+        script1.src = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0/dist/tf.min.js';
+        document.head.appendChild(script1);
+        await new Promise(resolve => script1.onload = resolve);
+      }
 
-        // Load COCO-SSD model
-        if (!window.cocoSsd) {
-          const script2 = document.createElement('script');
-          script2.src = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js';
-          document.head.appendChild(script2);
-          await new Promise(resolve => script2.onload = resolve);
-        }
+      // Load COCO-SSD model
+      if (!window.cocoSsd) {
+        const script2 = document.createElement('script');
+        script2.src = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js';
+        document.head.appendChild(script2);
+        await new Promise(resolve => script2.onload = resolve);
+      }
 
-        // Initialize model
+      // Initialize model only when needed
+      if (!modelRef.current) {
         modelRef.current = await window.cocoSsd.load();
         setModel(modelRef.current);
         console.log('TensorFlow.js and COCO-SSD model loaded successfully');
-      } catch (error) {
-        console.error('Failed to load model:', error);
-        setError('Failed to load AI model. Some features may not work.');
-      } finally {
-        setModelLoading(false);
       }
-    };
-
-    loadModel();
-  }, []);
+      
+      return modelRef.current;
+    } catch (error) {
+      console.error('Failed to load model:', error);
+      setError('Failed to load AI model for live detection.');
+      return null;
+    } finally {
+      setModelLoading(false);
+    }
+  };
 
   const mapClassToAsset = (className: string): string => {
     const mapping: { [key: string]: string } = {
@@ -119,27 +122,48 @@ export default function AssetAuditorDemo() {
   };
 
   const drawBoundingBoxes = (predictions: DetectedObject[]) => {
-    if (!canvasRef.current || !videoRef.current) return;
+    if (!canvasRef.current || !videoRef.current) {
+      console.log('Missing canvas or video ref for drawing');
+      return;
+    }
 
     const canvas = canvasRef.current;
     const video = videoRef.current;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) {
+      console.log('No canvas context available');
+      return;
+    }
+
+    // Get video element's current display dimensions
+    const videoRect = video.getBoundingClientRect();
+    const displayWidth = Math.floor(videoRect.width);
+    const displayHeight = Math.floor(videoRect.height);
+    
+    // Set canvas dimensions to match video display
+    canvas.width = displayWidth;
+    canvas.height = displayHeight;
+    
+    // Position canvas exactly over video
+    canvas.style.position = 'absolute';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
+    canvas.style.width = displayWidth + 'px';
+    canvas.style.height = displayHeight + 'px';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = '10';
 
     // Clear previous drawings
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Set canvas size to match video display size
-    const videoRect = video.getBoundingClientRect();
-    canvas.width = videoRect.width;
-    canvas.height = videoRect.height;
+    console.log(`Drawing ${predictions.length} bounding boxes on canvas ${canvas.width}x${canvas.height}`);
     
-    // Calculate scaling factors
-    const scaleX = canvas.width / video.videoWidth;
-    const scaleY = canvas.height / video.videoHeight;
+    // Calculate scaling factors from video stream to display
+    const scaleX = displayWidth / video.videoWidth;
+    const scaleY = displayHeight / video.videoHeight;
 
     // Draw bounding boxes
-    predictions.forEach((prediction) => {
+    predictions.forEach((prediction, index) => {
       const [x, y, width, height] = prediction.bbox;
       
       // Scale coordinates to match canvas size
@@ -148,32 +172,47 @@ export default function AssetAuditorDemo() {
       const scaledWidth = width * scaleX;
       const scaledHeight = height * scaleY;
 
-      // Draw green bounding box
-      ctx.strokeStyle = '#00ff00';
+      console.log(`Box ${index}: ${scaledX},${scaledY} ${scaledWidth}x${scaledHeight}`);
+
+      // Draw bright green bounding box
+      ctx.strokeStyle = '#00FF00';
       ctx.lineWidth = 3;
       ctx.strokeRect(scaledX, scaledY, scaledWidth, scaledHeight);
 
       // Draw label background
-      const label = `${mapClassToAsset(prediction.class)} (${Math.round(prediction.confidence * 100)}%)`;
-      ctx.fillStyle = '#00ff00';
-      ctx.fillRect(scaledX, scaledY - 25, ctx.measureText(label).width + 10, 25);
+      const label = `${mapClassToAsset(prediction.class)} (${Math.round(prediction.score * 100)}%)`;
+      ctx.font = '14px Arial';
+      const textWidth = ctx.measureText(label).width;
+      
+      ctx.fillStyle = '#00FF00';
+      ctx.fillRect(scaledX, scaledY - 25, textWidth + 10, 25);
 
       // Draw label text
       ctx.fillStyle = '#000000';
-      ctx.font = '14px Arial';
       ctx.fillText(label, scaledX + 5, scaledY - 7);
     });
   };
 
   const detectObjectsInVideo = async () => {
-    if (!videoRef.current || !canvasRef.current || !isLiveMode || !stream || !modelRef.current) {
+    if (!videoRef.current || !canvasRef.current || !isLiveMode || !stream) {
+      return;
+    }
+
+    // Ensure model is loaded
+    const model = modelRef.current || await loadModelOnDemand();
+    if (!model) {
+      console.log('Model not available, skipping detection');
+      if (isLiveMode) {
+        animationRef.current = requestAnimationFrame(detectObjectsInVideo);
+      }
       return;
     }
 
     if (videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA) {
       try {
-        // Perform detection
-        const predictions = await modelRef.current.detect(videoRef.current);
+        // Perform detection using TensorFlow.js
+        const predictions = await model.detect(videoRef.current);
+        console.log('Detected objects:', predictions.length);
         
         // Filter for relevant objects that could be property assets
         const relevantPredictions = predictions.filter((prediction: any) => 
@@ -181,6 +220,8 @@ export default function AssetAuditorDemo() {
            'toilet', 'tv', 'laptop', 'mouse', 'remote', 'keyboard', 'cell phone',
            'microwave', 'oven', 'toaster', 'sink', 'refrigerator', 'book', 'clock'].includes(prediction.class)
         );
+
+        console.log('Relevant predictions:', relevantPredictions.length);
 
         if (relevantPredictions.length > 0) {
           drawBoundingBoxes(relevantPredictions);
@@ -197,7 +238,13 @@ export default function AssetAuditorDemo() {
           
           setDetectedAssets(assets);
         } else {
-          // Clear assets if nothing detected
+          // Clear canvas if nothing detected
+          if (canvasRef.current) {
+            const ctx = canvasRef.current.getContext('2d');
+            if (ctx) {
+              ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+            }
+          }
           setDetectedAssets([]);
         }
       } catch (error) {
@@ -214,6 +261,15 @@ export default function AssetAuditorDemo() {
   const startLiveDetection = async () => {
     try {
       setError(null);
+      
+      // Load model first (on demand)
+      console.log('Loading TensorFlow.js model for live detection...');
+      const model = await loadModelOnDemand();
+      if (!model) {
+        setError('Failed to load AI model for live detection.');
+        return;
+      }
+
       setIsLiveMode(true);
 
       const mediaStream = await navigator.mediaDevices.getUserMedia({ 
@@ -229,7 +285,7 @@ export default function AssetAuditorDemo() {
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
         videoRef.current.onloadeddata = () => {
-          console.log('Video stream started.');
+          console.log('Video stream started - beginning TensorFlow.js detection');
           detectObjectsInVideo();
         };
       }
@@ -273,6 +329,7 @@ export default function AssetAuditorDemo() {
       setIsAnalyzing(true);
       setError(null);
 
+      console.log('Using Gemini Vision API for uploaded image analysis...');
       const response = await fetch('/api/analyze-image', {
         method: 'POST',
         headers: {
@@ -284,6 +341,7 @@ export default function AssetAuditorDemo() {
       if (response.ok) {
         const result = await response.json();
         if (result.success && result.assets) {
+          console.log('Gemini analysis completed, detected', result.assets.length, 'assets');
           setDetectedAssets(result.assets);
           setRecommendations(result.recommendations || []);
         } else {
@@ -293,8 +351,8 @@ export default function AssetAuditorDemo() {
         throw new Error('Server error');
       }
     } catch (error) {
-      console.error('Analysis error:', error);
-      setError('Analysis failed. Please try again.');
+      console.error('Gemini analysis error:', error);
+      setError('Image analysis failed. Please try again.');
     } finally {
       setIsAnalyzing(false);
     }
