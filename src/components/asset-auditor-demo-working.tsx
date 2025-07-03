@@ -88,31 +88,7 @@ export default function AssetAuditorDemo() {
     }
   };
 
-  const mapClassToAsset = (className: string): string => {
-    const mapping: { [key: string]: string } = {
-      "person": "Resident/Staff",
-      "chair": "Furniture",
-      "couch": "Furniture", 
-      "potted plant": "Decor",
-      "bed": "Furniture",
-      "dining table": "Furniture",
-      "toilet": "Plumbing Fixture",
-      "tv": "Electronics",
-      "laptop": "Electronics",
-      "mouse": "Electronics",
-      "remote": "Electronics",
-      "keyboard": "Electronics",
-      "cell phone": "Electronics",
-      "microwave": "Kitchen Appliance",
-      "oven": "Kitchen Appliance",
-      "toaster": "Kitchen Appliance", 
-      "sink": "Plumbing Fixture",
-      "refrigerator": "Kitchen Appliance",
-      "book": "Personal Item",
-      "clock": "Decor"
-    };
-    return mapping[className] || className;
-  };
+  // Removed mapClassToAsset - we want to show exactly what TensorFlow detects
 
   const getCategoryForAsset = (asset: string): string => {
     const categories: { [key: string]: string } = {

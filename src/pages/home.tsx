@@ -13,26 +13,36 @@ import { Mail, Phone, Linkedin } from "lucide-react";
 
 export default function Home() {
   useEffect(() => {
-    // Handle URL fragments when page loads
-    const hash = window.location.hash.slice(1); // Remove the # symbol
+    // Force scroll to top immediately on mount
+    window.scrollTo(0, 0);
+    
+    // Handle URL fragments when page loads (only if explicitly provided)
+    const hash = window.location.hash.slice(1);
     if (hash) {
       setTimeout(() => {
         const element = document.getElementById(hash);
         if (element) {
           element.scrollIntoView({ behavior: "smooth" });
         }
-      }, 100); // Small delay to ensure elements are rendered
-    } else {
-      // Scroll to top if no fragment
-      window.scrollTo(0, 0);
+      }, 500); // Longer delay to ensure scroll to top happens first
     }
   }, []);
 
-  // Also scroll to top when navigating to home page
+  // Prevent any unwanted scrolling
   useEffect(() => {
-    if (window.location.pathname === "/" && !window.location.hash) {
-      window.scrollTo(0, 0);
-    }
+    const preventAutoScroll = () => {
+      if (window.location.pathname === "/" && !window.location.hash) {
+        window.scrollTo(0, 0);
+      }
+    };
+    
+    // Set interval to aggressively maintain top position on mobile
+    const interval = setInterval(preventAutoScroll, 100);
+    
+    // Clear after page is fully loaded
+    setTimeout(() => clearInterval(interval), 2000);
+    
+    return () => clearInterval(interval);
   }, []);
 
   return (
