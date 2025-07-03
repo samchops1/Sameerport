@@ -256,8 +256,10 @@ export default function AssetAuditorDemo() {
   };
 
   const drawBoundingBoxes = (assets: DetectedAsset[]) => {
+    console.log('🎨 drawPredictions called with', assets.length, 'assets');
+    
     if (!canvasRef.current || !videoRef.current) {
-      console.log('Canvas or video ref missing');
+      console.log('❌ Canvas or video ref missing - canvas:', !!canvasRef.current, 'video:', !!videoRef.current);
       return;
     }
 
@@ -265,20 +267,23 @@ export default function AssetAuditorDemo() {
     const video = videoRef.current;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      console.log('Canvas context missing');
+      console.log('❌ Canvas context missing');
       return;
     }
 
     // Get the actual rendered size of the video element
     const videoRect = video.getBoundingClientRect();
-    const displayWidth = videoRect.width;
-    const displayHeight = videoRect.height;
+    const displayWidth = Math.floor(videoRect.width);
+    const displayHeight = Math.floor(videoRect.height);
 
     // Set canvas size to match the video display size
     canvas.width = displayWidth;
     canvas.height = displayHeight;
 
-    console.log(`Setting canvas size: ${canvas.width}x${canvas.height}`);
+    console.log('📏 Canvas dimensions:', canvas.width, 'x', canvas.height);
+    console.log('📏 Canvas style:', canvas.style.cssText);
+    console.log('👁️ Canvas visibility:', window.getComputedStyle(canvas).visibility);
+    console.log('🖼️ Canvas display:', window.getComputedStyle(canvas).display);
 
     // Clear the canvas (transparent overlay)
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -343,7 +348,8 @@ export default function AssetAuditorDemo() {
       ctx.fillText(label, clampedX + 8, labelY + textHeight / 2);
     });
 
-    console.log(`Successfully drew ${assets.length} bright green bounding boxes`);
+    console.log('📋 Completed drawing', assets.length, 'bounding boxes');
+    console.log('🎨 drawPredictions call completed');
   };
 
   return (
@@ -428,7 +434,12 @@ export default function AssetAuditorDemo() {
                   <canvas
                     ref={canvasRef}
                     className="absolute top-0 left-0 w-full h-full"
-                    style={{ pointerEvents: 'none' }}
+                    style={{ 
+                      pointerEvents: 'none',
+                      zIndex: 10,
+                      objectFit: 'contain',
+                      display: 'block'
+                    }}
                   />
                 </>
               ) : uploadedImage ? (
