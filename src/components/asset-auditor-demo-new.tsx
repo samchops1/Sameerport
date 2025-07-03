@@ -238,7 +238,14 @@ export default function AssetAuditorDemo() {
       // Draw bounding boxes immediately after analysis completes
       if (latestAssetsRef.current.length > 0) {
         console.log('🎨 Drawing', latestAssetsRef.current.length, 'detected assets...');
-        drawBoundingBoxes(latestAssetsRef.current);
+        // Use setTimeout to ensure refs are still available after async operation
+        setTimeout(() => {
+          if (canvasRef.current && videoRef.current) {
+            drawBoundingBoxes(latestAssetsRef.current);
+          } else {
+            console.log('❌ Refs lost after async operation - canvas:', !!canvasRef.current, 'video:', !!videoRef.current);
+          }
+        }, 100);
       }
     } catch (error) {
       console.error('❌ Live detection analysis failed:', error);
