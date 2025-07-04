@@ -5,7 +5,7 @@ import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Building2, FileText, Lightbulb, Download } from "lucide-react";
+import { Building2, FileText, Lightbulb, Download, Loader2 } from "lucide-react";
 
 const MARKET_PROFILES: Record<string, any> = {
   "80112": {
@@ -135,9 +135,32 @@ export default function MarketAnalyzerDemo() {
   const [propertyClass, setPropertyClass] = useState("B");
   const [showResults, setShowResults] = useState(false);
   const [showPdfDialog, setShowPdfDialog] = useState(false);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [reportContent, setReportContent] = useState<string | null>(null);
 
   const market = MARKET_PROFILES[zipCode];
   const recommendation = market?.recommendations[propertyClass] || (market ? `No specific recommendation for this property class. General outlook: ${market.outlook}` : "");
+
+  async function handleGenerateReport() {
+    setReportLoading(true);
+    setReportError(null);
+    setReportContent(null);
+    try {
+      const res = await fetch("/api/market-analyzer-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ zipCode, propertyClass })
+      });
+      if (!res.ok) throw new Error("Failed to generate report");
+      const data = await res.json();
+      setReportContent(data.report || "No report content returned.");
+    } catch (err: any) {
+      setReportError(err.message || "Unknown error generating report");
+    } finally {
+      setReportLoading(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -215,19 +238,27 @@ export default function MarketAnalyzerDemo() {
                   </div>
                   <Dialog open={showPdfDialog} onOpenChange={setShowPdfDialog}>
                     <DialogTrigger asChild>
-                      <Button className="mt-4" variant="secondary">
-                        <Download className="h-4 w-4 mr-2" /> Download Comprehensive PDF Report
+                      <Button className="mt-4" variant="secondary" onClick={handleGenerateReport}>
+                        <Download className="h-4 w-4 mr-2" /> View Full AI Report
                       </Button>
                     </DialogTrigger>
-                    <DialogContent>
+                    <DialogContent className="max-w-2xl">
                       <DialogHeader>
-                        <DialogTitle>Simulated PDF Report Generation</DialogTitle>
+                        <DialogTitle>Comprehensive AI Market Report</DialogTitle>
                       </DialogHeader>
-                      <div className="py-4 text-center">
-                        <FileText className="h-12 w-12 text-blue-400 mx-auto mb-3" />
-                        <div className="text-lg font-semibold mb-2">This is a simulated action.</div>
-                        <div className="text-gray-600 mb-2">In a full system, this would generate a comprehensive PDF report using real data and advanced analytics APIs.</div>
-                        <div className="text-gray-400 text-sm">(Demo only: No actual PDF is generated.)</div>
+                      <div className="py-4">
+                        {reportLoading ? (
+                          <div className="flex flex-col items-center justify-center py-8">
+                            <Loader2 className="h-8 w-8 animate-spin text-blue-500 mb-3" />
+                            <div className="text-gray-500">Generating report with Gemini AI...</div>
+                          </div>
+                        ) : reportError ? (
+                          <div className="text-red-500">{reportError}</div>
+                        ) : reportContent ? (
+                          <div className="prose max-w-none" style={{ whiteSpace: 'pre-wrap' }}>{reportContent}</div>
+                        ) : (
+                          <div className="text-gray-400">Click the button to generate a comprehensive AI-powered market report.</div>
+                        )}
                       </div>
                     </DialogContent>
                   </Dialog>

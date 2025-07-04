@@ -226,3 +226,40 @@ export async function generateChatResponse(message: string): Promise<string> {
     return "I'm currently having trouble accessing my knowledge base about Sameer's experience. Please try asking your question again, or feel free to contact Sameer directly at sameer.s.chopra@gmail.com for immediate assistance.";
   }
 }
+
+export async function generateMarketAnalyzerReport(zipCode: string, propertyClass: string, marketProfile: any): Promise<string> {
+  // Compose a detailed prompt for Gemini
+  const prompt = `
+You are an expert multifamily real estate investment analyst. Generate a comprehensive, business-style market report for the following market profile and property class. The report should be suitable for an acquisitions team and include:
+- Executive Summary
+- Market Overview (location, outlook, score)
+- Key Financial Metrics (cap rate, NOI, expenses)
+- Property Characteristics (unit mix, amenities, trends)
+- Location Insights (walkability, crime, schools, price/vacancy trends, development)
+- Income Potential (rent roll, rent growth, occupancy)
+- AI Investment Recommendation (tailored to property class)
+- Strategic Considerations (risks, opportunities, next steps)
+- Table or bullet summary of key metrics
+
+Market Profile (simulated data):
+Zip Code: ${zipCode}
+Property Class: ${propertyClass}
+Name: ${marketProfile?.name || "N/A"}
+Market Score: ${marketProfile?.marketScore || "N/A"}
+Outlook: ${marketProfile?.outlook || "N/A"}
+Financial: ${JSON.stringify(marketProfile?.insights?.financial || {})}
+Property: ${JSON.stringify(marketProfile?.insights?.property || {})}
+Location: ${JSON.stringify(marketProfile?.insights?.location || {})}
+Income Potential: ${JSON.stringify(marketProfile?.insights?.incomePotential || {})}
+AI Recommendation: ${marketProfile?.recommendations?.[propertyClass] || "N/A"}
+
+Write the report in clear, professional business language. Use bullet points, tables, and section headers where appropriate. Make it look like a real investment report, not a chat response. Do not mention that the data is simulated.
+`;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-pro",
+    contents: prompt,
+  });
+
+  return response.text || "No report generated.";
+}

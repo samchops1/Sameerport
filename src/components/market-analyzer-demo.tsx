@@ -223,7 +223,39 @@ export default function MarketAnalyzerDemo() {
                         <span>{marketData.demographics.households.toLocaleString()}</span>
                       </div>
                     </div>
-                    <Button className="w-full" onClick={() => setShowReport(false)}>
+                    <Button 
+                      className="w-full" 
+                      onClick={async () => {
+                        try {
+                          // Open PDF in new window for download
+                          const pdfUrl = `/api/market-analyzer-pdf`;
+                          const form = document.createElement('form');
+                          form.method = 'POST';
+                          form.action = pdfUrl;
+                          form.target = '_blank';
+
+                          const zipCodeInput = document.createElement('input');
+                          zipCodeInput.type = 'hidden';
+                          zipCodeInput.name = 'zipCode';
+                          zipCodeInput.value = zipCode;
+
+                          const propertyClassInput = document.createElement('input');
+                          propertyClassInput.type = 'hidden';
+                          propertyClassInput.name = 'propertyClass';
+                          propertyClassInput.value = propertyClass;
+
+                          form.appendChild(zipCodeInput);
+                          form.appendChild(propertyClassInput);
+                          document.body.appendChild(form);
+                          form.submit();
+                          document.body.removeChild(form);
+                          
+                          setShowReport(false);
+                        } catch (error) {
+                          console.error('Error opening report:', error);
+                        }
+                      }}
+                    >
                       <Download className="h-4 w-4 mr-2" />
                       Download PDF Report
                     </Button>
