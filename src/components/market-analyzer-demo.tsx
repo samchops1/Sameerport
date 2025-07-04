@@ -75,6 +75,7 @@ export default function MarketAnalyzerDemo() {
   const [propertyClass, setPropertyClass] = useState("B");
   const [analyzed, setAnalyzed] = useState(false);
   const [showReport, setShowReport] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const marketData = MARKET_DATA[zipCode as keyof typeof MARKET_DATA];
 
@@ -225,8 +226,10 @@ export default function MarketAnalyzerDemo() {
                     </div>
                     <Button 
                       className="w-full" 
+                      disabled={isDownloading}
                       onClick={async () => {
                         try {
+                          setIsDownloading(true);
                           const response = await fetch('/api/market-analyzer-pdf', {
                             method: 'POST',
                             headers: {
@@ -250,17 +253,24 @@ export default function MarketAnalyzerDemo() {
                             link.click();
                             document.body.removeChild(link);
                             window.URL.revokeObjectURL(url);
+                            
+                            // Show success message
+                            console.log('Report downloaded successfully');
                             setShowReport(false);
                           } else {
                             console.error('Failed to generate PDF');
+                            alert('Failed to generate report. Please try again.');
                           }
                         } catch (error) {
                           console.error('Error downloading PDF:', error);
+                          alert('Error downloading report. Please try again.');
+                        } finally {
+                          setIsDownloading(false);
                         }
                       }}
                     >
                       <Download className="h-4 w-4 mr-2" />
-                      Download PDF Report
+                      {isDownloading ? 'Generating Report...' : 'Download PDF Report'}
                     </Button>
                   </div>
                 </DialogContent>
