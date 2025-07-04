@@ -34,7 +34,7 @@ export const experiences: Experience[] = [
       "Improved security score from D+ to A",
       "Implemented AI automation with 9000% ROI",
       "Oversaw 32 physical sites",
-      "Brought IT in house from MSP for corporate",
+      "Brought IT in-house from MSP for Corporate",
       "Automated onboarding/offboarding process"
     ]
   },
