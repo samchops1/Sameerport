@@ -1,0 +1,169 @@
+2025-07-03 23:33:23.678 [info] Resolving ssh remote authority '7aaba168-cbb6-4ed8-9edd-af02a79bf096@7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev:22' (Unparsed 'ssh-remote+7aaba168-cbb6-4ed8-9edd-af02a79bf096@7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev:22') (attempt #1)
+2025-07-03 23:33:23.778 [info] SSH askpass server listening on port 55895
+2025-07-03 23:33:23.782 [info] Using configured platform linux for remote host 7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev
+2025-07-03 23:33:23.785 [info] Using askpass script: c:\Users\Sameer Chopra\.cursor\extensions\anysphere.remote-ssh-1.0.20\dist\scripts\launchSSHAskpass.bat with javascript file c:\Users\Sameer Chopra\.cursor\extensions\anysphere.remote-ssh-1.0.20\dist\scripts\sshAskClient.js. Askpass handle: 55895
+2025-07-03 23:33:23.807 [info] Launching SSH server via shell with command: type "C:\Users\SAMEER~1\AppData\Local\Temp\cursor_remote_install_2446.sh" | ssh -v -T -D 55896 -p 22 7aaba168-cbb6-4ed8-9edd-af02a79bf096@7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev bash --login -c bash
+2025-07-03 23:33:23.808 [info] Started installation script. Waiting for it to finish...
+2025-07-03 23:33:23.808 [info] Waiting for server to install via process(39824)...
+2025-07-03 23:33:23.879 [info] (ssh_tunnel) stderr: OpenSSH_for_Windows_9.5p1, LibreSSL 3.8.2
+
+2025-07-03 23:33:23.883 [info] (ssh_tunnel) stderr: debug1: Reading configuration data C:\\Users\\Sameer Chopra/.ssh/config
+
+2025-07-03 23:33:23.976 [info] (ssh_tunnel) stderr: debug1: Connecting to 7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev [34.75.151.117] port 22.
+
+2025-07-03 23:33:24.032 [info] (ssh_tunnel) stderr: debug1: Connection established.
+
+2025-07-03 23:33:24.037 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_rsa type -1
+
+2025-07-03 23:33:24.038 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_rsa-cert type -1
+
+2025-07-03 23:33:24.039 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_ecdsa type -1
+
+2025-07-03 23:33:24.039 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_ecdsa-cert type -1
+
+2025-07-03 23:33:24.040 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_ecdsa_sk type -1
+
+2025-07-03 23:33:24.041 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_ecdsa_sk-cert type -1
+
+2025-07-03 23:33:24.043 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_ed25519 type -1
+debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_ed25519-cert type -1
+
+2025-07-03 23:33:24.045 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_ed25519_sk type -1
+
+2025-07-03 23:33:24.045 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_ed25519_sk-cert type -1
+
+2025-07-03 23:33:24.046 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_xmss type -1
+
+2025-07-03 23:33:24.047 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_xmss-cert type -1
+
+2025-07-03 23:33:24.049 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_dsa type -1
+
+2025-07-03 23:33:24.049 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra/.ssh/id_dsa-cert type -1
+
+2025-07-03 23:33:24.051 [info] (ssh_tunnel) stderr: debug1: Local version string SSH-2.0-OpenSSH_for_Windows_9.5
+
+2025-07-03 23:33:24.090 [info] (ssh_tunnel) stderr: debug1: Remote protocol version 2.0, remote software version Replit-SSH-Proxy
+
+2025-07-03 23:33:24.090 [info] (ssh_tunnel) stderr: debug1: compat_banner: no match: Replit-SSH-Proxy
+
+2025-07-03 23:33:24.090 [info] (ssh_tunnel) stderr: debug1: Authenticating to 7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev:22 as '7aaba168-cbb6-4ed8-9edd-af02a79bf096'
+
+2025-07-03 23:33:24.105 [info] (ssh_tunnel) stderr: debug1: load_hostkeys: fopen C:\\Users\\Sameer Chopra/.ssh/known_hosts2: No such file or directory
+
+2025-07-03 23:33:24.105 [info] (ssh_tunnel) stderr: debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts: No such file or directory
+
+2025-07-03 23:33:24.106 [info] (ssh_tunnel) stderr: debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts2: No such file or directory
+
+2025-07-03 23:33:24.107 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_KEXINIT sent
+
+2025-07-03 23:33:24.108 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_KEXINIT received
+
+2025-07-03 23:33:24.108 [info] (ssh_tunnel) stderr: debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ecdsa-sha2-nistp384
+
+2025-07-03 23:33:24.109 [info] (ssh_tunnel) stderr: debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+
+2025-07-03 23:33:24.109 [info] (ssh_tunnel) stderr: debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+
+2025-07-03 23:33:24.113 [info] (ssh_tunnel) stderr: debug1: expecting SSH2_MSG_KEX_ECDH_REPLY
+
+2025-07-03 23:33:24.217 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_KEX_ECDH_REPLY received
+
+2025-07-03 23:33:24.224 [info] (ssh_tunnel) stderr: debug1: Server host key: ecdsa-sha2-nistp384 SHA256:wjMUe0F6zWoqEz3wRRr05nsFrw6VHdDemwlP+Sx3xNU
+
+2025-07-03 23:33:24.229 [info] (ssh_tunnel) stderr: debug1: load_hostkeys: fopen C:\\Users\\Sameer Chopra/.ssh/known_hosts2: No such file or directory
+
+2025-07-03 23:33:24.230 [info] (ssh_tunnel) stderr: debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts: No such file or directory
+
+2025-07-03 23:33:24.231 [info] (ssh_tunnel) stderr: debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts2: No such file or directory
+
+2025-07-03 23:33:24.231 [info] (ssh_tunnel) stderr: debug1: Host '7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev' is known and matches the ECDSA host key.
+debug1: Found key in C:\\Users\\Sameer Chopra/.ssh/known_hosts:1
+
+2025-07-03 23:33:24.237 [info] (ssh_tunnel) stderr: debug1: ssh_packet_send2_wrapped: resetting send seqnr 3
+
+2025-07-03 23:33:24.238 [info] (ssh_tunnel) stderr: debug1: rekey out after 134217728 blocks
+
+2025-07-03 23:33:24.238 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_NEWKEYS sent
+
+2025-07-03 23:33:24.239 [info] (ssh_tunnel) stderr: debug1: expecting SSH2_MSG_NEWKEYS
+
+2025-07-03 23:33:24.240 [info] (ssh_tunnel) stderr: debug1: ssh_packet_read_poll2: resetting read seqnr 3
+
+2025-07-03 23:33:24.240 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_NEWKEYS received
+
+2025-07-03 23:33:24.241 [info] (ssh_tunnel) stderr: debug1: rekey in after 134217728 blocks
+
+2025-07-03 23:33:24.242 [info] (ssh_tunnel) stderr: debug1: get_agent_identities: ssh_get_authentication_socket: No such file or directory
+
+2025-07-03 23:33:24.242 [info] (ssh_tunnel) stderr: debug1: Will attempt key: C:\\Users\\Sameer Chopra/.ssh/id_rsa 
+
+2025-07-03 23:33:24.243 [info] (ssh_tunnel) stderr: debug1: Will attempt key: C:\\Users\\Sameer Chopra/.ssh/id_ecdsa 
+
+2025-07-03 23:33:24.244 [info] (ssh_tunnel) stderr: debug1: Will attempt key: C:\\Users\\Sameer Chopra/.ssh/id_ecdsa_sk 
+
+2025-07-03 23:33:24.244 [info] (ssh_tunnel) stderr: debug1: Will attempt key: C:\\Users\\Sameer Chopra/.ssh/id_ed25519 
+
+2025-07-03 23:33:24.245 [info] (ssh_tunnel) stderr: debug1: Will attempt key: C:\\Users\\Sameer Chopra/.ssh/id_ed25519_sk 
+
+2025-07-03 23:33:24.246 [info] (ssh_tunnel) stderr: debug1: Will attempt key: C:\\Users\\Sameer Chopra/.ssh/id_xmss 
+
+2025-07-03 23:33:24.246 [info] (ssh_tunnel) stderr: debug1: Will attempt key: C:\\Users\\Sameer Chopra/.ssh/id_dsa 
+
+2025-07-03 23:33:24.247 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_EXT_INFO received
+
+2025-07-03 23:33:24.247 [info] (ssh_tunnel) stderr: debug1: kex_input_ext_info: server-sig-algs=<ssh-ed25519,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-256,rsa-sha2-512,ssh-rsa,ssh-dss>
+debug1: kex_ext_info_check_ver: ping@openssh.com=<0>
+
+2025-07-03 23:33:24.393 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_SERVICE_ACCEPT received
+
+2025-07-03 23:33:24.451 [info] (ssh_tunnel) stderr: Welcome to the Replit SSH Proxy.
+
+Visit https://docs.replit.com/replit-workspace/ssh to learn more about SSH on Replit.
+
+2025-07-03 23:33:24.451 [info] (ssh_tunnel) stderr: debug1: Authentications that can continue: password,publickey
+
+2025-07-03 23:33:24.452 [info] (ssh_tunnel) stderr: debug1: Next authentication method: publickey
+
+2025-07-03 23:33:24.453 [info] (ssh_tunnel) stderr: debug1: Trying private key: C:\\Users\\Sameer Chopra/.ssh/id_rsa
+
+2025-07-03 23:33:24.458 [info] (ssh_tunnel) stderr: Load key "C:\\Users\\Sameer Chopra/.ssh/id_rsa": invalid format
+
+2025-07-03 23:33:24.459 [info] (ssh_tunnel) stderr: debug1: Trying private key: C:\\Users\\Sameer Chopra/.ssh/id_ecdsa
+
+2025-07-03 23:33:24.460 [info] (ssh_tunnel) stderr: debug1: Trying private key: C:\\Users\\Sameer Chopra/.ssh/id_ecdsa_sk
+
+2025-07-03 23:33:24.461 [info] (ssh_tunnel) stderr: debug1: Trying private key: C:\\Users\\Sameer Chopra/.ssh/id_ed25519
+
+2025-07-03 23:33:24.461 [info] (ssh_tunnel) stderr: debug1: Trying private key: C:\\Users\\Sameer Chopra/.ssh/id_ed25519_sk
+
+2025-07-03 23:33:24.462 [info] (ssh_tunnel) stderr: debug1: Trying private key: C:\\Users\\Sameer Chopra/.ssh/id_xmss
+
+2025-07-03 23:33:24.462 [info] (ssh_tunnel) stderr: debug1: Trying private key: C:\\Users\\Sameer Chopra/.ssh/id_dsa
+
+2025-07-03 23:33:24.463 [info] (ssh_tunnel) stderr: debug1: Next authentication method: password
+
+2025-07-03 23:33:24.464 [info] (ssh_tunnel) stderr: debug1: read_passphrase: requested to askpass
+
+2025-07-03 23:33:24.712 [info] Askpass server received request: POST /
+2025-07-03 23:33:24.713 [info] Askpass server received request body: {"request":"7aaba168-cbb6-4ed8-9edd-af02a79bf096@7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev's password: "}
+2025-07-03 23:33:24.713 [info] Received SSH askpass request: 7aaba168-cbb6-4ed8-9edd-af02a79bf096@7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev's password: 
+2025-07-03 23:33:28.311 [info] (ssh_tunnel) stderr: debug1: Authentications that can continue: password,publickey
+
+2025-07-03 23:33:28.312 [info] (ssh_tunnel) stderr: Permission denied, please try again.
+
+2025-07-03 23:33:28.312 [info] (ssh_tunnel) stderr: debug1: read_passphrase: requested to askpass
+
+2025-07-03 23:33:28.538 [info] Askpass server received request: POST /
+2025-07-03 23:33:28.539 [info] Askpass server received request body: {"request":"7aaba168-cbb6-4ed8-9edd-af02a79bf096@7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev's password: "}
+2025-07-03 23:33:28.539 [info] Received SSH askpass request: 7aaba168-cbb6-4ed8-9edd-af02a79bf096@7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev's password: 
+2025-07-03 23:33:44.514 [info] (ssh_tunnel) stderr: debug1: Authentications that can continue: password,publickey
+
+2025-07-03 23:33:44.514 [info] (ssh_tunnel) stderr: Permission denied, please try again.
+debug1: read_passphrase: requested to askpass
+
+2025-07-03 23:33:44.706 [info] Askpass server received request: POST /
+2025-07-03 23:33:44.706 [info] Askpass server received request body: {"request":"7aaba168-cbb6-4ed8-9edd-af02a79bf096@7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev's password: "}
+2025-07-03 23:33:44.707 [info] Received SSH askpass request: 7aaba168-cbb6-4ed8-9edd-af02a79bf096@7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev's password: 
+2025-07-03 23:33:52.004 [error] Password authentication cancelled
+2025-07-03 23:33:52.007 [info] (ssh_tunnel) stderr: Server returned status code: 500
