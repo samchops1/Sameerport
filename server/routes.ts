@@ -759,7 +759,7 @@ Location: Denver, Colorado, United States
 
       // Set response headers for PDF download
       res.setHeader('Content-Type', 'text/html');
-      res.setHeader('Content-Disposition', `inline; filename="market-analysis-${zipCode}-${propertyClass}-${Date.now()}.html"`);
+      res.setHeader('Content-Disposition', `attachment; filename="market-analysis-${zipCode}-${propertyClass}-${Date.now()}.html"`);
       
       // Return HTML that can be converted to PDF by browser
       res.send(htmlContent);

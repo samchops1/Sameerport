@@ -227,32 +227,35 @@ export default function MarketAnalyzerDemo() {
                       className="w-full" 
                       onClick={async () => {
                         try {
-                          // Open PDF in new window for download
-                          const pdfUrl = `/api/market-analyzer-pdf`;
-                          const form = document.createElement('form');
-                          form.method = 'POST';
-                          form.action = pdfUrl;
-                          form.target = '_blank';
+                          const response = await fetch('/api/market-analyzer-pdf', {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                              zipCode: zipCode,
+                              propertyClass: propertyClass
+                            }),
+                          });
 
-                          const zipCodeInput = document.createElement('input');
-                          zipCodeInput.type = 'hidden';
-                          zipCodeInput.name = 'zipCode';
-                          zipCodeInput.value = zipCode;
-
-                          const propertyClassInput = document.createElement('input');
-                          propertyClassInput.type = 'hidden';
-                          propertyClassInput.name = 'propertyClass';
-                          propertyClassInput.value = propertyClass;
-
-                          form.appendChild(zipCodeInput);
-                          form.appendChild(propertyClassInput);
-                          document.body.appendChild(form);
-                          form.submit();
-                          document.body.removeChild(form);
-                          
-                          setShowReport(false);
+                          if (response.ok) {
+                            const htmlContent = await response.text();
+                            const blob = new Blob([htmlContent], { type: 'text/html' });
+                            const url = window.URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = `market-analysis-${zipCode}-${propertyClass}-${Date.now()}.html`;
+                            link.style.display = 'none';
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            window.URL.revokeObjectURL(url);
+                            setShowReport(false);
+                          } else {
+                            console.error('Failed to generate PDF');
+                          }
                         } catch (error) {
-                          console.error('Error opening report:', error);
+                          console.error('Error downloading PDF:', error);
                         }
                       }}
                     >
