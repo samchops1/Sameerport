@@ -138,6 +138,8 @@ export default function MarketAnalyzerDemo() {
   const [reportLoading, setReportLoading] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
   const [reportContent, setReportContent] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const market = MARKET_PROFILES[zipCode];
   const recommendation = market?.recommendations[propertyClass] || (market ? `No specific recommendation for this property class. General outlook: ${market.outlook}` : "");
@@ -159,6 +161,39 @@ export default function MarketAnalyzerDemo() {
       setReportError(err.message || "Unknown error generating report");
     } finally {
       setReportLoading(false);
+    }
+  }
+
+  async function handleDownloadPdf() {
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      const res = await fetch("/api/market-analyzer-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ zipCode, propertyClass })
+      });
+      if (!res.ok) throw new Error("Failed to generate PDF report");
+      const blob = await res.blob();
+      // Try to determine file type
+      const contentType = res.headers.get("Content-Type");
+      let fileExt = "pdf";
+      if (contentType && contentType.includes("html")) fileExt = "html";
+      const fileName = `market-analysis-${zipCode}-${propertyClass}-${Date.now()}.${fileExt}`;
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      }, 100);
+    } catch (err: any) {
+      setDownloadError(err.message || "Unknown error downloading PDF");
+    } finally {
+      setDownloading(false);
     }
   }
 
@@ -236,32 +271,43 @@ export default function MarketAnalyzerDemo() {
                     <h4 className="font-semibold flex items-center gap-2 text-green-700"><Lightbulb className="h-4 w-4" /> AI Investment Recommendation (Class {propertyClass}):</h4>
                     <div className="italic text-green-900 mt-1">{recommendation}</div>
                   </div>
-                  <Dialog open={showPdfDialog} onOpenChange={setShowPdfDialog}>
-                    <DialogTrigger asChild>
-                      <Button className="mt-4" variant="secondary" onClick={handleGenerateReport}>
-                        <Download className="h-4 w-4 mr-2" /> View Full AI Report
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-2xl">
-                      <DialogHeader>
-                        <DialogTitle>Comprehensive AI Market Report</DialogTitle>
-                      </DialogHeader>
-                      <div className="py-4">
-                        {reportLoading ? (
-                          <div className="flex flex-col items-center justify-center py-8">
-                            <Loader2 className="h-8 w-8 animate-spin text-blue-500 mb-3" />
-                            <div className="text-gray-500">Generating report with Gemini AI...</div>
-                          </div>
-                        ) : reportError ? (
-                          <div className="text-red-500">{reportError}</div>
-                        ) : reportContent ? (
-                          <div className="prose max-w-none" style={{ whiteSpace: 'pre-wrap' }}>{reportContent}</div>
-                        ) : (
-                          <div className="text-gray-400">Click the button to generate a comprehensive AI-powered market report.</div>
-                        )}
-                      </div>
-                    </DialogContent>
-                  </Dialog>
+                  <div className="flex gap-2 mt-4">
+                    <Dialog open={showPdfDialog} onOpenChange={setShowPdfDialog}>
+                      <DialogTrigger asChild>
+                        <Button variant="secondary" onClick={handleGenerateReport}>
+                          <Download className="h-4 w-4 mr-2" /> View Full AI Report
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                          <DialogTitle>Comprehensive AI Market Report</DialogTitle>
+                        </DialogHeader>
+                        <div className="py-4">
+                          {reportLoading ? (
+                            <div className="flex flex-col items-center justify-center py-8">
+                              <Loader2 className="h-8 w-8 animate-spin text-blue-500 mb-3" />
+                              <div className="text-gray-500">Generating report with Gemini AI...</div>
+                            </div>
+                          ) : reportError ? (
+                            <div className="text-red-500">{reportError}</div>
+                          ) : reportContent ? (
+                            <div className="prose max-w-none" style={{ whiteSpace: 'pre-wrap' }}>{reportContent}</div>
+                          ) : (
+                            <div className="text-gray-400">Click the button to generate a comprehensive AI-powered market report.</div>
+                          )}
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                    <Button variant="outline" onClick={handleDownloadPdf} disabled={downloading}>
+                      {downloading ? (
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      ) : (
+                        <Download className="h-4 w-4 mr-2" />
+                      )}
+                      Download PDF Report
+                    </Button>
+                  </div>
+                  {downloadError && <div className="text-red-500 mt-2">{downloadError}</div>}
                 </div>
               ) : (
                 <div className="text-red-500 mt-8">
