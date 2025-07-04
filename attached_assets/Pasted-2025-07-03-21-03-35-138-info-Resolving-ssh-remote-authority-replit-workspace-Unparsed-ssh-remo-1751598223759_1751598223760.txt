@@ -1,0 +1,103 @@
+2025-07-03 21:03:35.138 [info] Resolving ssh remote authority 'replit-workspace' (Unparsed 'ssh-remote+7b22686f73744e616d65223a227265706c69742d776f726b7370616365227d') (attempt #1)
+2025-07-03 21:03:35.173 [info] SSH askpass server listening on port 54507
+2025-07-03 21:03:35.174 [info] Using configured platform linux for remote host replit-workspace
+2025-07-03 21:03:35.175 [info] Using askpass script: c:\Users\Sameer Chopra\.cursor\extensions\anysphere.remote-ssh-1.0.20\dist\scripts\launchSSHAskpass.bat with javascript file c:\Users\Sameer Chopra\.cursor\extensions\anysphere.remote-ssh-1.0.20\dist\scripts\sshAskClient.js. Askpass handle: 54507
+2025-07-03 21:03:35.193 [info] Launching SSH server via shell with command: type "C:\Users\SAMEER~1\AppData\Local\Temp\cursor_remote_install_85119.sh" | ssh -v -T -D 54508 replit-workspace bash --login -c bash
+2025-07-03 21:03:35.193 [info] Started installation script. Waiting for it to finish...
+2025-07-03 21:03:35.193 [info] Waiting for server to install via process(38204)...
+2025-07-03 21:03:35.270 [info] (ssh_tunnel) stderr: OpenSSH_for_Windows_9.5p1, LibreSSL 3.8.2
+
+2025-07-03 21:03:35.271 [info] (ssh_tunnel) stderr: debug1: Reading configuration data C:\\Users\\Sameer Chopra/.ssh/config
+
+2025-07-03 21:03:35.272 [info] (ssh_tunnel) stderr: debug1: C:\\Users\\Sameer Chopra/.ssh/config line 1: Applying options for replit-workspace
+
+2025-07-03 21:03:35.336 [info] (ssh_tunnel) stderr: debug1: Connecting to 7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev [34.75.151.117] port 22.
+
+2025-07-03 21:03:35.398 [info] (ssh_tunnel) stderr: debug1: Connection established.
+
+2025-07-03 21:03:35.399 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra\\.ssh\\id_rsa type -1
+
+2025-07-03 21:03:35.399 [info] (ssh_tunnel) stderr: debug1: identity file C:\\Users\\Sameer Chopra\\.ssh\\id_rsa-cert type -1
+
+2025-07-03 21:03:35.399 [info] (ssh_tunnel) stderr: debug1: Local version string SSH-2.0-OpenSSH_for_Windows_9.5
+
+2025-07-03 21:03:35.458 [info] (ssh_tunnel) stderr: debug1: Remote protocol version 2.0, remote software version Replit-SSH-Proxy
+debug1: compat_banner: no match: Replit-SSH-Proxy
+
+2025-07-03 21:03:35.458 [info] (ssh_tunnel) stderr: debug1: Authenticating to 7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev:22 as 'runner'
+
+2025-07-03 21:03:35.459 [info] (ssh_tunnel) stderr: debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts: No such file or directory
+
+2025-07-03 21:03:35.459 [info] (ssh_tunnel) stderr: debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts2: No such file or directory
+
+2025-07-03 21:03:35.459 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_KEXINIT sent
+
+2025-07-03 21:03:35.460 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_KEXINIT received
+
+2025-07-03 21:03:35.460 [info] (ssh_tunnel) stderr: debug1: kex: algorithm: curve25519-sha256
+
+2025-07-03 21:03:35.460 [info] (ssh_tunnel) stderr: debug1: kex: host key algorithm: ecdsa-sha2-nistp384
+
+2025-07-03 21:03:35.460 [info] (ssh_tunnel) stderr: debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+
+2025-07-03 21:03:35.460 [info] (ssh_tunnel) stderr: debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+
+2025-07-03 21:03:35.461 [info] (ssh_tunnel) stderr: debug1: expecting SSH2_MSG_KEX_ECDH_REPLY
+
+2025-07-03 21:03:35.584 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_KEX_ECDH_REPLY received
+
+2025-07-03 21:03:35.588 [info] (ssh_tunnel) stderr: debug1: Server host key: ecdsa-sha2-nistp384 SHA256:wjMUe0F6zWoqEz3wRRr05nsFrw6VHdDemwlP+Sx3xNU
+
+2025-07-03 21:03:35.588 [info] (ssh_tunnel) stderr: debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts: No such file or directory
+
+2025-07-03 21:03:35.588 [info] (ssh_tunnel) stderr: debug1: load_hostkeys: fopen __PROGRAMDATA__\\ssh/ssh_known_hosts2: No such file or directory
+
+2025-07-03 21:03:35.589 [info] (ssh_tunnel) stderr: Warning: Permanently added '7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev' (ECDSA) to the list of known hosts.
+
+2025-07-03 21:03:35.593 [info] (ssh_tunnel) stderr: debug1: ssh_packet_send2_wrapped: resetting send seqnr 3
+
+2025-07-03 21:03:35.593 [info] (ssh_tunnel) stderr: debug1: rekey out after 134217728 blocks
+debug1: SSH2_MSG_NEWKEYS sent
+
+2025-07-03 21:03:35.593 [info] (ssh_tunnel) stderr: debug1: expecting SSH2_MSG_NEWKEYS
+
+2025-07-03 21:03:35.594 [info] (ssh_tunnel) stderr: debug1: ssh_packet_read_poll2: resetting read seqnr 3
+
+2025-07-03 21:03:35.594 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_NEWKEYS received
+
+2025-07-03 21:03:35.594 [info] (ssh_tunnel) stderr: debug1: rekey in after 134217728 blocks
+
+2025-07-03 21:03:35.595 [info] (ssh_tunnel) stderr: debug1: get_agent_identities: ssh_get_authentication_socket: No such file or directory
+
+2025-07-03 21:03:35.595 [info] (ssh_tunnel) stderr: debug1: Will attempt key: C:\\Users\\Sameer Chopra\\.ssh\\id_rsa  explicit
+
+2025-07-03 21:03:35.595 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_EXT_INFO received
+
+2025-07-03 21:03:35.595 [info] (ssh_tunnel) stderr: debug1: kex_input_ext_info: server-sig-algs=<ssh-ed25519,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-256,rsa-sha2-512,ssh-rsa,ssh-dss>
+
+2025-07-03 21:03:35.595 [info] (ssh_tunnel) stderr: debug1: kex_ext_info_check_ver: ping@openssh.com=<0>
+
+2025-07-03 21:03:35.752 [info] (ssh_tunnel) stderr: debug1: SSH2_MSG_SERVICE_ACCEPT received
+
+2025-07-03 21:03:35.810 [info] (ssh_tunnel) stderr: Welcome to the Replit SSH Proxy.
+
+Visit https://docs.replit.com/replit-workspace/ssh to learn more about SSH on Replit.
+
+2025-07-03 21:03:35.810 [info] (ssh_tunnel) stderr: debug1: Authentications that can continue: password,publickey
+
+2025-07-03 21:03:35.810 [info] (ssh_tunnel) stderr: debug1: Next authentication method: publickey
+
+2025-07-03 21:03:35.811 [info] (ssh_tunnel) stderr: debug1: Trying private key: C:\\Users\\Sameer Chopra\\.ssh\\id_rsa
+
+2025-07-03 21:03:35.811 [info] (ssh_tunnel) stderr: Load key "C:\\Users\\Sameer Chopra\\.ssh\\id_rsa": invalid format
+
+2025-07-03 21:03:35.812 [info] (ssh_tunnel) stderr: debug1: No more authentication methods to try.
+
+2025-07-03 21:03:35.812 [info] (ssh_tunnel) stderr: runner@7aaba168-cbb6-4ed8-9edd-af02a79bf096-00-1kvmagqj7jqm0.worf.replit.dev: Permission denied (password,publickey).
+
+2025-07-03 21:03:35.815 [info] (ssh_tunnel) stderr: The process tried to write to a nonexistent pipe.
+
+2025-07-03 21:03:35.819 [info] (ssh_tunnel): exit: code=255 signal=null
+2025-07-03 21:03:35.821 [error] Error installing server: Failed to install the Cursor Server. Please check the logs for more details.
+2025-07-03 21:03:35.821 [info] Deleting local script C:\Users\SAMEER~1\AppData\Local\Temp\cursor_remote_install_85119.sh
+2025-07-03 21:03:35.822 [error] Error resolving SSH authority Failed to install the Cursor Server. Please check the logs for more details.
