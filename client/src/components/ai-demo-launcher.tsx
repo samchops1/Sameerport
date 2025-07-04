@@ -6,6 +6,7 @@ import { X, ExternalLink } from "lucide-react";
 import AssetAuditorDemo from "./asset-auditor-demo";
 import AmenityMatcherDemo from "./amenity-matcher-demo";
 import ChurnPredictorDemo from "./churn-predictor-demo";
+import MarketAnalyzerDemo from "./market-analyzer-demo";
 
 interface AiDemoLauncherProps {
   demoId: string;
@@ -32,6 +33,8 @@ export default function AiDemoLauncher({
         return <AmenityMatcherDemo />;
       case "churn-predictor":
         return <ChurnPredictorDemo />;
+      case "market-analyzer":
+        return <MarketAnalyzerDemo />;
       default:
         return (
           <div className="text-center py-8">

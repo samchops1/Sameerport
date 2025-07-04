@@ -42,6 +42,18 @@ const showcases = [
     solution: "Predictive model analyzing tenant behavior to recommend retention strategies",
     metrics: ["25% churn reduction", "90% accuracy", "$500K saved annually"],
     status: "Interactive Demo Available"
+  },
+  {
+    id: "market-analyzer",
+    title: "AI-Powered Multi-Family Market Analyzer",
+    description: "Rule-based AI demo for rapid market identification and investment analysis using simulated data.",
+    category: "Market Analysis",
+    icon: Building2,
+    technologies: ["JavaScript", "Rule-Based AI", "Simulated Data", "React"],
+    problem: "Acquisitions teams need to quickly identify lucrative markets from vast data. Manual research is slow and biased.",
+    solution: "AI-driven, rule-based scoring and insights for any zip code and property class, simulating advanced analytics.",
+    metrics: ["Instant market scoring", "Simulated PDF report", "Bias reduction", "Business-focused insights"],
+    status: "Interactive Demo Available"
   }
 ];
 

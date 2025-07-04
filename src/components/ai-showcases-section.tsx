@@ -174,6 +174,18 @@ const showcases = [
     solution: "AI extracts key clauses and presents them in simplified, human-readable format with risk assessment",
     metrics: ["95% clause extraction", "90% comprehension boost", "75% faster review"],
     status: "Interactive Demo Available"
+  },
+  {
+    id: "market-analyzer",
+    title: "AI-Powered Multi-Family Market Analyzer",
+    description: "Rule-based AI demo for rapid market identification and investment analysis using simulated data",
+    category: "Market Analysis",
+    icon: Building2,
+    technologies: ["JavaScript", "Rule-Based AI", "Simulated Data", "React"],
+    problem: "Acquisitions teams need to quickly identify lucrative markets from vast data. Manual research is slow and biased",
+    solution: "AI-driven, rule-based scoring and insights for any zip code and property class, simulating advanced analytics",
+    metrics: ["Instant market scoring", "Simulated PDF report", "Bias reduction", "Business-focused insights"],
+    status: "Interactive Demo Available"
   }
 ];
 

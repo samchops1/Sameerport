@@ -17,6 +17,7 @@ import BuildingComplianceCheckerDemo from "./building-compliance-checker-demo";
 import AiToolMakerDemo from "./ai-tool-maker-demo";
 import CommunityVibeAnalyzerDemo from "./community-vibe-analyzer-demo";
 import LeaseAnalyzerDemo from "./lease-analyzer-demo";
+import MarketAnalyzerDemo from "./market-analyzer-demo";
 
 interface AiDemoLauncherProps {
   demoId: string;
@@ -65,6 +66,8 @@ export default function AiDemoLauncher({
         return <CommunityVibeAnalyzerDemo />;
       case "lease-analyzer":
         return <LeaseAnalyzerDemo />;
+      case "market-analyzer":
+        return <MarketAnalyzerDemo />;
       default:
         return (
           <div className="text-center py-8">
