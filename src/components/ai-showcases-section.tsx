@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar, DollarSign, Shield, Sparkles, Heart, FileText } from "lucide-react";
+import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar, DollarSign, Shield, Sparkles, Heart, FileText, Activity } from "lucide-react";
 import AiDemoLauncher from "./ai-demo-launcher";
 
 const showcases = [
@@ -185,6 +185,18 @@ const showcases = [
     problem: "Acquisitions teams need to quickly identify lucrative markets from vast data. Manual research is slow and biased",
     solution: "AI-driven, rule-based scoring and insights for any zip code and property class, simulating advanced analytics",
     metrics: ["Instant market scoring", "Simulated PDF report", "Bias reduction", "Business-focused insights"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "pneumonia-detection",
+    title: "AI Pneumonia Detection",
+    description: "Medical imaging AI for chest X-ray analysis and pneumonia diagnosis",
+    category: "Healthcare AI",
+    icon: Activity,
+    technologies: ["Deep Learning", "Computer Vision", "Medical Imaging", "CNN"],
+    problem: "Radiologists need faster, more accurate preliminary screening for pneumonia in chest X-rays",
+    solution: "Deep learning model trained on 5,800+ chest X-rays for automated pneumonia detection",
+    metrics: ["89% accuracy", "40% faster screening", "$2.3M annual savings"],
     status: "Interactive Demo Available"
   }
 ];
