@@ -89,13 +89,24 @@ export default function PneumoniaDetectionDemo() {
     try {
       setIsTraining(true);
       setError(null);
+      setTrainingProgress(0);
       
-      // Use your training pipeline
+      console.log('Starting training with:', {
+        normalImages: trainingData.normal.length,
+        pneumoniaImages: trainingData.pneumonia.length
+      });
+      
+      // Load training data
+      console.log('Loading training data...');
       const trainingDataTensors = await model.loadTrainingData(
         trainingData.normal, 
         trainingData.pneumonia
       );
       
+      console.log('Training data loaded successfully');
+      
+      // Train the model
+      console.log('Starting model training...');
       const trainedMetrics = await model.trainModel(
         trainingDataTensors,
         (progress, epochMetrics) => {
@@ -104,10 +115,13 @@ export default function PneumoniaDetectionDemo() {
         }
       );
 
+      console.log('Training completed with metrics:', trainedMetrics);
       setMetrics(trainedMetrics);
       
       // Save model locally
+      console.log('Saving model...');
       await model.saveModel('pneumonia-model');
+      console.log('Model saved successfully');
       
       // Clean up training data tensors
       trainingDataTensors.images.dispose();
@@ -115,7 +129,7 @@ export default function PneumoniaDetectionDemo() {
       
     } catch (error) {
       console.error('Training error:', error);
-      setError('Training failed. Please try again.');
+      setError(`Training failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsTraining(false);
     }
@@ -139,6 +153,34 @@ export default function PneumoniaDetectionDemo() {
       setError('Prediction failed. Please try again.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const testImageProcessing = async () => {
+    if (!model) return;
+    
+    // Test with a few sample images
+    const testImages = [...trainingData.normal, ...trainingData.pneumonia];
+    if (testImages.length === 0) {
+      setError('Please upload some images first');
+      return;
+    }
+
+    try {
+      setError(null);
+      console.log('Testing image processing...');
+      
+      for (let i = 0; i < Math.min(3, testImages.length); i++) {
+        console.log(`Testing image ${i + 1}: ${testImages[i].name}`);
+        const tensor = await model.preprocessImage(testImages[i]);
+        console.log(`Image ${i + 1} processed successfully, shape:`, tensor.shape);
+        tensor.dispose();
+      }
+      
+      console.log('All test images processed successfully!');
+    } catch (error) {
+      console.error('Image processing test failed:', error);
+      setError(`Image processing test failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   };
 
@@ -232,13 +274,33 @@ export default function PneumoniaDetectionDemo() {
               </div>
             </div>
 
-            <Button
-              onClick={trainModel}
-              disabled={isTraining || trainingData.normal.length === 0 || trainingData.pneumonia.length === 0}
-              className="w-full"
-            >
-              {isTraining ? 'Training...' : 'Train Model'}
-            </Button>
+            <div className="text-sm text-gray-600 p-3 bg-blue-50 rounded">
+              <p><strong>Training Instructions:</strong></p>
+              <ul className="mt-2 space-y-1">
+                <li>• Upload at least 2 images of each type (Normal and Pneumonia)</li>
+                <li>• Supported formats: JPG, PNG, JPEG</li>
+                <li>• Maximum file size: 10MB per image</li>
+                <li>• Training will automatically split data 80/20 for training/validation</li>
+              </ul>
+            </div>
+
+            <div className="flex gap-2">
+              <Button
+                onClick={trainModel}
+                disabled={isTraining || trainingData.normal.length === 0 || trainingData.pneumonia.length === 0}
+                className="flex-1"
+              >
+                {isTraining ? 'Training...' : 'Train Model'}
+              </Button>
+              <Button
+                onClick={testImageProcessing}
+                disabled={trainingData.normal.length === 0 && trainingData.pneumonia.length === 0}
+                variant="outline"
+                className="flex-shrink-0"
+              >
+                Test Images
+              </Button>
+            </div>
 
             {isTraining && (
               <div className="space-y-2">

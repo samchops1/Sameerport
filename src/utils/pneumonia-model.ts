@@ -101,32 +101,52 @@ export class PneumoniaDetectionModel {
   // Preprocess uploaded image files into tensors
   async preprocessImage(imageFile: File): Promise<tf.Tensor4D> {
     return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        
-        canvas.width = 150;
-        canvas.height = 150;
-        
-        if (!ctx) {
-          reject(new Error('Could not get canvas context'));
+      try {
+        // Validate file type
+        if (!imageFile.type.startsWith('image/')) {
+          reject(new Error(`Invalid file type: ${imageFile.type}. Please upload an image file.`));
           return;
         }
 
-        // Draw and resize image
-        ctx.drawImage(img, 0, 0, 150, 150);
+        // Check file size (10MB limit)
+        if (imageFile.size > 10 * 1024 * 1024) {
+          reject(new Error('Image file too large. Please upload an image smaller than 10MB.'));
+          return;
+        }
+
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 150;
+            canvas.height = 150;
+            
+            if (!ctx) {
+              reject(new Error('Could not get canvas context'));
+              return;
+            }
+
+            // Draw and resize image
+            ctx.drawImage(img, 0, 0, 150, 150);
+            
+            // Convert to tensor
+            const tensor = tf.browser.fromPixels(canvas)
+              .expandDims(0)
+              .div(255.0) as tf.Tensor4D;
+            
+            resolve(tensor);
+          } catch (error) {
+            reject(new Error(`Failed to process image: ${error instanceof Error ? error.message : 'Unknown error'}`));
+          }
+        };
         
-        // Convert to tensor
-        const tensor = tf.browser.fromPixels(canvas)
-          .expandDims(0)
-          .div(255.0) as tf.Tensor4D;
-        
-        resolve(tensor);
-      };
-      
-      img.onerror = () => reject(new Error('Could not load image'));
-      img.src = URL.createObjectURL(imageFile);
+        img.onerror = () => reject(new Error(`Could not load image: ${imageFile.name}`));
+        img.src = URL.createObjectURL(imageFile);
+      } catch (error) {
+        reject(new Error(`Failed to preprocess image: ${error instanceof Error ? error.message : 'Unknown error'}`));
+      }
     });
   }
 
@@ -135,41 +155,60 @@ export class PneumoniaDetectionModel {
     normalImages: File[], 
     pneumoniaImages: File[]
   ): Promise<TrainingData> {
+    console.log(`Processing ${normalImages.length} normal and ${pneumoniaImages.length} pneumonia images`);
+    
     const allImages: tf.Tensor4D[] = [];
     const allLabels: number[] = [];
+    let processedCount = 0;
+    let failedCount = 0;
 
     // Process normal images (label: 0)
-    for (const imageFile of normalImages) {
+    for (let i = 0; i < normalImages.length; i++) {
       try {
-        const tensor = await this.preprocessImage(imageFile);
+        console.log(`Processing normal image ${i + 1}/${normalImages.length}: ${normalImages[i].name}`);
+        const tensor = await this.preprocessImage(normalImages[i]);
         allImages.push(tensor);
         allLabels.push(0);
+        processedCount++;
       } catch (error) {
-        console.warn('Failed to process normal image:', error);
+        console.warn(`Failed to process normal image ${normalImages[i].name}:`, error);
+        failedCount++;
       }
     }
 
     // Process pneumonia images (label: 1)
-    for (const imageFile of pneumoniaImages) {
+    for (let i = 0; i < pneumoniaImages.length; i++) {
       try {
-        const tensor = await this.preprocessImage(imageFile);
+        console.log(`Processing pneumonia image ${i + 1}/${pneumoniaImages.length}: ${pneumoniaImages[i].name}`);
+        const tensor = await this.preprocessImage(pneumoniaImages[i]);
         allImages.push(tensor);
         allLabels.push(1);
+        processedCount++;
       } catch (error) {
-        console.warn('Failed to process pneumonia image:', error);
+        console.warn(`Failed to process pneumonia image ${pneumoniaImages[i].name}:`, error);
+        failedCount++;
       }
     }
 
+    console.log(`Processing complete: ${processedCount} successful, ${failedCount} failed`);
+
     if (allImages.length === 0) {
-      throw new Error('No valid images loaded for training');
+      throw new Error('No valid images loaded for training. Please check your image files.');
+    }
+
+    if (allImages.length < 4) {
+      throw new Error('Not enough training data. Please upload at least 2 images of each type.');
     }
 
     // Concatenate all images and create labels tensor
+    console.log('Creating training tensors...');
     const imagesTensor = tf.concat(allImages, 0);
     const labelsTensor = tf.tensor1d(allLabels);
 
     // Clean up individual tensors
     allImages.forEach(tensor => tensor.dispose());
+
+    console.log(`Training data ready: ${imagesTensor.shape[0]} samples`);
 
     return {
       images: imagesTensor,
