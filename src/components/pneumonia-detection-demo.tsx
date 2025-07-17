@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription } from './ui/alert';
-import { Upload, Brain, Activity, CheckCircle, AlertCircle, Target, TrendingUp, FileText, Zap } from 'lucide-react';
+import { Upload, Brain, Activity, CheckCircle, AlertCircle, Target, TrendingUp, FileText, Zap, Database, ExternalLink, Eye } from 'lucide-react';
 
 interface PredictionResult {
   prediction: 'Normal' | 'Pneumonia';
@@ -20,6 +20,7 @@ export default function PneumoniaDetectionDemo() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [showHeatmapDetails, setShowHeatmapDetails] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -77,6 +78,58 @@ export default function PneumoniaDetectionDemo() {
 
   return (
     <div className="w-full max-w-4xl mx-auto p-6 space-y-6">
+      {/* Dataset Information Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Database className="w-5 h-5" />
+            Dataset Information
+          </CardTitle>
+          <CardDescription>
+            Our AI model is trained on the comprehensive Chest X-Ray Images (Pneumonia) dataset from Kaggle.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-blue-600">5,863</div>
+              <p className="text-sm text-gray-600">Total Images</p>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">1,583</div>
+              <p className="text-sm text-gray-600">Normal Cases</p>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-red-600">4,280</div>
+              <p className="text-sm text-gray-600">Pneumonia Cases</p>
+            </div>
+          </div>
+          
+          <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div className="flex items-center gap-2 mb-2">
+              <FileText className="w-4 h-4 text-blue-600" />
+              <span className="font-medium text-blue-800">Dataset Details:</span>
+            </div>
+            <ul className="text-sm text-blue-700 space-y-1">
+              <li>• High-resolution chest X-ray images (JPEG format)</li>
+              <li>• Pediatric patients (1-5 years old) from Guangzhou Women and Children's Medical Center</li>
+              <li>• Quality control: Images reviewed by expert physicians</li>
+              <li>• Categories: Normal, Bacterial Pneumonia, Viral Pneumonia</li>
+            </ul>
+          </div>
+          
+          <div className="flex items-center justify-center">
+            <Button 
+              onClick={() => window.open('https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia', '_blank')}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <ExternalLink className="w-4 h-4 mr-2" />
+              View Dataset on Kaggle
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -84,8 +137,7 @@ export default function PneumoniaDetectionDemo() {
             AI Pneumonia Detection
           </CardTitle>
           <CardDescription>
-            Upload a chest X-ray image to get an AI-powered pneumonia diagnosis with confidence scoring.
-            Our system has been trained on over 11,000 medical images for accurate analysis.
+            Upload a chest X-ray image to get an AI-powered pneumonia diagnosis with confidence scoring and heatmap visualization.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
