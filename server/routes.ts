@@ -894,10 +894,33 @@ Location: Denver, Colorado, United States
 
       // Process continues in background
       try {
-        await processPromise;
+        const trainingData = await processPromise;
         console.log("Dataset processing completed successfully");
+        
+        // Automatically start training after processing
+        console.log("Starting automatic model training...");
+        const metrics = await tensorFlowProcessor.trainModel(trainingData, (progress, logs) => {
+          console.log(`Training progress: ${progress}%`, logs);
+        });
+
+        // Save model
+        await tensorFlowProcessor.saveModel('pneumonia-model');
+
+        // Save training results to database
+        await storage.saveTrainedModel({
+          name: 'pneumonia-model',
+          accuracy: metrics.accuracy,
+          loss: metrics.loss,
+          precision: metrics.precision,
+          recall: metrics.recall,
+          f1Score: metrics.f1Score,
+          epochs: 50,
+          modelPath: 'models/pneumonia-model'
+        });
+
+        console.log("Model training completed successfully:", metrics);
       } catch (error) {
-        console.error("Dataset processing failed:", error);
+        console.error("Dataset processing or training failed:", error);
       }
     } catch (error) {
       console.error("Process dataset error:", error);

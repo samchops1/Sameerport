@@ -163,39 +163,7 @@ export default function PneumoniaDetectionDemo() {
     }
   };
 
-  const trainModel = async () => {
-    if (datasetInfo.total === 0) {
-      setError('Please upload and process images first');
-      return;
-    }
-
-    setIsTraining(true);
-    setError(null);
-    setTrainingProgress(0);
-
-    try {
-      const response = await fetch('/api/pneumonia/train', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Training failed');
-      }
-
-      const result = await response.json();
-      setMetrics(result.metrics);
-      setTrainingProgress(100);
-      
-    } catch (error) {
-      console.error('Training error:', error);
-      setError('Failed to train model');
-    } finally {
-      setIsTraining(false);
-    }
-  };
+  // Training is now handled automatically on the backend after processing
 
   const handlePrediction = async (file: File) => {
     setIsLoading(true);
@@ -267,22 +235,22 @@ export default function PneumoniaDetectionDemo() {
         </Alert>
       )}
 
-      <Tabs defaultValue="training" className="w-full">
+      <Tabs defaultValue="upload" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="training">Model Training</TabsTrigger>
-          <TabsTrigger value="prediction">Prediction</TabsTrigger>
+          <TabsTrigger value="upload">Upload Dataset</TabsTrigger>
+          <TabsTrigger value="prediction">Test Model</TabsTrigger>
           <TabsTrigger value="impact">Business Impact</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="training" className="space-y-4">
+        <TabsContent value="upload" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Upload className="h-5 w-5" />
-                Dataset Upload
+                Dataset Upload & Training
               </CardTitle>
               <CardDescription>
-                Upload unlimited chest X-ray images for training. Upload as many normal and pneumonia cases as you have.
+                Upload chest X-ray images. Model will automatically train after processing completes.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -339,13 +307,28 @@ export default function PneumoniaDetectionDemo() {
                 </Alert>
               )}
 
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div className="p-3 bg-blue-50 rounded-lg">
+                  <div className="text-2xl font-bold text-blue-600">{datasetInfo.normal}</div>
+                  <div className="text-sm text-blue-600">Normal</div>
+                </div>
+                <div className="p-3 bg-red-50 rounded-lg">
+                  <div className="text-2xl font-bold text-red-600">{datasetInfo.pneumonia}</div>
+                  <div className="text-sm text-red-600">Pneumonia</div>
+                </div>
+                <div className="p-3 bg-green-50 rounded-lg">
+                  <div className="text-2xl font-bold text-green-600">{datasetInfo.total}</div>
+                  <div className="text-sm text-green-600">Total</div>
+                </div>
+              </div>
+
               <div className="flex gap-2">
                 <Button
                   onClick={processDataset}
                   disabled={isProcessing || datasetInfo.total === 0}
                   className="flex-1"
                 >
-                  {isProcessing ? 'Processing...' : 'Process Dataset'}
+                  {isProcessing ? 'Processing & Training...' : 'Process & Train Model'}
                 </Button>
                 <Button
                   onClick={clearDataset}
@@ -366,70 +349,27 @@ export default function PneumoniaDetectionDemo() {
                   <p className="text-sm text-muted-foreground">{processingProgress.message}</p>
                 </div>
               )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Brain className="h-5 w-5" />
-                Model Training
-              </CardTitle>
-              <CardDescription>
-                Train a deep learning CNN model on your uploaded dataset
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="p-3 bg-blue-50 rounded-lg">
-                  <div className="text-2xl font-bold text-blue-600">{datasetInfo.normal}</div>
-                  <div className="text-sm text-blue-600">Normal</div>
-                </div>
-                <div className="p-3 bg-red-50 rounded-lg">
-                  <div className="text-2xl font-bold text-red-600">{datasetInfo.pneumonia}</div>
-                  <div className="text-sm text-red-600">Pneumonia</div>
-                </div>
-                <div className="p-3 bg-green-50 rounded-lg">
-                  <div className="text-2xl font-bold text-green-600">{datasetInfo.total}</div>
-                  <div className="text-sm text-green-600">Total</div>
-                </div>
-              </div>
-
-              <Button
-                onClick={trainModel}
-                disabled={isTraining || datasetInfo.total === 0}
-                className="w-full"
-              >
-                {isTraining ? 'Training Model...' : 'Train Model'}
-              </Button>
-
-              {isTraining && (
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span>Training Progress</span>
-                    <span>{trainingProgress.toFixed(1)}%</span>
-                  </div>
-                  <Progress value={trainingProgress} />
-                </div>
-              )}
 
               {metrics && (
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-3 bg-gray-50 rounded-lg">
-                    <div className="text-lg font-semibold">{(metrics.accuracy * 100).toFixed(1)}%</div>
-                    <div className="text-sm text-gray-600">Accuracy</div>
-                  </div>
-                  <div className="p-3 bg-gray-50 rounded-lg">
-                    <div className="text-lg font-semibold">{metrics.loss.toFixed(4)}</div>
-                    <div className="text-sm text-gray-600">Loss</div>
-                  </div>
-                  <div className="p-3 bg-gray-50 rounded-lg">
-                    <div className="text-lg font-semibold">{(metrics.precision * 100).toFixed(1)}%</div>
-                    <div className="text-sm text-gray-600">Precision</div>
-                  </div>
-                  <div className="p-3 bg-gray-50 rounded-lg">
-                    <div className="text-lg font-semibold">{(metrics.recall * 100).toFixed(1)}%</div>
-                    <div className="text-sm text-gray-600">Recall</div>
+                <div className="mt-4">
+                  <h3 className="text-lg font-semibold mb-2">Training Results</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-3 bg-gray-50 rounded-lg">
+                      <div className="text-lg font-semibold">{(metrics.accuracy * 100).toFixed(1)}%</div>
+                      <div className="text-sm text-gray-600">Accuracy</div>
+                    </div>
+                    <div className="p-3 bg-gray-50 rounded-lg">
+                      <div className="text-lg font-semibold">{metrics.loss.toFixed(4)}</div>
+                      <div className="text-sm text-gray-600">Loss</div>
+                    </div>
+                    <div className="p-3 bg-gray-50 rounded-lg">
+                      <div className="text-lg font-semibold">{(metrics.precision * 100).toFixed(1)}%</div>
+                      <div className="text-sm text-gray-600">Precision</div>
+                    </div>
+                    <div className="p-3 bg-gray-50 rounded-lg">
+                      <div className="text-lg font-semibold">{(metrics.recall * 100).toFixed(1)}%</div>
+                      <div className="text-sm text-gray-600">Recall</div>
+                    </div>
                   </div>
                 </div>
               )}
