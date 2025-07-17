@@ -814,12 +814,13 @@ Location: Denver, Colorado, United States
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
-      fileSize: 10 * 1024 * 1024 // 10MB limit
+      fileSize: 500 * 1024 * 1024, // 500MB limit
+      files: 10000 // No limit on number of files
     }
   });
 
   // Upload images to server storage
-  app.post("/api/pneumonia/upload", upload.array('images', 100), async (req, res) => {
+  app.post("/api/pneumonia/upload", upload.array('images', 10000), async (req, res) => {
     try {
       const files = req.files as Express.Multer.File[];
       if (!files || files.length === 0) {
@@ -946,7 +947,7 @@ Location: Denver, Colorado, United States
         precision: metrics.precision,
         recall: metrics.recall,
         f1Score: metrics.f1Score,
-        epochs: 20,
+        epochs: 50,
         modelPath: 'models/pneumonia-model'
       });
 

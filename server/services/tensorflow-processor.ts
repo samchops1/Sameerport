@@ -94,7 +94,7 @@ export class TensorFlowProcessor {
       updateProgress('preprocessing', 'Starting image preprocessing...');
 
       // Process images in batches
-      const batchSize = 20;
+      const batchSize = 100;
       const allImageTensors: tf.Tensor4D[] = [];
       const allLabels: number[] = [];
 
@@ -166,48 +166,66 @@ export class TensorFlowProcessor {
         // First convolutional block
         tf.layers.conv2d({
           inputShape: [150, 150, 3],
-          filters: 32,
-          kernelSize: 3,
-          activation: 'relu',
-          padding: 'same'
-        }),
-        tf.layers.maxPooling2d({ poolSize: 2, strides: 2 }),
-        
-        // Second convolutional block
-        tf.layers.conv2d({
           filters: 64,
           kernelSize: 3,
           activation: 'relu',
           padding: 'same'
         }),
+        tf.layers.batchNormalization(),
         tf.layers.maxPooling2d({ poolSize: 2, strides: 2 }),
         
-        // Third convolutional block
+        // Second convolutional block
         tf.layers.conv2d({
           filters: 128,
           kernelSize: 3,
           activation: 'relu',
           padding: 'same'
         }),
+        tf.layers.batchNormalization(),
         tf.layers.maxPooling2d({ poolSize: 2, strides: 2 }),
         
-        // Fourth convolutional block
+        // Third convolutional block
         tf.layers.conv2d({
           filters: 256,
           kernelSize: 3,
           activation: 'relu',
           padding: 'same'
         }),
+        tf.layers.batchNormalization(),
         tf.layers.maxPooling2d({ poolSize: 2, strides: 2 }),
         
-        // Flatten and dense layers
-        tf.layers.flatten(),
+        // Fourth convolutional block
+        tf.layers.conv2d({
+          filters: 512,
+          kernelSize: 3,
+          activation: 'relu',
+          padding: 'same'
+        }),
+        tf.layers.batchNormalization(),
+        tf.layers.maxPooling2d({ poolSize: 2, strides: 2 }),
+        
+        // Fifth convolutional block
+        tf.layers.conv2d({
+          filters: 1024,
+          kernelSize: 3,
+          activation: 'relu',
+          padding: 'same'
+        }),
+        tf.layers.batchNormalization(),
+        tf.layers.globalAveragePooling2d(),
+        
+        // Dense layers
         tf.layers.dropout({ rate: 0.5 }),
         tf.layers.dense({
           units: 512,
           activation: 'relu'
         }),
-        tf.layers.dropout({ rate: 0.5 }),
+        tf.layers.dropout({ rate: 0.3 }),
+        tf.layers.dense({
+          units: 256,
+          activation: 'relu'
+        }),
+        tf.layers.dropout({ rate: 0.2 }),
         tf.layers.dense({
           units: 1,
           activation: 'sigmoid'
@@ -216,7 +234,7 @@ export class TensorFlowProcessor {
     });
 
     model.compile({
-      optimizer: tf.train.adam(0.001),
+      optimizer: tf.train.adam(0.0001),
       loss: 'binaryCrossentropy',
       metrics: ['accuracy']
     });
@@ -243,8 +261,8 @@ export class TensorFlowProcessor {
     const valLabels = trainingData.labels.slice([trainSize], [-1]);
 
     // Training parameters
-    const epochs = 20;
-    const batchSize = 32;
+    const epochs = 50;
+    const batchSize = 64;
 
     // Train the model
     const history = await this.model.fit(trainImages, trainLabels, {

@@ -282,7 +282,7 @@ export default function PneumoniaDetectionDemo() {
                 Dataset Upload
               </CardTitle>
               <CardDescription>
-                Upload chest X-ray images for training. You need both normal and pneumonia cases.
+                Upload unlimited chest X-ray images for training. Upload as many normal and pneumonia cases as you have.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
