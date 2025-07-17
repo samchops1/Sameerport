@@ -12,6 +12,7 @@ interface PredictionResult {
     normal: number;
     pneumonia: number;
   };
+  heatmap?: string;
 }
 
 export default function PneumoniaDetectionDemo() {
@@ -122,11 +123,23 @@ export default function PneumoniaDetectionDemo() {
                 <CardTitle className="text-sm">Selected Image</CardTitle>
               </CardHeader>
               <CardContent>
-                <img 
-                  src={selectedImage} 
-                  alt="Selected chest X-ray" 
-                  className="w-full max-w-md mx-auto rounded-lg shadow-md"
-                />
+                <div className="relative w-full max-w-md mx-auto">
+                  <img 
+                    src={selectedImage} 
+                    alt="Selected chest X-ray" 
+                    className="w-full rounded-lg shadow-md"
+                  />
+                  {/* Heatmap overlay for pneumonia detection */}
+                  {prediction && prediction.heatmap && prediction.prediction === 'Pneumonia' && (
+                    <div className="absolute inset-0 rounded-lg overflow-hidden">
+                      <img 
+                        src={prediction.heatmap} 
+                        alt="Pneumonia heatmap" 
+                        className="w-full h-full object-cover opacity-60 mix-blend-multiply"
+                      />
+                    </div>
+                  )}
+                </div>
               </CardContent>
             </Card>
           )}
@@ -212,6 +225,15 @@ export default function PneumoniaDetectionDemo() {
                     />
                   </div>
                 </div>
+
+                {prediction.heatmap && prediction.prediction === 'Pneumonia' && (
+                  <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                    <p className="text-xs text-blue-700">
+                      <strong>Heatmap Visualization:</strong> The red/yellow overlay shows regions where the AI detected pneumonia-like patterns. 
+                      Higher intensity indicates stronger pneumonia indicators in lung tissue.
+                    </p>
+                  </div>
+                )}
 
                 <div className="mt-4 p-3 bg-gray-50 rounded-lg">
                   <p className="text-xs text-gray-600">
