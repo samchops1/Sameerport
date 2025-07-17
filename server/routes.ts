@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertChatMessageSchema, insertContactFormSchema } from "@shared/schema";
+import { insertChatMessageSchema, insertContactFormSchema, insertTrainedModelSchema } from "@shared/schema";
 import { generateChatResponse, generateMarketAnalyzerReport } from "./services/gemini";
 import { sendContactFormEmail } from "./services/email";
 import { analyzePropertyImage, getAssetRecommendations } from "./services/vision";
@@ -767,6 +767,43 @@ Location: Denver, Colorado, United States
     } catch (error) {
       console.error("PDF generation error:", error);
       res.status(500).json({ error: "Failed to generate PDF report" });
+    }
+  });
+
+  // Save trained model
+  app.post("/api/trained-models", async (req, res) => {
+    try {
+      const validatedData = insertTrainedModelSchema.parse(req.body);
+      const model = await storage.saveTrainedModel(validatedData);
+      res.json(model);
+    } catch (error) {
+      console.error("Save trained model error:", error);
+      res.status(500).json({ error: "Failed to save trained model" });
+    }
+  });
+
+  // Get trained model by name
+  app.get("/api/trained-models/:name", async (req, res) => {
+    try {
+      const model = await storage.getTrainedModel(req.params.name);
+      if (!model) {
+        return res.status(404).json({ error: "Model not found" });
+      }
+      res.json(model);
+    } catch (error) {
+      console.error("Get trained model error:", error);
+      res.status(500).json({ error: "Failed to get trained model" });
+    }
+  });
+
+  // Get latest trained model
+  app.get("/api/trained-models/latest/model", async (req, res) => {
+    try {
+      const model = await storage.getLatestTrainedModel();
+      res.json(model);
+    } catch (error) {
+      console.error("Get latest trained model error:", error);
+      res.status(500).json({ error: "Failed to get latest trained model" });
     }
   });
 

@@ -2,12 +2,15 @@ import {
   users, 
   chatMessages, 
   contactForms,
+  trainedModels,
   type User, 
   type InsertUser,
   type ChatMessage,
   type InsertChatMessage,
   type ContactForm,
-  type InsertContactForm
+  type InsertContactForm,
+  type TrainedModel,
+  type InsertTrainedModel
 } from "@shared/schema";
 
 export interface IStorage {
@@ -17,6 +20,9 @@ export interface IStorage {
   saveChatMessage(message: InsertChatMessage): Promise<ChatMessage>;
   getChatHistory(sessionId: string): Promise<ChatMessage[]>;
   saveContactForm(form: InsertContactForm): Promise<ContactForm>;
+  saveTrainedModel(model: InsertTrainedModel): Promise<TrainedModel>;
+  getTrainedModel(name: string): Promise<TrainedModel | undefined>;
+  getLatestTrainedModel(): Promise<TrainedModel | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -82,6 +88,42 @@ export class DatabaseStorage implements IStorage {
       .values(insertForm)
       .returning();
     return form;
+  }
+
+  async saveTrainedModel(insertModel: InsertTrainedModel): Promise<TrainedModel> {
+    const { db } = await import("./db");
+    const { trainedModels } = await import("@shared/schema");
+    
+    const [model] = await db
+      .insert(trainedModels)
+      .values(insertModel)
+      .returning();
+    return model;
+  }
+
+  async getTrainedModel(name: string): Promise<TrainedModel | undefined> {
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const { trainedModels } = await import("@shared/schema");
+    
+    const [model] = await db
+      .select()
+      .from(trainedModels)
+      .where(eq(trainedModels.name, name));
+    return model || undefined;
+  }
+
+  async getLatestTrainedModel(): Promise<TrainedModel | undefined> {
+    const { db } = await import("./db");
+    const { desc } = await import("drizzle-orm");
+    const { trainedModels } = await import("@shared/schema");
+    
+    const [model] = await db
+      .select()
+      .from(trainedModels)
+      .orderBy(desc(trainedModels.createdAt))
+      .limit(1);
+    return model || undefined;
   }
 }
 

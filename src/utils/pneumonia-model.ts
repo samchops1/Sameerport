@@ -315,15 +315,50 @@ export class PneumoniaDetectionModel {
     }
 
     await this.model.save(`localstorage://${name}`);
+    
+    // Also save metadata about the model
+    const metadata = {
+      trainedAt: new Date().toISOString(),
+      modelName: name,
+      version: '1.0.0'
+    };
+    localStorage.setItem(`${name}-metadata`, JSON.stringify(metadata));
   }
 
   // Load saved model
   async loadModel(name: string = 'pneumonia-model'): Promise<void> {
     try {
       this.model = await tf.loadLayersModel(`localstorage://${name}`);
+      
+      // Load metadata
+      const metadata = localStorage.getItem(`${name}-metadata`);
+      if (metadata) {
+        const parsedMetadata = JSON.parse(metadata);
+        console.log('Loaded model trained at:', parsedMetadata.trainedAt);
+      }
     } catch (error) {
       console.warn('Could not load saved model:', error);
       throw new Error('No saved model found. Please train a new model.');
+    }
+  }
+
+  // Export model for backup/deployment
+  async exportModel(name: string = 'pneumonia-model'): Promise<ArrayBuffer> {
+    if (!this.model) {
+      throw new Error('No trained model to export');
+    }
+
+    const saveResult = await this.model.save('downloads://pneumonia-model');
+    return saveResult;
+  }
+
+  // Check if model exists in storage
+  static async modelExists(name: string = 'pneumonia-model'): Promise<boolean> {
+    try {
+      const models = await tf.io.listModels();
+      return `localstorage://${name}` in models;
+    } catch (error) {
+      return false;
     }
   }
 
