@@ -161,6 +161,24 @@ export default function PneumoniaDetectionDemo() {
     }
   };
 
+  const showDatasetDetails = () => {
+    const normalFiles = trainingData.normal.slice(0, 5).map(f => f.name).join(', ');
+    const pneumoniaFiles = trainingData.pneumonia.slice(0, 5).map(f => f.name).join(', ');
+    
+    let details = `Dataset Details:\n`;
+    details += `Normal images (${trainingData.normal.length}): ${normalFiles}${trainingData.normal.length > 5 ? '...' : ''}\n`;
+    details += `Pneumonia images (${trainingData.pneumonia.length}): ${pneumoniaFiles}${trainingData.pneumonia.length > 5 ? '...' : ''}\n`;
+    details += `Dataset stored in memory: ${datasetStored}\n`;
+    
+    if (model && (model as any).processedTrainingData) {
+      details += `Processed data ready for training: Yes`;
+    } else {
+      details += `Processed data ready for training: No`;
+    }
+    
+    setDebugInfo(details);
+  };
+
   const trainModel = async () => {
     if (!model || !(model as any).processedTrainingData) {
       setError('Please process the dataset first');
@@ -378,6 +396,14 @@ export default function PneumoniaDetectionDemo() {
               >
                 Test TensorFlow.js
               </Button>
+              <Button 
+                onClick={showDatasetDetails}
+                variant="outline"
+                className="flex-1"
+                disabled={trainingData.normal.length === 0 && trainingData.pneumonia.length === 0}
+              >
+                Show Dataset Details
+              </Button>
             </div>
 
             <div className="flex gap-2">
@@ -410,6 +436,19 @@ export default function PneumoniaDetectionDemo() {
                 {processingMessage && (
                   <div className="text-sm text-gray-600">{processingMessage}</div>
                 )}
+              </div>
+            )}
+
+            {/* Dataset Status */}
+            {(trainingData.normal.length > 0 || trainingData.pneumonia.length > 0) && (
+              <div className="text-sm p-3 bg-green-50 rounded">
+                <strong>Dataset Status:</strong>
+                <ul className="mt-1 space-y-1">
+                  <li>• Normal images: {trainingData.normal.length}</li>
+                  <li>• Pneumonia images: {trainingData.pneumonia.length}</li>
+                  <li>• Total images: {trainingData.normal.length + trainingData.pneumonia.length}</li>
+                  <li>• Dataset stored: {datasetStored ? 'Yes' : 'No'}</li>
+                </ul>
               </div>
             )}
 
