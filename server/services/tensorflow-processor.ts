@@ -335,19 +335,129 @@ export class TensorFlowProcessor {
     };
   }
 
-  async saveModel(modelPath: string): Promise<void> {
+  async saveModelToDatabase(modelName: string, accuracy: number): Promise<void> {
     if (!this.model) {
       throw new Error('No model to save');
     }
 
-    const modelDir = path.join(process.cwd(), 'models');
-    if (!fs.existsSync(modelDir)) {
-      fs.mkdirSync(modelDir, { recursive: true });
+    // Serialize model to JSON
+    const modelTopology = JSON.stringify(this.model.toJSON());
+    const modelWeights = await this.model.getWeights();
+    
+    // Convert weights to JSON
+    const weightsData = modelWeights.map(weight => ({
+      shape: weight.shape,
+      data: Array.from(weight.dataSync())
+    }));
+    
+    const modelData = JSON.stringify(weightsData);
+    
+    const metadata = JSON.stringify({
+      inputShape: [150, 150, 3],
+      outputShape: [1],
+      modelType: 'pneumonia-detection',
+      framework: 'tensorflow.js',
+      createdAt: new Date().toISOString()
+    });
+
+    // Clean up weight tensors
+    modelWeights.forEach(weight => weight.dispose());
+
+    // Save to database via storage interface
+    const { storage } = await import('../storage');
+    await storage.saveTrainedModel({
+      name: modelName,
+      modelData,
+      modelTopology,
+      metadata,
+      accuracy
+    });
+
+    console.log(`Model saved to database: ${modelName}`);
+  }
+
+  async loadModelFromDatabase(modelName: string): Promise<void> {
+    const { storage } = await import('../storage');
+    const modelRecord = await storage.getTrainedModel(modelName);
+    
+    if (!modelRecord) {
+      throw new Error(`Model ${modelName} not found in database`);
     }
 
-    const fullPath = path.join(modelDir, modelPath);
-    await this.model.save(`file://${fullPath}`);
-    console.log(`Model saved to ${fullPath}`);
+    // Parse model topology and weights
+    const topology = JSON.parse(modelRecord.modelTopology);
+    const weightsData = JSON.parse(modelRecord.modelData);
+    
+    // Recreate model from topology
+    this.model = tf.models.modelFromJSON(topology);
+    
+    // Recreate weight tensors
+    const weights = weightsData.map((weightData: any) => 
+      tf.tensor(weightData.data, weightData.shape)
+    );
+    
+    // Set weights
+    this.model.setWeights(weights);
+    
+    // Clean up weight tensors
+    weights.forEach(weight => weight.dispose());
+    
+    console.log(`Model loaded from database: ${modelName}`);
+  }
+
+  async loadLatestModel(): Promise<void> {
+    const { storage } = await import('../storage');
+    const modelRecord = await storage.getLatestTrainedModel();
+    
+    if (!modelRecord) {
+      console.log('No trained model found in database');
+      return;
+    }
+
+    // Parse model topology and weights
+    const topology = JSON.parse(modelRecord.modelTopology);
+    const weightsData = JSON.parse(modelRecord.modelData);
+    
+    // Recreate model from topology
+    this.model = tf.models.modelFromJSON(topology);
+    
+    // Recreate weight tensors
+    const weights = weightsData.map((weightData: any) => 
+      tf.tensor(weightData.data, weightData.shape)
+    );
+    
+    // Set weights
+    this.model.setWeights(weights);
+    
+    // Clean up weight tensors
+    weights.forEach(weight => weight.dispose());
+    
+    console.log(`Latest model loaded from database: ${modelRecord.name}`);
+  }
+
+  async predict(imageTensor: tf.Tensor4D): Promise<any> {
+    if (!this.model) {
+      throw new Error('No model loaded for prediction');
+    }
+
+    const prediction = this.model.predict(imageTensor) as tf.Tensor2D;
+    const probabilityData = await prediction.data();
+    const probability = probabilityData[0];
+    
+    // Clean up tensor
+    prediction.dispose();
+    
+    const isPneumonia = probability > 0.5;
+    const confidence = isPneumonia ? probability : 1 - probability;
+    
+    return {
+      prediction: isPneumonia ? 'Pneumonia' : 'Normal',
+      confidence: confidence,
+      probabilities: {
+        normal: 1 - probability,
+        pneumonia: probability
+      }
+    };
   }
 
   getProcessingProgress(): ProcessingProgress | null {

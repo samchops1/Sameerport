@@ -83,6 +83,18 @@ export class ImageStorageService {
     }
   }
 
+  removeImage(imagePath: string): void {
+    try {
+      if (fs.existsSync(imagePath)) {
+        fs.unlinkSync(imagePath);
+      }
+      // Remove from stored images array
+      this.storedImages = this.storedImages.filter(img => img.path !== imagePath);
+    } catch (error) {
+      console.error(`Failed to delete image ${imagePath}:`, error);
+    }
+  }
+
   clearStoredImages(): void {
     // Delete all stored files
     this.storedImages.forEach(image => {

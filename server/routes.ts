@@ -903,20 +903,8 @@ Location: Denver, Colorado, United States
           console.log(`Training progress: ${progress}%`, logs);
         });
 
-        // Save model
-        await tensorFlowProcessor.saveModel('pneumonia-model');
-
-        // Save training results to database
-        await storage.saveTrainedModel({
-          name: 'pneumonia-model',
-          accuracy: metrics.accuracy,
-          loss: metrics.loss,
-          precision: metrics.precision,
-          recall: metrics.recall,
-          f1Score: metrics.f1Score,
-          epochs: 50,
-          modelPath: 'models/pneumonia-model'
-        });
+        // Save model to database
+        await tensorFlowProcessor.saveModelToDatabase('pneumonia-model', metrics.accuracy);
 
         console.log("Model training completed successfully:", metrics);
       } catch (error) {
@@ -985,7 +973,7 @@ Location: Denver, Colorado, United States
     }
   });
 
-  // Predict single image
+  // Predict single image using persistent model
   app.post("/api/pneumonia/predict", upload.single('image'), async (req, res) => {
     try {
       const file = req.file;
@@ -993,29 +981,31 @@ Location: Denver, Colorado, United States
         return res.status(400).json({ error: "No image file provided" });
       }
 
+      // Load latest trained model from database
+      await tensorFlowProcessor.loadLatestModel();
+
       // Store image temporarily
       const storedImage = await imageStorage.storeImage(file.buffer, file.originalname, 'normal');
       
       // Preprocess and predict
       const imageTensor = await tensorFlowProcessor.preprocessImage(storedImage.path);
       
-      // For now, return a mock prediction since we need a trained model
-      const mockPrediction = {
-        prediction: Math.random() > 0.5 ? 'Pneumonia' : 'Normal',
-        confidence: Math.random() * 0.4 + 0.6, // 60-100% confidence
-        probabilities: {
-          normal: Math.random() * 0.5,
-          pneumonia: Math.random() * 0.5 + 0.5
-        }
-      };
+      // Make prediction using trained model
+      const prediction = await tensorFlowProcessor.predict(imageTensor);
+      
+      // Clean up tensor
+      imageTensor.dispose();
+      
+      // Clean up temporary image
+      imageStorage.removeImage(storedImage.path);
 
       res.json({
         success: true,
-        prediction: mockPrediction
+        prediction
       });
     } catch (error) {
       console.error("Prediction error:", error);
-      res.status(500).json({ error: "Failed to make prediction" });
+      res.status(500).json({ error: "Failed to make prediction: " + (error as Error).message });
     }
   });
 
