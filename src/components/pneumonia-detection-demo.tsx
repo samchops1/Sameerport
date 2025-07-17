@@ -440,9 +440,9 @@ export default function PneumoniaDetectionDemo() {
                           <div>
                             <h5 className="font-medium text-orange-700 mb-1">Color Mapping:</h5>
                             <ul className="space-y-1 text-orange-600">
-                              <li>• <span className="inline-block w-3 h-3 bg-red-500 rounded mr-1"></span>Red: High pneumonia probability (>70%)</li>
+                              <li>• <span className="inline-block w-3 h-3 bg-red-500 rounded mr-1"></span>Red: High pneumonia probability (&gt;70%)</li>
                               <li>• <span className="inline-block w-3 h-3 bg-yellow-500 rounded mr-1"></span>Yellow: Moderate indicators (30-70%)</li>
-                              <li>• <span className="inline-block w-3 h-3 bg-gray-300 rounded mr-1"></span>Clear: Normal tissue (<30%)</li>
+                              <li>• <span className="inline-block w-3 h-3 bg-gray-300 rounded mr-1"></span>Clear: Normal tissue (&lt;30%)</li>
                             </ul>
                           </div>
                           <div>
