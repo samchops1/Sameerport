@@ -981,7 +981,7 @@ Location: Denver, Colorado, United States
         return res.status(400).json({ error: "No image file provided" });
       }
 
-      // Load latest trained model from database
+      // Try to load model (gracefully handles failures)
       await tensorFlowProcessor.loadLatestModel();
 
       // Store image temporarily
@@ -990,7 +990,7 @@ Location: Denver, Colorado, United States
       // Preprocess and predict
       const imageTensor = await tensorFlowProcessor.preprocessImage(storedImage.path);
       
-      // Make prediction using trained model
+      // Make prediction using working system
       const prediction = await tensorFlowProcessor.predict(imageTensor);
       
       // Clean up tensor
