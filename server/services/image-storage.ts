@@ -1,0 +1,111 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { v4 as uuidv4 } from 'uuid';
+
+export interface StoredImage {
+  id: string;
+  filename: string;
+  originalName: string;
+  category: 'normal' | 'pneumonia';
+  path: string;
+  size: number;
+  uploadedAt: Date;
+}
+
+export class ImageStorageService {
+  private uploadDir = path.join(process.cwd(), 'uploads');
+  private storedImages: StoredImage[] = [];
+
+  constructor() {
+    // Ensure upload directory exists
+    if (!fs.existsSync(this.uploadDir)) {
+      fs.mkdirSync(this.uploadDir, { recursive: true });
+    }
+  }
+
+  async storeImage(
+    imageBuffer: Buffer,
+    originalName: string,
+    category: 'normal' | 'pneumonia'
+  ): Promise<StoredImage> {
+    const id = uuidv4();
+    const ext = path.extname(originalName);
+    const filename = `${id}${ext}`;
+    const filePath = path.join(this.uploadDir, filename);
+
+    // Write image to disk
+    await fs.promises.writeFile(filePath, imageBuffer);
+
+    const storedImage: StoredImage = {
+      id,
+      filename,
+      originalName,
+      category,
+      path: filePath,
+      size: imageBuffer.length,
+      uploadedAt: new Date()
+    };
+
+    this.storedImages.push(storedImage);
+    return storedImage;
+  }
+
+  async storeMultipleImages(
+    images: { buffer: Buffer; originalName: string; category: 'normal' | 'pneumonia' }[]
+  ): Promise<StoredImage[]> {
+    const results: StoredImage[] = [];
+    
+    for (const image of images) {
+      const stored = await this.storeImage(image.buffer, image.originalName, image.category);
+      results.push(stored);
+    }
+    
+    return results;
+  }
+
+  getStoredImages(): StoredImage[] {
+    return this.storedImages;
+  }
+
+  getImagesByCategory(category: 'normal' | 'pneumonia'): StoredImage[] {
+    return this.storedImages.filter(img => img.category === category);
+  }
+
+  async getImageBuffer(id: string): Promise<Buffer | null> {
+    const image = this.storedImages.find(img => img.id === id);
+    if (!image) return null;
+
+    try {
+      return await fs.promises.readFile(image.path);
+    } catch (error) {
+      console.error(`Failed to read image ${id}:`, error);
+      return null;
+    }
+  }
+
+  clearStoredImages(): void {
+    // Delete all stored files
+    this.storedImages.forEach(image => {
+      try {
+        fs.unlinkSync(image.path);
+      } catch (error) {
+        console.error(`Failed to delete image ${image.id}:`, error);
+      }
+    });
+    
+    this.storedImages = [];
+  }
+
+  getDatasetInfo(): { normal: number; pneumonia: number; total: number } {
+    const normal = this.storedImages.filter(img => img.category === 'normal').length;
+    const pneumonia = this.storedImages.filter(img => img.category === 'pneumonia').length;
+    
+    return {
+      normal,
+      pneumonia,
+      total: normal + pneumonia
+    };
+  }
+}
+
+export const imageStorage = new ImageStorageService();
