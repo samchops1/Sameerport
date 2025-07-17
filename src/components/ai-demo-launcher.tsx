@@ -19,6 +19,8 @@ import CommunityVibeAnalyzerDemo from "./community-vibe-analyzer-demo";
 import LeaseAnalyzerDemo from "./lease-analyzer-demo";
 import MarketAnalyzerDemo from "./market-analyzer-demo";
 import PneumoniaDetectionDemo from "./pneumonia-detection-demo";
+import CreativePromptAssistantDemo from "./creative-prompt-assistant-demo";
+import AIDeployabilityDashboardDemo from "./ai-deployability-dashboard-demo";
 
 interface AiDemoLauncherProps {
   demoId: string;
@@ -71,6 +73,10 @@ export default function AiDemoLauncher({
         return <MarketAnalyzerDemo />;
       case "pneumonia-detection":
         return <PneumoniaDetectionDemo />;
+      case "creative-prompt-assistant":
+        return <CreativePromptAssistantDemo />;
+      case "ai-deployability-dashboard":
+        return <AIDeployabilityDashboardDemo />;
       default:
         return (
           <div className="text-center py-8">

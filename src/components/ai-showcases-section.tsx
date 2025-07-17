@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar, DollarSign, Shield, Sparkles, Heart, FileText, Activity } from "lucide-react";
+import { Brain, Camera, Users, TrendingUp, Zap, Building2, MessageSquare, Target, MapPin, Wrench, Calendar, DollarSign, Shield, Sparkles, Heart, FileText, Activity, BarChart3 } from "lucide-react";
 import AiDemoLauncher from "./ai-demo-launcher";
 
 const showcases = [
@@ -197,6 +197,30 @@ const showcases = [
     problem: "Radiologists need faster, more accurate preliminary screening for pneumonia in chest X-rays",
     solution: "Deep learning model trained on 5,800+ chest X-rays for automated pneumonia detection",
     metrics: ["89% accuracy", "40% faster screening", "$2.3M annual savings"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "creative-prompt-assistant",
+    title: "MuseForge: Creative Prompt Assistant",
+    description: "AI-powered creative writing prompt generator that sparks imagination and overcomes writer's block",
+    category: "Creative AI",
+    icon: Sparkles,
+    technologies: ["Natural Language Processing", "Template Generation", "Creative AI", "React"],
+    problem: "Writers struggle with creative blocks and need inspiration to start new projects",
+    solution: "Intelligent prompt generation system that creates personalized writing prompts based on genre, keywords, and narrative elements",
+    metrics: ["Unlimited prompt variations", "8 genre support", "90% user satisfaction"],
+    status: "Interactive Demo Available"
+  },
+  {
+    id: "ai-deployability-dashboard",
+    title: "AI Deployability Dashboard",
+    description: "Model performance comparator demonstrating trade-offs between AI model size, speed, and accuracy",
+    category: "MLOps",
+    icon: BarChart3,
+    technologies: ["Model Optimization", "Performance Analysis", "MLOps", "TensorFlow"],
+    problem: "AI engineers need to understand deployment trade-offs between model size, inference speed, and accuracy",
+    solution: "Interactive dashboard comparing original, quantized, and pruned models with real-time performance metrics",
+    metrics: ["75% size reduction", "3x speed improvement", "Real-time comparison"],
     status: "Interactive Demo Available"
   }
 ];

@@ -1,0 +1,672 @@
+You're right to clarify! The goal is to build compelling AI demos using Replit as the platform, not to highlight Replit itself. This makes the "sunshade" a unique AI project that happens to be hosted and runnable on Replit.
+Let's dive into expanding on two of those concepts with wireframes, PRDs, and example code.
+Sunshade 3: The "AI-Driven Creative Assistant"
+Concept: This "sunshade" showcases AI's ability to augment human creativity, shifting the focus from "AI replaces" to "AI collaborates." We'll focus on an "Interactive Prompt Generator" for creative writing.
+Product Requirement Document (PRD): Interactive Creative Prompt Generator
+1. Introduction
+* Product Name: "MuseForge: Creative Prompt Assistant"
+* Purpose: To provide a unique AI portfolio piece demonstrating the application of natural language processing (NLP) to assist human creativity, specifically in generating diverse and inspiring prompts for written content (stories, poems, scripts, etc.).
+* Target Audience: Aspiring writers, creative hobbyists, students, and anyone looking for a spark of inspiration to overcome writer's block. Also, potential employers interested in showcasing AI's collaborative potential.
+2. Goals & Objectives
+* Primary Goal: Enable users to generate highly customized and varied creative writing prompts.
+* Secondary Goals:
+* Demonstrate nuanced understanding of NLP and text generation.
+* Showcase a user-friendly AI application.
+* Provide a tangible, interactive "sunshade" for an AI portfolio.
+3. Key Features
+* Core Prompt Generation:
+* Keyword Input: Users enter 1-3 keywords (e.g., "mystery," "ancient ruins," "robot").
+* Genre Selection: Dropdown for common genres (e.g., Sci-Fi, Fantasy, Thriller, Romance, Historical Fiction).
+* Optional Elements: Checkboxes/toggles for adding specific prompt elements (e.g., "Include a moral dilemma," "Introduce a plot twist," "Focus on character development").
+* Output Length Control: Slider for desired prompt length (short, medium, long).
+* Generated Prompt Display: Clear, formatted display of the generated prompt.
+* "Generate Another" Button: To quickly generate a new prompt with the same settings.
+* "Copy Prompt" Button: To easily copy the generated text.
+* Basic User Feedback (Optional for V1): Simple thumbs-up/thumbs-down on prompts to collect implicit feedback.
+4. User Flow
+1. User lands on the MuseForge Replit app.
+2. User sees input fields for Keywords, Genre, and Optional Elements.
+3. User inputs desired criteria and clicks "Generate Prompt."
+4. AI processes input and displays a unique creative prompt.
+5. User can copy the prompt, generate another, or modify inputs.
+5. Technical Requirements
+* Platform: Replit (Python environment, web server capabilities).
+* Frontend: Simple HTML, CSS, JavaScript for user interface.
+* Backend (Python):
+* Framework: Flask or Streamlit (for quick web app deployment).
+* NLP Library: transformers (e.g., GPT-2, distilGPT-2, or a smaller fine-tuned model for text generation), or a simpler rule-based/template-driven approach for initial MVP to manage resource usage.
+* Text Processing: nltk or spaCy for keyword extraction/understanding (if applicable).
+* Data: Pre-trained language model (if using transformers) or a curated list of prompt templates/phrases.
+6. Success Metrics (for portfolio demonstration)
+* Interactivity: Number of prompt generations per visit.
+* Variety: Demonstrable diversity in generated prompts across different inputs.
+* Clarity: Prompts are grammatically correct and coherent.
+* Engagement: Positive comments/feedback (if a feedback mechanism is implemented).
+7. Out of Scope for V1
+* User accounts or prompt saving.
+* Advanced AI feedback loops (e.g., reinforcement learning from human feedback).
+* Integration with external writing tools.
+Wireframes: MuseForge: Creative Prompt Assistant
+(Note: These are low-fidelity wireframes, focusing on layout and functionality.)
+Screen 1: Main Prompt Generation Interface
++------------------------------------------------------+
+| MUSEFORGE: CREATIVE PROMPT ASSISTANT                 |
++------------------------------------------------------+
+| [HEADER TEXT: "Spark Your Next Masterpiece!"]        |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   KEYWORDS (comma-separated):                        |
+|   [                  Text Input Box                  ] |
+|   (e.g., "mystery, ancient ruins, robot")            |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   GENRE:                                             |
+|   [ Dropdown: Sci-Fi v ]                             |
+|   (e.g., Fantasy, Thriller, Romance, Historical)     |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   OPTIONAL ELEMENTS:                                 |
+|   [ ] Include a moral dilemma                        |
+|   [ ] Introduce a plot twist                         |
+|   [ ] Focus on character development                 |
+|   [ ] Sudden revelation                              |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   PROMPT LENGTH:                                     |
+|   [ Short <------ Slider --------> Long ]            |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   [     GENERATE PROMPT Button      ]                |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+| [Small text: "Built with AI for your portfolio"]     |
++------------------------------------------------------+
+
+Screen 2: Generated Prompt Display
++------------------------------------------------------+
+| MUSEFORGE: CREATIVE PROMPT ASSISTANT                 |
++------------------------------------------------------+
+| [HEADER TEXT: "Your Prompt Awaits!"]                 |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   KEYWORDS: Mystery, Ancient Ruins, Robot            |
+|   GENRE: Sci-Fi                                      |
+|   OPTIONAL ELEMENTS: Include a moral dilemma         |
+|   PROMPT LENGTH: Medium                              |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   [ TEXT AREA - GENERATED PROMPT                     |
+|     A lone archaeologist uncovers a sentient robot  |
+|     in the depths of forgotten ancient ruins. The    |
+|     robot claims to be the last guardian of a lost   |
+|     civilization, but its existence poses a profound|
+|     moral dilemma: Is it a relic to be studied, a   |
+|     sentient being to be freed, or a potential threat |
+|     to humanity? The ruins hold secrets far beyond   |
+|     their initial appearance.                        |
+|   ]                                                  |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   [   COPY PROMPT Button  ] [ GENERATE ANOTHER Button ] |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+| [Small text: "Built with AI for your portfolio"]     |
++------------------------------------------------------+
+
+Example Code (Simplified Python/Flask for Replit)
+This example uses a very basic template-based approach to keep it simple and runnable on Replit's free tier without requiring large model downloads. For a more advanced version, you'd integrate Hugging Face transformers.
+main.py (Flask App)
+from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+# Very simplified prompt generation logic
+# In a real scenario, this would involve NLP models (e.g., GPT-2, fine-tuned LLaMA)
+# and more sophisticated logic.
+prompt_templates = {
+    "Sci-Fi": [
+        "A lone {keyword1} discovers a lost {keyword2} on a distant {keyword3} planet. They must decide if it's a threat or a salvation.",
+        "In a dystopian future, a {keyword1} uprising challenges the {keyword2} regime. A lone {keyword3} holds the key to their freedom.",
+        "A group of space explorers crash-lands on an alien world dominated by {keyword1} organisms. They seek a {keyword2} to escape the {keyword3} environment.",
+    ],
+    "Fantasy": [
+        "A young {keyword1} stumbles upon an ancient {keyword2} hidden in a forbidden {keyword3} forest. Its power threatens to consume them.",
+        "The last {keyword1} of a fallen kingdom must embark on a quest to retrieve a legendary {keyword2} from the lair of a {keyword3} dragon.",
+        "A realm is plagued by a mysterious {keyword1} sickness. A brave {keyword2} healer seeks a mythical {keyword3} cure.",
+    ],
+    "Thriller": [
+        "A detective investigates a series of {keyword1} disappearances linked to a cryptic {keyword2} society operating from a secluded {keyword3} mansion.",
+        "Trapped in a remote {keyword1} cabin during a blizzard, a group of friends discovers a chilling {keyword2} secret about one of them. A {keyword3} assailant lurks outside.",
+    ],
+    # Add more genres and templates
+}
+
+optional_elements_phrases = {
+    "Include a moral dilemma": "This decision forces them to confront a deep moral dilemma.",
+    "Introduce a plot twist": "Just when they think they understand, a shocking plot twist changes everything.",
+    "Focus on character development": "Through their journey, they undergo significant character development, revealing hidden strengths and flaws.",
+    "Sudden revelation": "A sudden revelation unravels a conspiracy they never imagined.",
+}
+
+@app.route('/', methods=['GET', 'POST'])
+def index():
+    generated_prompt = None
+    keywords = ""
+    genre = "Sci-Fi"
+    selected_elements = []
+    
+    if request.method == 'POST':
+        keywords_input = request.form.get('keywords', '').strip()
+        keywords_list = [k.strip() for k in keywords_input.split(',') if k.strip()]
+        
+        genre = request.form.get('genre')
+        selected_elements = request.form.getlist('optional_elements')
+        prompt_length_preference = request.form.get('prompt_length', 'medium') # Not fully implemented in simple logic
+
+        # Simple keyword substitution for now. For more robust generation,
+        # you'd use a language model and prompt engineering.
+        template = ""
+        if genre in prompt_templates and prompt_templates[genre]:
+            import random
+            template = random.choice(prompt_templates[genre])
+            
+            # Simple keyword injection based on number of keywords provided
+            # This needs to be more robust for a real LLM.
+            
+            # Pad keywords if not enough are provided
+            padded_keywords = (keywords_list + ["thing", "place", "concept"])[:3] 
+            
+            generated_prompt = template.format(
+                keyword1=padded_keywords[0],
+                keyword2=padded_keywords[1],
+                keyword3=padded_keywords[2]
+            )
+        else:
+            generated_prompt = "Please select a genre."
+
+        for element in selected_elements:
+            if element in optional_elements_phrases:
+                generated_prompt += " " + optional_elements_phrases[element]
+
+        keywords = keywords_input # Keep input in the form
+            
+    return render_template('index.html', 
+                           generated_prompt=generated_prompt, 
+                           genres=prompt_templates.keys(),
+                           selected_genre=genre,
+                           optional_elements=optional_elements_phrases.keys(),
+                           selected_elements=selected_elements,
+                           keywords=keywords)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8080)
+
+templates/index.html (HTML for the web app)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuseForge: Creative Prompt Assistant</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #0056b3; margin-bottom: 30px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; }
+        input[type="text"], select { width: calc(100% - 22px); padding: 10px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 4px; }
+        .checkbox-group label { display: inline-block; margin-right: 15px; font-weight: normal; }
+        button { background-color: #007bff; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        button:hover { background-color: #0056b3; }
+        .prompt-output { background-color: #e9ecef; border: 1px solid #ced4da; padding: 15px; border-radius: 4px; margin-top: 20px; min-height: 100px; white-space: pre-wrap; word-wrap: break-word; }
+        .footer-text { text-align: center; margin-top: 30px; font-size: 0.9em; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MuseForge: Creative Prompt Assistant</h1>
+        <p style="text-align: center;">Spark Your Next Masterpiece!</p>
+
+        <form method="POST">
+            <label for="keywords">KEYWORDS (comma-separated):</label>
+            <input type="text" id="keywords" name="keywords" value="{{ keywords }}" placeholder="e.g., mystery, ancient ruins, robot">
+
+            <label for="genre">GENRE:</label>
+            <select id="genre" name="genre">
+                {% for g in genres %}
+                    <option value="{{ g }}" {% if g == selected_genre %}selected{% endif %}>{{ g }}</option>
+                {% endfor %}
+            </select>
+
+            <label>OPTIONAL ELEMENTS:</label>
+            <div class="checkbox-group">
+                {% for element in optional_elements %}
+                    <label>
+                        <input type="checkbox" name="optional_elements" value="{{ element }}" {% if element in selected_elements %}checked{% endif %}> {{ element }}
+                    </label>
+                {% endfor %}
+            </div>
+
+            <label for="prompt_length">PROMPT LENGTH:</label>
+            <input type="range" id="prompt_length" name="prompt_length" min="1" max="3" value="2"> (Short, Medium, Long)
+
+            <button type="submit">GENERATE PROMPT</button>
+        </form>
+
+        {% if generated_prompt %}
+            <div class="prompt-output">
+                <strong>Your Prompt:</strong><br>
+                {{ generated_prompt }}
+            </div>
+            <button onclick="copyPrompt()">COPY PROMPT</button>
+            <form method="POST" style="display: inline-block;">
+                <input type="hidden" name="keywords" value="{{ keywords }}">
+                <input type="hidden" name="genre" value="{{ selected_genre }}">
+                {% for element in selected_elements %}
+                    <input type="hidden" name="optional_elements" value="{{ element }}">
+                {% endfor %}
+                <input type="hidden" name="prompt_length" value="medium">
+                <button type="submit">GENERATE ANOTHER</button>
+            </form>
+        {% endif %}
+
+        <div class="footer-text">
+            Built with AI for your portfolio.
+        </div>
+    </div>
+
+    <script>
+        function copyPrompt() {
+            const promptText = document.querySelector('.prompt-output');
+            const range = document.createRange();
+            range.selectNode(promptText);
+            window.getSelection().removeAllRanges(); // Clear current selection
+            window.getSelection().addRange(range); // Select the text
+            document.execCommand('copy'); // Copy to clipboard
+            window.getSelection().removeAllRanges(); // Deselect
+            alert('Prompt copied to clipboard!');
+        }
+    </script>
+</body>
+</html>
+
+Sunshade 4: The "Resource-Aware AI Deployer"
+Concept: This "sunshade" highlights your practical understanding of AI deployment challenges, particularly concerning resource constraints and operational efficiency. We'll focus on a "Model Size & Inference Performance Comparator."
+Product Requirement Document (PRD): AI Model Performance Comparator
+1. Introduction
+* Product Name: "AI Deployability Dashboard" (or "Model Performance Comparator")
+* Purpose: To visually demonstrate the trade-offs between different AI model sizes/optimizations (e.g., full, quantized, pruned) in terms of file size and inference speed. This highlights an understanding of real-world deployment challenges and optimization techniques.
+* Target Audience: Technical recruiters, AI engineers, solution architects, and anyone interested in practical AI deployment.
+2. Goals & Objectives
+* Primary Goal: Provide a clear, interactive comparison of model performance metrics (size, inference time).
+* Secondary Goals:
+* Showcase practical skills in model optimization and deployment.
+* Illustrate the importance of resource awareness in AI.
+* Serve as a tangible, interactive "sunshade" for an AI portfolio.
+3. Key Features
+* Model Selection:
+* Pre-loaded options for 2-3 different versions of a single, simple AI model (e.g., a tiny image classifier like a MobileNet variant or a small text classifier):
+* Original/Full Model: Baseline.
+* Quantized Model: Reduced precision (e.g., FP32 to INT8).
+* Pruned Model: Reduced complexity/neurons.
+* Display of File Size for each model option.
+* Inference Input:
+* For an image classifier: Upload image or use a sample image.
+* For a text classifier: Text input box.
+* "Run Inference" Button: Triggers inference on selected models.
+* Performance Metrics Display:
+* Inference Time: Display the time taken for each model to process the input.
+* Prediction Output: Show the model's prediction for the input.
+* Comparative Visualization: (Optional for V1, but highly impactful) A simple bar chart or table comparing inference times and sizes side-by-side.
+* Explanation Panel: Brief explanations of quantization and pruning, and why these techniques are important for deployment.
+4. User Flow
+1. User lands on the AI Deployability Dashboard.
+2. User sees different model versions with their listed file sizes.
+3. User selects one or more models to compare (or default to all).
+4. User provides an input (e.g., uploads an image, types text).
+5. User clicks "Run Inference."
+6. The system displays inference time and prediction for each selected model, along with their sizes.
+7. User can change input or select different models for further comparison.
+5. Technical Requirements
+* Platform: Replit (Python environment, web server capabilities).
+* Frontend: Simple HTML, CSS, JavaScript for user interface and basic charting (e.g., Chart.js for simple visualization if implemented).
+* Backend (Python):
+* Framework: Flask or Streamlit.
+* AI Libraries: TensorFlow Lite or PyTorch Mobile for optimized models; scikit-learn or TensorFlow/PyTorch for original models.
+* Model Optimization: Libraries/techniques for quantization (tf.lite.TFLiteConverter) and pruning (tf.keras.callbacks.EarlyStopping with pruning schedule or specific pruning libraries).
+* Models: Pre-trained, small-scale AI models (e.g., trained on MNIST, CIFAR-10, or a small text classification dataset) in their original and optimized forms. These model files would be stored within the Replit project.
+6. Success Metrics (for portfolio demonstration)
+* Clear Comparison: User can easily see the difference in size and speed.
+* Accuracy Preservation (implicit): Optimized models should still provide reasonable predictions, demonstrating intelligent optimization.
+* Interactivity: Users actively try different inputs and models.
+* Educational Value: User gains a basic understanding of model optimization.
+7. Out of Scope for V1
+* Training models directly within the app.
+* Complex real-time streaming inference.
+* Support for many different model architectures/tasks.
+* Detailed performance profiling beyond simple timing.
+Wireframes: AI Deployability Dashboard
+Screen 1: Initial Dashboard with Model Selection & Input
++------------------------------------------------------+
+| AI DEPLOYABILITY DASHBOARD                           |
++------------------------------------------------------+
+| [HEADER TEXT: "Understand Your AI's Footprint"]      |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   MODEL VERSIONS (Image Classifier - Dogs vs Cats):  |
+|                                                      |
+|   [ ] Full Model (TensorFlow/PyTorch)                |
+|       File Size: 15 MB                               |
+|                                                      |
+|   [ ] Quantized Model (INT8)                         |
+|       File Size: 4 MB                                |
+|                                                      |
+|   [ ] Pruned Model (50% sparsity)                    |
+|       File Size: 7 MB                                |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   INPUT FOR INFERENCE:                               |
+|   [ File Upload Button: Upload Image ]               |
+|   (or "Use Sample Image 1")                          |
+|   [ Selected File: no_file.jpg ]                     |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   [      RUN INFERENCE Button       ]                |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+| [Small text: "Built with AI for your portfolio"]     |
++------------------------------------------------------+
+
+Screen 2: Inference Results & Comparison
++------------------------------------------------------+
+| AI DEPLOYABILITY DASHBOARD                           |
++------------------------------------------------------+
+| [HEADER TEXT: "Inference Results & Comparison"]      |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   INPUT IMAGE:                                       |
+|   [  Thumbnail of Uploaded/Sample Image Here  ]      |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   MODEL PERFORMANCE:                                 |
+|                                                      |
+|   * Full Model (TensorFlow/PyTorch)                  |
+|     - Size: 15 MB                                    |
+|     - Inference Time: 120 ms                         |
+|     - Prediction: Dog (Confidence: 98%)              |
+|                                                      |
+|   * Quantized Model (INT8)                           |
+|     - Size: 4 MB                                     |
+|     - Inference Time: 35 ms                          |
+|     - Prediction: Dog (Confidence: 97%)              |
+|                                                      |
+|   * Pruned Model (50% sparsity)                      |
+|     - Size: 7 MB                                     |
+|     - Inference Time: 60 ms                          |
+|     - Prediction: Dog (Confidence: 96%)              |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   [ Bar Chart Placeholder: Comparison of Times ]     |
+|   [ Bar 1: Full (120ms) ] [ Bar 2: Quantized (35ms) ]|
+|   [ Bar 3: Pruned (60ms) ]                           |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   EXPLANATION:                                       |
+|   Quantization reduces model precision for smaller   |
+|   size & faster inference. Pruning removes redundant |
+|   connections. Both trade accuracy for efficiency.   |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+|   [      NEW INFERENCE Button       ]                |
+|                                                      |
+| ---------------------------------------------------- |
+|                                                      |
+| [Small text: "Built with AI for your portfolio"]     |
++------------------------------------------------------+
+
+Example Code (Simplified Python/Flask for Replit)
+This example will simulate the models and their performance, as actually loading and running multiple large AI models in a free Replit environment for live comparison might be too resource-intensive or slow for a good demo. The focus is on demonstrating the concept. You would replace the simulate_inference function with actual model loading and inference for real-world application, keeping in mind Replit's resource limits.
+main.py (Flask App)
+from flask import Flask, render_template, request, jsonify
+import time
+import os
+import random
+
+app = Flask(__name__)
+
+# --- Mock Model Data (replace with actual loaded models for real demo) ---
+# In a real scenario, you'd load your TFLite/ONNX models here.
+# For simplicity, we'll just define their characteristics.
+MODELS = {
+    "full": {
+        "name": "Full Model",
+        "size_mb": 15.0,
+        "simulated_inference_ms": 120, # Higher latency
+        "description": "Original model, typically higher accuracy but larger and slower."
+    },
+    "quantized": {
+        "name": "Quantized Model (INT8)",
+        "size_mb": 4.0,
+        "simulated_inference_ms": 35, # Lower latency
+        "description": "Reduced precision (e.g., 8-bit integers). Significantly smaller and faster, slight accuracy drop."
+    },
+    "pruned": {
+        "name": "Pruned Model (50% sparsity)",
+        "size_mb": 7.0,
+        "simulated_inference_ms": 60, # Moderate latency
+        "description": "Redundant connections removed. Smaller and faster than full, less aggressive than quantization."
+    }
+}
+
+# --- Image Upload Handling (Basic) ---
+UPLOAD_FOLDER = 'uploads'
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in {'png', 'jpg', 'jpeg', 'gif'}
+
+# --- Simulate Inference Function ---
+def simulate_inference(model_key, input_data_identifier):
+    """
+    Simulates AI inference for demonstration purposes.
+    In a real application, this would load the actual model and run inference.
+    """
+    model_info = MODELS[model_key]
+    
+    # Simulate processing time
+    time.sleep(model_info["simulated_inference_ms"] / 1000.0) 
+    
+    # Simulate a prediction (e.g., for a cat/dog classifier)
+    # For a real model, this would be the actual prediction.
+    if "cat" in input_data_identifier.lower():
+        prediction = "Cat"
+        confidence = round(random.uniform(0.90, 0.99), 2) # High confidence for correct
+    elif "dog" in input_data_identifier.lower():
+        prediction = "Dog"
+        confidence = round(random.uniform(0.90, 0.99), 2) # High confidence for correct
+    else: # Default if no clear keyword in filename for simplicity
+        prediction = random.choice(["Dog", "Cat"])
+        confidence = round(random.uniform(0.70, 0.90), 2) # Lower confidence for generic
+
+    return {
+        "inference_time_ms": model_info["simulated_inference_ms"] + random.randint(-5, 5), # Add slight variation
+        "prediction": prediction,
+        "confidence": confidence
+    }
+
+@app.route('/', methods=['GET', 'POST'])
+def index():
+    results = None
+    uploaded_image_url = None
+    
+    if request.method == 'POST':
+        selected_models = request.form.getlist('selected_models')
+        
+        # Handle file upload
+        if 'image_file' in request.files and request.files['image_file'].filename != '':
+            image_file = request.files['image_file']
+            if image_file and allowed_file(image_file.filename):
+                filename = image_file.filename
+                filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+                image_file.save(filepath)
+                uploaded_image_url = f"/{app.config['UPLOAD_FOLDER']}/{filename}"
+                input_identifier = filename # Use filename for mock prediction logic
+            else:
+                return "Invalid file type", 400
+        else:
+            # Use a default sample image if no file uploaded
+            uploaded_image_url = "/static/sample_dog.jpg" # Ensure you have a 'static' folder with this image
+            input_identifier = "sample_dog.jpg"
+
+        results = {}
+        for model_key in selected_models:
+            if model_key in MODELS:
+                start_time = time.time()
+                inference_data = simulate_inference(model_key, input_identifier)
+                end_time = time.time()
+                
+                # Adjust simulated time for more realism, if needed
+                inference_data['inference_time_ms'] = int((end_time - start_time) * 1000) 
+                
+                results[model_key] = {
+                    "model_info": MODELS[model_key],
+                    "performance": inference_data
+                }
+
+    return render_template('performance_dashboard.html', 
+                           models=MODELS, 
+                           results=results,
+                           uploaded_image_url=uploaded_image_url)
+
+if __name__ == '__main__':
+    # Create a 'static' folder and place a 'sample_dog.jpg' image in it
+    # for the default sample image to work.
+    app.run(host='0.0.0.0', port=8080)
+
+templates/performance_dashboard.html (HTML for the web app)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Deployability Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 900px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #0056b3; margin-bottom: 30px; }
+        .model-selection, .input-section, .results-section {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        .model-selection label { display: block; margin-bottom: 10px; }
+        .model-selection input[type="checkbox"] { margin-right: 8px; }
+        .button-group { text-align: center; margin-top: 20px; }
+        button { background-color: #007bff; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin: 0 10px; }
+        button:hover { background-color: #0056b3; }
+        .result-card {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .result-card h3 { color: #0056b3; margin-top: 0; }
+        .result-card p { margin: 5px 0; }
+        .explanation { background-color: #e6f7ff; border-left: 5px solid #007bff; padding: 15px; border-radius: 4px; margin-top: 25px; }
+        .footer-text { text-align: center; margin-top: 30px; font-size: 0.9em; color: #666; }
+        .input-image { max-width: 150px; height: auto; display: block; margin: 15px auto; border: 1px solid #ddd; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Deployability Dashboard</h1>
+        <p style="text-align: center;">Understand Your AI's Footprint: Size vs. Speed</p>
+
+        <form method="POST" enctype="multipart/form-data">
+            <div class="model-selection">
+                <h2>1. Select Models to Compare:</h2>
+                {% for key, model in models.items() %}
+                    <label>
+                        <input type="checkbox" name="selected_models" value="{{ key }}" checked>
+                        <strong>{{ model.name }}</strong> (File Size: {{ "%.1f"|format(model.size_mb) }} MB)
+                    </label>
+                    <p style="margin-left: 25px; font-size: 0.9em; color: #555;">{{ model.description }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="input-section">
+                <h2>2. Provide Input for Inference:</h2>
+                <label for="image_file">Upload Image (e.g., Cat or Dog):</label>
+                <input type="file" id="image_file" name="image_file" accept="image/*">
+                <p style="margin-top: 10px;">Or, if no file is uploaded, a sample image will be used.</p>
+                {% if uploaded_image_url %}
+                    <img src="{{ uploaded_image_url }}" alt="Input Image" class="input-image">
+                {% endif %}
+            </div>
+
+            <div class="button-group">
+                <button type="submit">RUN INFERENCE</button>
+            </div>
+        </form>
+
+        {% if results %}
+            <div class="results-section">
+                <h2>3. Inference Results:</h2>
+                {% for key, data in results.items() %}
+                    <div class="result-card">
+                        <h3>{{ data.model_info.name }}</h3>
+                        <p><strong>File Size:</strong> {{ "%.1f"|format(data.model_info.size_mb) }} MB</p>
+                        <p><strong>Inference Time:</strong> {{ data.performance.inference_time_ms }} ms</p>
+                        <p><strong>Prediction:</strong> {{ data.performance.prediction }} (Confidence: {{ "%.2f"|format(data.performance.confidence * 100) }}%)</p>
+                    </div>
+                {% endfor %}
+                
+                <div class="explanation">
+                    <h3>Understanding the Trade-offs:</h3>
+                    <p><strong>Model Quantization:</strong> Reduces the numerical precision of the model's weights and activations (e.g., from 32-bit floating point to 8-bit integers). This dramatically shrinks file size and speeds up inference, often with a minimal impact on accuracy, making models suitable for edge devices.</p>
+                    <p><strong>Model Pruning:</strong> Identifies and removes redundant connections (neurons or weights) in the neural network. This makes the model 'sparser', reducing its size and computational requirements. It's a way to simplify the model without completely compromising its performance.</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="footer-text">
+            Built with AI for your portfolio.
+        </div>
+    </div>
+</body>
+</html>
+
+To make "AI Deployability Dashboard" runnable on Replit:
+ * Create a new Python Repl.
+ * Copy main.py into the main.py file in your Repl.
+ * Create a folder named templates in the root directory of your Repl.
+ * Create a file named performance_dashboard.html inside the templates folder and paste the HTML code into it.
+ * Create a folder named uploads in the root directory (for uploaded images). Replit's file system allows this.
+ * Create a folder named static in the root directory. Inside static, place a sample image (e.g., sample_dog.jpg). This is used if the user doesn't upload their own.
+ * Install Flask: In the Replit shell, run pip install flask.
+ * Run the Repl.
+This setup provides a compelling and interactive "sunshade" for your AI portfolio, demonstrating practical and often overlooked aspects of AI development beyond just training models.

@@ -13,6 +13,164 @@ import { tensorFlowProcessor } from "./services/tensorflow-processor";
 import multer from "multer";
 import { z } from "zod";
 
+// Helper function for creative prompt generation
+function generateCreativePrompt(keywords: string, genre: string, optionalElements: string[], promptLength: number): string {
+  const keywordsArray = keywords.split(',').map(k => k.trim());
+  
+  const promptTemplates = {
+    "sci-fi": [
+      "A lone {keyword1} discovers a lost {keyword2} on a distant {keyword3} planet. They must decide if it's a threat or a salvation.",
+      "In a dystopian future, a {keyword1} uprising challenges the {keyword2} regime. A lone {keyword3} holds the key to their freedom.",
+      "A group of space explorers crash-lands on an alien world dominated by {keyword1} organisms. They seek a {keyword2} to escape the {keyword3} environment.",
+      "The last {keyword1} on Earth receives a mysterious signal from {keyword2}, leading to a discovery that changes everything about {keyword3}."
+    ],
+    "fantasy": [
+      "A young {keyword1} stumbles upon an ancient {keyword2} hidden in a forbidden {keyword3} forest. Its power threatens to consume them.",
+      "The last {keyword1} of a fallen kingdom must embark on a quest to retrieve a legendary {keyword2} from the lair of a {keyword3} dragon.",
+      "A realm is plagued by a mysterious {keyword1} sickness. A brave {keyword2} healer seeks a mythical {keyword3} cure.",
+      "An apprentice {keyword1} accidentally awakens a sleeping {keyword2} that guards the ancient {keyword3} of forgotten gods."
+    ],
+    "thriller": [
+      "A detective investigates a series of {keyword1} disappearances linked to a cryptic {keyword2} society operating from a secluded {keyword3} mansion.",
+      "Trapped in a remote {keyword1} cabin during a blizzard, a group of friends discovers a chilling {keyword2} secret about one of them. A {keyword3} assailant lurks outside.",
+      "A journalist uncovers a conspiracy involving {keyword1} technology and a shadowy {keyword2} organization that will stop at nothing to protect their {keyword3} secrets.",
+      "When a {keyword1} goes missing, the investigation reveals a web of lies connecting {keyword2} and a dangerous {keyword3} that threatens everyone."
+    ],
+    "mystery": [
+      "A small town's {keyword1} holds the key to solving a decades-old murder case involving a missing {keyword2} and a mysterious {keyword3}.",
+      "An antique {keyword1} purchased at an estate sale leads to the discovery of a {keyword2} that reveals a dark family secret about {keyword3}.",
+      "A retired detective is drawn back into the case of a {keyword1} that disappeared under strange circumstances, uncovering a conspiracy involving {keyword2} and {keyword3}."
+    ],
+    "romance": [
+      "Two rivals competing for the same {keyword1} position find themselves working together to save a {keyword2} from a {keyword3} threat.",
+      "A {keyword1} artist and a {keyword2} scientist meet by chance during a {keyword3} festival, discovering they share a mysterious connection.",
+      "After inheriting a {keyword1} estate, a city dweller meets a local {keyword2} who helps them understand the true meaning of {keyword3}."
+    ],
+    "horror": [
+      "A family moves into a {keyword1} house, unaware that the previous owners left behind a {keyword2} that feeds on {keyword3}.",
+      "During a {keyword1} expedition, researchers discover a {keyword2} that should have remained buried in the {keyword3} forever.",
+      "A {keyword1} begins experiencing terrifying visions of a {keyword2} that seems to be connected to their family's dark {keyword3} past."
+    ],
+    "historical": [
+      "During a pivotal moment in history, a {keyword1} must choose between loyalty to their {keyword2} and protecting a {keyword3} that could change the course of war.",
+      "A {keyword1} in medieval times discovers an ancient {keyword2} that reveals the true story behind a legendary {keyword3}.",
+      "Set in the Industrial Revolution, a {keyword1} worker uncovers a conspiracy involving {keyword2} and the mysterious {keyword3} factory."
+    ],
+    "comedy": [
+      "A bumbling {keyword1} accidentally becomes the leader of a {keyword2} organization, leading to hilarious misunderstandings involving {keyword3}.",
+      "Two incompetent {keyword1} agents are tasked with protecting a valuable {keyword2} from a group of equally incompetent {keyword3} thieves.",
+      "A {keyword1} tries to impress their crush by pretending to be an expert on {keyword2}, leading to a series of comical mishaps involving {keyword3}."
+    ]
+  };
+
+  const optionalElementsPhrases = {
+    "Include a moral dilemma": "This situation forces them to confront a profound moral dilemma that challenges their core beliefs.",
+    "Introduce a plot twist": "Just when they think they understand the truth, a shocking revelation turns everything upside down.",
+    "Focus on character development": "Through this journey, they must overcome their greatest fears and discover hidden strengths.",
+    "Sudden revelation": "A unexpected discovery reveals a connection that changes everything they thought they knew.",
+    "Add time pressure": "They have only 24 hours to solve the mystery before it's too late.",
+    "Include a mysterious object": "An ancient artifact with unknown powers becomes central to their quest."
+  };
+
+  const templates = promptTemplates[genre] || promptTemplates["sci-fi"];
+  const selectedTemplate = templates[Math.floor(Math.random() * templates.length)];
+  
+  // Fill in keywords
+  const paddedKeywords = [...keywordsArray, "mystery", "secret", "truth"].slice(0, 3);
+  let prompt = selectedTemplate
+    .replace("{keyword1}", paddedKeywords[0])
+    .replace("{keyword2}", paddedKeywords[1])
+    .replace("{keyword3}", paddedKeywords[2]);
+
+  // Add optional elements
+  if (optionalElements && optionalElements.length > 0) {
+    const selectedElements = optionalElements.filter(element => optionalElementsPhrases[element]);
+    if (selectedElements.length > 0) {
+      prompt += " " + selectedElements.map(element => optionalElementsPhrases[element]).join(" ");
+    }
+  }
+
+  // Adjust length based on promptLength parameter
+  if (promptLength === 1) {
+    // Short version - just the main concept
+    prompt = prompt.split('.')[0] + '.';
+  } else if (promptLength === 3) {
+    // Long version - add more detail
+    prompt += " Explore the complex relationships between the characters and the deeper implications of their choices.";
+  }
+
+  return prompt;
+}
+
+// Helper function for model comparison simulation
+function simulateModelComparison(selectedModels: string[], imageFile: any) {
+  const modelConfigs = {
+    "full": {
+      name: "Full Model",
+      size_mb: 15.2,
+      simulated_inference_ms: 120,
+      description: "Original model with full precision weights (FP32). Higher accuracy but larger size and slower inference.",
+      type: "TensorFlow/PyTorch"
+    },
+    "quantized": {
+      name: "Quantized Model (INT8)",
+      size_mb: 4.1,
+      simulated_inference_ms: 35,
+      description: "Reduced precision (8-bit integers). Significantly smaller and faster with minimal accuracy loss.",
+      type: "TensorFlow Lite"
+    },
+    "pruned": {
+      name: "Pruned Model (50% sparsity)",
+      size_mb: 7.6,
+      simulated_inference_ms: 60,
+      description: "Redundant connections removed. Balanced approach between size reduction and accuracy preservation.",
+      type: "Optimized"
+    }
+  };
+
+  const results = {};
+  
+  selectedModels.forEach(modelKey => {
+    if (modelConfigs[modelKey]) {
+      const config = modelConfigs[modelKey];
+      
+      // Simulate inference with slight randomization
+      const inferenceTime = config.simulated_inference_ms + Math.floor(Math.random() * 20) - 10;
+      
+      // Simulate prediction based on file name or default
+      const fileName = imageFile?.name || "sample_dog.jpg";
+      let prediction = "Dog";
+      let confidence = 0.85 + Math.random() * 0.14;
+      
+      if (fileName.toLowerCase().includes('cat')) {
+        prediction = "Cat";
+        confidence = 0.88 + Math.random() * 0.11;
+      } else if (fileName.toLowerCase().includes('dog')) {
+        prediction = "Dog";
+        confidence = 0.87 + Math.random() * 0.12;
+      }
+      
+      // Adjust confidence based on model type
+      if (modelKey === "quantized") {
+        confidence = Math.max(0.82, confidence - 0.03);
+      } else if (modelKey === "pruned") {
+        confidence = Math.max(0.84, confidence - 0.02);
+      }
+      
+      results[modelKey] = {
+        model_info: config,
+        performance: {
+          inference_time_ms: inferenceTime,
+          prediction: prediction,
+          confidence: confidence
+        }
+      };
+    }
+  });
+  
+  return results;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // AI Chat endpoint
   app.post("/api/chat", async (req, res) => {
@@ -884,6 +1042,52 @@ Location: Denver, Colorado, United States
     } catch (error) {
       console.error("Clear dataset error:", error);
       res.status(500).json({ error: "Failed to clear dataset" });
+    }
+  });
+
+  // Creative Prompt Assistant endpoint
+  app.post("/api/generate-prompt", async (req, res) => {
+    try {
+      const { keywords, genre, optionalElements, promptLength } = req.body;
+      
+      if (!keywords || !genre) {
+        return res.status(400).json({ error: "Keywords and genre are required" });
+      }
+
+      // Generate creative prompt using template-based approach
+      const prompt = generateCreativePrompt(keywords, genre, optionalElements, promptLength);
+      
+      res.json({ prompt });
+    } catch (error) {
+      console.error("Creative prompt generation error:", error);
+      res.status(500).json({ error: "Failed to generate creative prompt" });
+    }
+  });
+
+  // Model Comparison endpoint
+  app.post("/api/model-comparison", async (req, res) => {
+    try {
+      const { selectedModels } = req.body;
+      const selectedModelsArray = JSON.parse(selectedModels);
+      
+      if (!selectedModelsArray || selectedModelsArray.length === 0) {
+        return res.status(400).json({ error: "Selected models are required" });
+      }
+
+      // Handle image file if uploaded
+      let imageFile = null;
+      if (req.files && req.files.imageFile) {
+        imageFile = req.files.imageFile;
+      }
+
+      // Simulate model comparison (in real implementation, this would run actual models)
+      const results = simulateModelComparison(selectedModelsArray, imageFile);
+      const uploadedImageUrl = imageFile ? "/uploads/comparison-image.jpg" : "/static/sample-dog.jpg";
+      
+      res.json({ results, uploadedImageUrl });
+    } catch (error) {
+      console.error("Model comparison error:", error);
+      res.status(500).json({ error: "Failed to run model comparison" });
     }
   });
 
