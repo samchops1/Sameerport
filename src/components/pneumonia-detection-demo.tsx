@@ -279,11 +279,50 @@ export default function PneumoniaDetectionDemo() {
                 </div>
 
                 {prediction.heatmap && prediction.prediction === 'Pneumonia' && (
-                  <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                    <p className="text-xs text-blue-700">
-                      <strong>Heatmap Visualization:</strong> The red/yellow overlay shows regions where the AI detected pneumonia-like patterns. 
-                      Higher intensity indicates stronger pneumonia indicators in lung tissue.
-                    </p>
+                  <div className="mt-4 space-y-3">
+                    <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Eye className="w-4 h-4 text-blue-600" />
+                        <span className="font-medium text-blue-800">Heatmap Visualization Active</span>
+                      </div>
+                      <p className="text-xs text-blue-700 mb-2">
+                        The red/yellow overlay shows regions where the AI detected pneumonia-like patterns. 
+                        Higher intensity indicates stronger pneumonia indicators in lung tissue.
+                      </p>
+                      <Button 
+                        onClick={() => setShowHeatmapDetails(!showHeatmapDetails)}
+                        variant="outline"
+                        size="sm"
+                        className="text-blue-600 border-blue-300 hover:bg-blue-100"
+                      >
+                        {showHeatmapDetails ? 'Hide' : 'Show'} Heatmap Details
+                      </Button>
+                    </div>
+                    
+                    {showHeatmapDetails && (
+                      <div className="p-4 bg-gradient-to-r from-red-50 to-yellow-50 rounded-lg border border-orange-200">
+                        <h4 className="font-semibold text-orange-800 mb-2">Heatmap Analysis Details:</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                          <div>
+                            <h5 className="font-medium text-orange-700 mb-1">Color Mapping:</h5>
+                            <ul className="space-y-1 text-orange-600">
+                              <li>• <span className="inline-block w-3 h-3 bg-red-500 rounded mr-1"></span>Red: High pneumonia probability</li>
+                              <li>• <span className="inline-block w-3 h-3 bg-yellow-500 rounded mr-1"></span>Yellow: Moderate indicators</li>
+                              <li>• <span className="inline-block w-3 h-3 bg-gray-300 rounded mr-1"></span>Clear: Normal tissue</li>
+                            </ul>
+                          </div>
+                          <div>
+                            <h5 className="font-medium text-orange-700 mb-1">Focus Areas:</h5>
+                            <ul className="space-y-1 text-orange-600">
+                              <li>• Lower lung regions (common pneumonia sites)</li>
+                              <li>• Opacity and consolidation patterns</li>
+                              <li>• Inflammatory tissue signatures</li>
+                              <li>• Bilateral comparison analysis</li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
