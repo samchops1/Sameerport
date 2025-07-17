@@ -172,6 +172,18 @@ export class PneumoniaDetectionModel {
     };
     
     console.log('Dataset stored in memory for batch processing');
+    console.log('Stored normal files:', this.storedDataset.normal.map(f => f.name).slice(0, 5));
+    console.log('Stored pneumonia files:', this.storedDataset.pneumonia.map(f => f.name).slice(0, 5));
+  }
+
+  // Check if dataset is stored
+  getStoredDatasetInfo(): { normal: number; pneumonia: number; total: number; stored: boolean } {
+    return {
+      normal: this.storedDataset.normal.length,
+      pneumonia: this.storedDataset.pneumonia.length,
+      total: this.storedDataset.normal.length + this.storedDataset.pneumonia.length,
+      stored: this.storedDataset.normal.length > 0 && this.storedDataset.pneumonia.length > 0
+    };
   }
 
   // Process entire stored dataset with TensorFlow.js

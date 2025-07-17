@@ -170,6 +170,13 @@ export default function PneumoniaDetectionDemo() {
     details += `Pneumonia images (${trainingData.pneumonia.length}): ${pneumoniaFiles}${trainingData.pneumonia.length > 5 ? '...' : ''}\n`;
     details += `Dataset stored in memory: ${datasetStored}\n`;
     
+    if (model) {
+      const storageInfo = (model as any).getStoredDatasetInfo?.();
+      if (storageInfo) {
+        details += `Model storage info: ${storageInfo.normal} normal, ${storageInfo.pneumonia} pneumonia, stored: ${storageInfo.stored}\n`;
+      }
+    }
+    
     if (model && (model as any).processedTrainingData) {
       details += `Processed data ready for training: Yes`;
     } else {
