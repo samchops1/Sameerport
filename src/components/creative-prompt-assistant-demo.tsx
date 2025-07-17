@@ -36,11 +36,15 @@ export default function CreativePromptAssistantDemo() {
       });
     },
     onSuccess: (data) => {
-      setGeneratedPrompt(data.prompt);
-      toast({
-        title: "Prompt Generated!",
-        description: "Your creative writing prompt is ready to inspire your next masterpiece.",
-      });
+      if (data && data.prompt) {
+        setGeneratedPrompt(data.prompt);
+        toast({
+          title: "Prompt Generated!",
+          description: "Your creative writing prompt is ready to inspire your next masterpiece.",
+        });
+      } else {
+        throw new Error("No prompt returned from API");
+      }
     },
     onError: (error) => {
       console.error("Error generating prompt:", error);
@@ -197,7 +201,7 @@ export default function CreativePromptAssistantDemo() {
           <Button 
             onClick={handleGeneratePrompt}
             disabled={generatePromptMutation.isPending}
-            className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+            className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-3 shadow-lg"
           >
             {generatePromptMutation.isPending ? (
               <>

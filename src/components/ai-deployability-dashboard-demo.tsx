@@ -64,15 +64,12 @@ export default function AIDeployabilityDashboardDemo() {
 
   const runInferenceMutation = useMutation({
     mutationFn: async (data: ComparisonData) => {
-      const formData = new FormData();
-      formData.append('selectedModels', JSON.stringify(data.selectedModels));
-      if (data.imageFile) {
-        formData.append('imageFile', data.imageFile);
-      }
-      
       return apiRequest("/api/model-comparison", {
         method: "POST",
-        body: formData
+        body: JSON.stringify({
+          selectedModels: data.selectedModels,
+          imageFile: data.imageFile ? data.imageFile.name : null
+        })
       });
     },
     onSuccess: (data) => {
@@ -224,7 +221,7 @@ export default function AIDeployabilityDashboardDemo() {
           <Button 
             onClick={handleRunInference}
             disabled={runInferenceMutation.isPending}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 shadow-lg"
           >
             {runInferenceMutation.isPending ? (
               <>

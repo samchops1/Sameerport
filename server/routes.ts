@@ -1067,21 +1067,17 @@ Location: Denver, Colorado, United States
   // Model Comparison endpoint
   app.post("/api/model-comparison", async (req, res) => {
     try {
-      const { selectedModels } = req.body;
-      const selectedModelsArray = JSON.parse(selectedModels);
+      const { selectedModels, imageFile } = req.body;
       
-      if (!selectedModelsArray || selectedModelsArray.length === 0) {
+      if (!selectedModels || selectedModels.length === 0) {
         return res.status(400).json({ error: "Selected models are required" });
       }
 
-      // Handle image file if uploaded
-      let imageFile = null;
-      if (req.files && req.files.imageFile) {
-        imageFile = req.files.imageFile;
-      }
+      // Create a mock image file object for simulation
+      const mockImageFile = imageFile ? { name: imageFile } : { name: "sample_dog.jpg" };
 
       // Simulate model comparison (in real implementation, this would run actual models)
-      const results = simulateModelComparison(selectedModelsArray, imageFile);
+      const results = simulateModelComparison(selectedModels, mockImageFile);
       const uploadedImageUrl = imageFile ? "/uploads/comparison-image.jpg" : "/static/sample-dog.jpg";
       
       res.json({ results, uploadedImageUrl });

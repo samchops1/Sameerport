@@ -12,7 +12,8 @@ import { useEffect } from "react";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={Showcase} />
+      <Route path="/home" component={Home} />
       <Route path="/showcase" component={Showcase} />
       <Route component={NotFound} />
     </Switch>
