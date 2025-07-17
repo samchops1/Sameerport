@@ -18,6 +18,9 @@ export default function PneumoniaDetectionDemo() {
   const [error, setError] = useState<string | null>(null);
   const [useCPU, setUseCPU] = useState(false);
   const [debugInfo, setDebugInfo] = useState<string>('');
+  const [datasetStored, setDatasetStored] = useState(false);
+  const [processingProgress, setProcessingProgress] = useState(0);
+  const [processingMessage, setProcessingMessage] = useState('');
   const [trainingData, setTrainingData] = useState<{
     normal: File[];
     pneumonia: File[];
@@ -77,17 +80,63 @@ export default function PneumoniaDetectionDemo() {
       file.type.startsWith('image/') && file.size < 10 * 1024 * 1024 // 10MB limit
     );
     
-    // Limit to 50 files per category to avoid overwhelming processing
-    const limitedFiles = imageFiles.slice(0, 50);
-    
-    if (imageFiles.length > 50) {
-      setDebugInfo(`Limited to first 50 ${type} images out of ${imageFiles.length} uploaded`);
-    }
-    
     setTrainingData(prev => ({
       ...prev,
-      [type]: limitedFiles
+      [type]: imageFiles
     }));
+    
+    setDatasetStored(false); // Reset dataset stored flag
+    setDebugInfo(`Loaded ${imageFiles.length} ${type} images`);
+  };
+
+  const storeDataset = async () => {
+    if (!model || trainingData.normal.length === 0 || trainingData.pneumonia.length === 0) {
+      setError('Please upload both normal and pneumonia images first');
+      return;
+    }
+
+    try {
+      setDebugInfo('Storing dataset in memory...');
+      await model.storeDataset(trainingData.normal, trainingData.pneumonia);
+      setDatasetStored(true);
+      setDebugInfo(`Dataset stored: ${trainingData.normal.length} normal, ${trainingData.pneumonia.length} pneumonia images`);
+    } catch (error) {
+      setError(`Failed to store dataset: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  };
+
+  const processDataset = async () => {
+    if (!model || !datasetStored) {
+      setError('Please store dataset first');
+      return;
+    }
+
+    try {
+      setProcessingProgress(0);
+      setProcessingMessage('Starting batch processing...');
+      
+      // Force CPU backend if requested
+      if (useCPU) {
+        console.log('Forcing CPU backend for processing...');
+        await import('@tensorflow/tfjs').then(tf => tf.setBackend('cpu'));
+      }
+
+      setDebugInfo('Processing stored dataset with TensorFlow.js...');
+      
+      const processedData = await model.processStoredDataset((progress, message) => {
+        setProcessingProgress(progress);
+        setProcessingMessage(message);
+      });
+
+      setDebugInfo(`Dataset processed successfully: ${processedData.images.shape[0]} samples ready for training`);
+      
+      // Store processed data for training
+      (model as any).processedTrainingData = processedData;
+      
+    } catch (error) {
+      setError(`Failed to process dataset: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      setDebugInfo('Dataset processing failed');
+    }
   };
 
   const testTensorFlow = async () => {
@@ -113,8 +162,8 @@ export default function PneumoniaDetectionDemo() {
   };
 
   const trainModel = async () => {
-    if (!model || trainingData.normal.length === 0 || trainingData.pneumonia.length === 0) {
-      setError('Please upload both normal and pneumonia images');
+    if (!model || !(model as any).processedTrainingData) {
+      setError('Please process the dataset first');
       return;
     }
 
@@ -122,35 +171,13 @@ export default function PneumoniaDetectionDemo() {
       setIsTraining(true);
       setError(null);
       setTrainingProgress(0);
-      setDebugInfo('');
+      setDebugInfo('Starting training with processed dataset...');
       
-      // Force CPU backend if requested
-      if (useCPU) {
-        console.log('Forcing CPU backend for training...');
-        await import('@tensorflow/tfjs').then(tf => tf.setBackend('cpu'));
-        setDebugInfo('Switched to CPU backend');
-      }
+      const trainingDataTensors = (model as any).processedTrainingData;
       
-      console.log('Starting training with:', {
-        normalImages: trainingData.normal.length,
-        pneumoniaImages: trainingData.pneumonia.length,
-        backend: useCPU ? 'CPU' : 'Auto'
-      });
-      
-      // Load training data
-      console.log('Loading training data...');
-      setDebugInfo('Loading training data...');
-      const trainingDataTensors = await model.loadTrainingData(
-        trainingData.normal, 
-        trainingData.pneumonia
-      );
-      
-      console.log('Training data loaded successfully');
-      setDebugInfo('Training data loaded successfully');
+      console.log('Starting model training with processed data...');
       
       // Train the model
-      console.log('Starting model training...');
-      setDebugInfo('Starting model training...');
       const trainedMetrics = await model.trainModel(
         trainingDataTensors,
         (progress, epochMetrics) => {
@@ -322,13 +349,13 @@ export default function PneumoniaDetectionDemo() {
             </div>
 
             <div className="text-sm text-gray-600 p-3 bg-blue-50 rounded">
-              <p><strong>Training Instructions:</strong></p>
+              <p><strong>Batch Processing Workflow:</strong></p>
               <ul className="mt-2 space-y-1">
-                <li>• Upload at least 2 images of each type (Normal and Pneumonia)</li>
-                <li>• Supported formats: JPG, PNG, JPEG</li>
-                <li>• Maximum file size: 10MB per image</li>
-                <li>• <strong>Batch Processing:</strong> Limited to 50 images per category for performance</li>
-                <li>• Training will automatically split data 80/20 for training/validation</li>
+                <li>• <strong>Step 1:</strong> Upload entire dataset (all Normal and Pneumonia images)</li>
+                <li>• <strong>Step 2:</strong> Store dataset in memory</li>
+                <li>• <strong>Step 3:</strong> Process dataset with TensorFlow.js batch scripts</li>
+                <li>• <strong>Step 4:</strong> Train model on processed data</li>
+                <li>• Supported formats: JPG, PNG, JPEG | Max file size: 10MB</li>
               </ul>
             </div>
 
@@ -353,6 +380,39 @@ export default function PneumoniaDetectionDemo() {
               </Button>
             </div>
 
+            <div className="flex gap-2">
+              <Button 
+                onClick={storeDataset}
+                disabled={trainingData.normal.length === 0 || trainingData.pneumonia.length === 0}
+                className="flex-1"
+                variant={datasetStored ? "default" : "outline"}
+              >
+                {datasetStored ? "✓ Dataset Stored" : "Store Dataset"}
+              </Button>
+              
+              <Button 
+                onClick={processDataset}
+                disabled={!datasetStored}
+                className="flex-1"
+                variant="outline"
+              >
+                Process Dataset
+              </Button>
+            </div>
+
+            {processingProgress > 0 && (
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>Processing Progress:</span>
+                  <span>{processingProgress.toFixed(1)}%</span>
+                </div>
+                <Progress value={processingProgress} className="w-full" />
+                {processingMessage && (
+                  <div className="text-sm text-gray-600">{processingMessage}</div>
+                )}
+              </div>
+            )}
+
             {debugInfo && (
               <div className="text-sm p-3 bg-gray-50 rounded">
                 <strong>Debug Info:</strong> {debugInfo}
@@ -362,10 +422,10 @@ export default function PneumoniaDetectionDemo() {
             <div className="flex gap-2">
               <Button
                 onClick={trainModel}
-                disabled={isTraining || trainingData.normal.length === 0 || trainingData.pneumonia.length === 0}
+                disabled={isTraining || !model || !(model as any).processedTrainingData}
                 className="flex-1"
               >
-                {isTraining ? 'Training...' : 'Train Model'}
+                {isTraining ? 'Training...' : 'Train Model (Step 4)'}
               </Button>
               <Button
                 onClick={testImageProcessing}

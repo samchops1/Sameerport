@@ -156,73 +156,112 @@ export class PneumoniaDetectionModel {
     });
   }
 
-  // Load and preprocess training data from uploaded files
-  async loadTrainingData(
-    normalImages: File[], 
-    pneumoniaImages: File[]
-  ): Promise<TrainingData> {
-    console.log(`Processing ${normalImages.length} normal and ${pneumoniaImages.length} pneumonia images`);
+  // Store uploaded dataset for batch processing
+  private storedDataset: {
+    normal: File[];
+    pneumonia: File[];
+  } = { normal: [], pneumonia: [] };
+
+  // Store entire dataset in memory
+  async storeDataset(normalImages: File[], pneumoniaImages: File[]): Promise<void> {
+    console.log(`Storing dataset: ${normalImages.length} normal, ${pneumoniaImages.length} pneumonia images`);
+    
+    this.storedDataset = {
+      normal: [...normalImages],
+      pneumonia: [...pneumoniaImages]
+    };
+    
+    console.log('Dataset stored in memory for batch processing');
+  }
+
+  // Process entire stored dataset with TensorFlow.js
+  async processStoredDataset(onProgress?: (progress: number, message: string) => void): Promise<TrainingData> {
+    if (this.storedDataset.normal.length === 0 || this.storedDataset.pneumonia.length === 0) {
+      throw new Error('No dataset stored. Please upload images first.');
+    }
+
+    console.log('Starting TensorFlow.js batch processing on stored dataset...');
+    
+    const totalImages = this.storedDataset.normal.length + this.storedDataset.pneumonia.length;
+    let processedCount = 0;
     
     // Try to use CPU backend if WebGL is causing issues
     let originalBackend = tf.getBackend();
     
     try {
+      // Process all images in larger batches since they're already in memory
+      const batchSize = 50;
       const allImageTensors: tf.Tensor3D[] = [];
       const allLabels: number[] = [];
-      let processedCount = 0;
       let failedCount = 0;
 
-      // Process images in smaller batches to avoid WebGL issues
-      const processInBatches = async (images: File[], label: number, batchSize: number = 10) => {
-        const totalImages = images.length;
-        console.log(`Starting batch processing of ${totalImages} ${label === 0 ? 'normal' : 'pneumonia'} images`);
-        
-        for (let i = 0; i < totalImages; i += batchSize) {
+      // Process normal images first
+      const processImageBatch = async (images: File[], label: number, imageType: string) => {
+        for (let i = 0; i < images.length; i += batchSize) {
           const batch = images.slice(i, i + batchSize);
-          const batchProgress = ((i + batch.length) / totalImages * 100).toFixed(1);
+          const batchNum = Math.floor(i / batchSize) + 1;
+          const totalBatches = Math.ceil(images.length / batchSize);
           
-          console.log(`Processing batch ${Math.floor(i/batchSize) + 1}/${Math.ceil(totalImages/batchSize)} (${batchProgress}%)`);
-          
-          for (let j = 0; j < batch.length; j++) {
-            try {
-              const tensor = await this.preprocessImage(batch[j]);
-              // Squeeze to remove batch dimension for individual storage
-              const squeezedTensor = tensor.squeeze([0]) as tf.Tensor3D;
-              allImageTensors.push(squeezedTensor);
-              allLabels.push(label);
-              processedCount++;
-              
-              // Clean up original tensor
-              tensor.dispose();
-            } catch (error) {
-              console.warn(`Failed to process ${label === 0 ? 'normal' : 'pneumonia'} image ${batch[j].name}:`, error);
-              failedCount++;
-            }
+          if (onProgress) {
+            onProgress(
+              (processedCount / totalImages) * 100,
+              `Processing ${imageType} batch ${batchNum}/${totalBatches}`
+            );
           }
           
-          // Small delay between batches to prevent overwhelming WebGL
-          await new Promise(resolve => setTimeout(resolve, 50));
+          // Process batch in parallel for speed
+          const batchPromises = batch.map(async (file, idx) => {
+            try {
+              const tensor = await this.preprocessImage(file);
+              const squeezedTensor = tensor.squeeze([0]) as tf.Tensor3D;
+              tensor.dispose();
+              return { tensor: squeezedTensor, label, success: true };
+            } catch (error) {
+              console.warn(`Failed to process ${imageType} image ${file.name}:`, error);
+              return { tensor: null, label, success: false };
+            }
+          });
+          
+          const batchResults = await Promise.all(batchPromises);
+          
+          // Add successful results to arrays
+          batchResults.forEach(result => {
+            if (result.success && result.tensor) {
+              allImageTensors.push(result.tensor);
+              allLabels.push(result.label);
+            } else {
+              failedCount++;
+            }
+            processedCount++;
+          });
+          
+          // Small delay between batches
+          await new Promise(resolve => setTimeout(resolve, 100));
         }
       };
 
       // Process normal images (label: 0)
-      await processInBatches(normalImages, 0);
+      await processImageBatch(this.storedDataset.normal, 0, 'normal');
       
       // Process pneumonia images (label: 1)
-      await processInBatches(pneumoniaImages, 1);
+      await processImageBatch(this.storedDataset.pneumonia, 1, 'pneumonia');
 
-      console.log(`Processing complete: ${processedCount} successful, ${failedCount} failed`);
+      console.log(`Batch processing complete: ${allImageTensors.length} successful, ${failedCount} failed`);
 
       if (allImageTensors.length === 0) {
-        throw new Error('No valid images loaded for training. Please check your image files.');
+        throw new Error('No valid images processed from stored dataset.');
       }
 
       if (allImageTensors.length < 4) {
-        throw new Error('Not enough training data. Please upload at least 2 images of each type.');
+        throw new Error('Not enough valid training data processed.');
       }
 
-      // Stack tensors instead of concat to avoid WebGL issues
-      console.log('Creating training tensors...');
+      // Create final tensors
+      console.log('Creating final training tensors...');
+      if (onProgress) {
+        onProgress(95, 'Creating training tensors...');
+      }
+      
       const imagesTensor = tf.stack(allImageTensors, 0) as tf.Tensor4D;
       const labelsTensor = tf.tensor1d(allLabels);
 
@@ -230,6 +269,10 @@ export class PneumoniaDetectionModel {
       allImageTensors.forEach(tensor => tensor.dispose());
 
       console.log(`Training data ready: ${imagesTensor.shape[0]} samples`);
+      
+      if (onProgress) {
+        onProgress(100, 'Dataset processing complete!');
+      }
 
       return {
         images: imagesTensor,
@@ -243,11 +286,11 @@ export class PneumoniaDetectionModel {
         try {
           await tf.setBackend('cpu');
           // Retry with CPU backend
-          return await this.loadTrainingData(normalImages, pneumoniaImages);
+          return await this.processStoredDataset(onProgress);
         } catch (cpuError) {
           // Restore original backend
           await tf.setBackend(originalBackend);
-          throw new Error(`Training failed on both WebGL and CPU: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          throw new Error(`Processing failed on both WebGL and CPU: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
       }
       throw error;
