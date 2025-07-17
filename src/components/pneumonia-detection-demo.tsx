@@ -17,6 +17,7 @@ export default function PneumoniaDetectionDemo() {
   const [trainingProgress, setTrainingProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [useCPU, setUseCPU] = useState(false);
+  const [debugInfo, setDebugInfo] = useState<string>('');
   const [trainingData, setTrainingData] = useState<{
     normal: File[];
     pneumonia: File[];
@@ -76,10 +77,39 @@ export default function PneumoniaDetectionDemo() {
       file.type.startsWith('image/') && file.size < 10 * 1024 * 1024 // 10MB limit
     );
     
+    // Limit to 50 files per category to avoid overwhelming processing
+    const limitedFiles = imageFiles.slice(0, 50);
+    
+    if (imageFiles.length > 50) {
+      setDebugInfo(`Limited to first 50 ${type} images out of ${imageFiles.length} uploaded`);
+    }
+    
     setTrainingData(prev => ({
       ...prev,
-      [type]: imageFiles
+      [type]: limitedFiles
     }));
+  };
+
+  const testTensorFlow = async () => {
+    try {
+      setDebugInfo('Testing TensorFlow.js...');
+      const tf = await import('@tensorflow/tfjs');
+      
+      // Test basic tensor operations
+      const a = tf.tensor2d([[1, 2], [3, 4]]);
+      const b = tf.tensor2d([[5, 6], [7, 8]]);
+      const result = tf.add(a, b);
+      
+      setDebugInfo(`TensorFlow.js test passed. Backend: ${tf.getBackend()}`);
+      
+      // Clean up
+      a.dispose();
+      b.dispose();
+      result.dispose();
+      
+    } catch (error) {
+      setDebugInfo(`TensorFlow.js test failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
   };
 
   const trainModel = async () => {
@@ -92,11 +122,13 @@ export default function PneumoniaDetectionDemo() {
       setIsTraining(true);
       setError(null);
       setTrainingProgress(0);
+      setDebugInfo('');
       
       // Force CPU backend if requested
       if (useCPU) {
         console.log('Forcing CPU backend for training...');
         await import('@tensorflow/tfjs').then(tf => tf.setBackend('cpu'));
+        setDebugInfo('Switched to CPU backend');
       }
       
       console.log('Starting training with:', {
@@ -107,25 +139,30 @@ export default function PneumoniaDetectionDemo() {
       
       // Load training data
       console.log('Loading training data...');
+      setDebugInfo('Loading training data...');
       const trainingDataTensors = await model.loadTrainingData(
         trainingData.normal, 
         trainingData.pneumonia
       );
       
       console.log('Training data loaded successfully');
+      setDebugInfo('Training data loaded successfully');
       
       // Train the model
       console.log('Starting model training...');
+      setDebugInfo('Starting model training...');
       const trainedMetrics = await model.trainModel(
         trainingDataTensors,
         (progress, epochMetrics) => {
           setTrainingProgress(progress);
+          setDebugInfo(`Training progress: ${progress.toFixed(1)}% - Loss: ${epochMetrics?.loss?.toFixed(4) || 'N/A'}`);
           console.log('Training progress:', progress, epochMetrics);
         }
       );
 
       console.log('Training completed with metrics:', trainedMetrics);
       setMetrics(trainedMetrics);
+      setDebugInfo('Training completed successfully!');
       
       // Save model locally
       console.log('Saving model...');
@@ -139,6 +176,7 @@ export default function PneumoniaDetectionDemo() {
     } catch (error) {
       console.error('Training error:', error);
       setError(`Training failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      setDebugInfo(`Training failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsTraining(false);
     }
@@ -289,6 +327,7 @@ export default function PneumoniaDetectionDemo() {
                 <li>• Upload at least 2 images of each type (Normal and Pneumonia)</li>
                 <li>• Supported formats: JPG, PNG, JPEG</li>
                 <li>• Maximum file size: 10MB per image</li>
+                <li>• <strong>Batch Processing:</strong> Limited to 50 images per category for performance</li>
                 <li>• Training will automatically split data 80/20 for training/validation</li>
               </ul>
             </div>
@@ -303,6 +342,22 @@ export default function PneumoniaDetectionDemo() {
                 Use CPU backend (recommended if WebGL errors occur)
               </label>
             </div>
+
+            <div className="flex gap-2">
+              <Button 
+                onClick={testTensorFlow}
+                variant="outline"
+                className="flex-1"
+              >
+                Test TensorFlow.js
+              </Button>
+            </div>
+
+            {debugInfo && (
+              <div className="text-sm p-3 bg-gray-50 rounded">
+                <strong>Debug Info:</strong> {debugInfo}
+              </div>
+            )}
 
             <div className="flex gap-2">
               <Button

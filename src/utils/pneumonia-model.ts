@@ -173,13 +173,18 @@ export class PneumoniaDetectionModel {
       let failedCount = 0;
 
       // Process images in smaller batches to avoid WebGL issues
-      const processInBatches = async (images: File[], label: number, batchSize: number = 5) => {
-        for (let i = 0; i < images.length; i += batchSize) {
+      const processInBatches = async (images: File[], label: number, batchSize: number = 10) => {
+        const totalImages = images.length;
+        console.log(`Starting batch processing of ${totalImages} ${label === 0 ? 'normal' : 'pneumonia'} images`);
+        
+        for (let i = 0; i < totalImages; i += batchSize) {
           const batch = images.slice(i, i + batchSize);
+          const batchProgress = ((i + batch.length) / totalImages * 100).toFixed(1);
+          
+          console.log(`Processing batch ${Math.floor(i/batchSize) + 1}/${Math.ceil(totalImages/batchSize)} (${batchProgress}%)`);
           
           for (let j = 0; j < batch.length; j++) {
             try {
-              console.log(`Processing ${label === 0 ? 'normal' : 'pneumonia'} image ${i + j + 1}/${images.length}: ${batch[j].name}`);
               const tensor = await this.preprocessImage(batch[j]);
               // Squeeze to remove batch dimension for individual storage
               const squeezedTensor = tensor.squeeze([0]) as tf.Tensor3D;
@@ -196,7 +201,7 @@ export class PneumoniaDetectionModel {
           }
           
           // Small delay between batches to prevent overwhelming WebGL
-          await new Promise(resolve => setTimeout(resolve, 100));
+          await new Promise(resolve => setTimeout(resolve, 50));
         }
       };
 
