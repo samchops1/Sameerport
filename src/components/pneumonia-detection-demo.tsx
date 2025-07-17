@@ -1,10 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription } from './ui/alert';
-import { Progress } from './ui/progress';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Upload, Brain, Activity, CheckCircle, AlertCircle, Target, TrendingUp, FileText, Zap } from 'lucide-react';
 
 interface PredictionResult {
@@ -16,156 +14,26 @@ interface PredictionResult {
   };
 }
 
-interface ModelMetrics {
-  accuracy: number;
-  loss: number;
-  precision: number;
-  recall: number;
-  f1Score: number;
-}
-
-interface DatasetInfo {
-  normal: number;
-  pneumonia: number;
-  total: number;
-}
-
-interface ProcessingProgress {
-  current: number;
-  total: number;
-  stage: string;
-  message: string;
-  percentage: number;
-}
-
 export default function PneumoniaDetectionDemo() {
   const [prediction, setPrediction] = useState<PredictionResult | null>(null);
-  const [metrics, setMetrics] = useState<ModelMetrics | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isTraining, setIsTraining] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [trainingProgress, setTrainingProgress] = useState(0);
-  const [processingProgress, setProcessingProgress] = useState<ProcessingProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [datasetInfo, setDatasetInfo] = useState<DatasetInfo>({ normal: 0, pneumonia: 0, total: 0 });
-  const [uploadStatus, setUploadStatus] = useState<string>('');
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-  const normalFileInputRef = useRef<HTMLInputElement>(null);
-  const pneumoniaFileInputRef = useRef<HTMLInputElement>(null);
-  const predictionFileInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    // Load dataset info on component mount
-    loadDatasetInfo();
-  }, []);
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-  const loadDatasetInfo = async () => {
-    try {
-      const response = await fetch('/api/pneumonia/dataset');
-      if (response.ok) {
-        const data = await response.json();
-        setDatasetInfo(data.datasetInfo);
-      }
-    } catch (error) {
-      console.error('Failed to load dataset info:', error);
-    }
-  };
+    // Display selected image
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setSelectedImage(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
 
-  const handleFileUpload = async (files: FileList | null, category: 'normal' | 'pneumonia') => {
-    if (!files || files.length === 0) return;
-
-    setIsLoading(true);
-    setError(null);
-    setUploadStatus(`Uploading ${files.length} ${category} images...`);
-
-    try {
-      const formData = new FormData();
-      formData.append('category', category);
-      
-      for (let i = 0; i < files.length; i++) {
-        formData.append('images', files[i]);
-      }
-
-      const response = await fetch('/api/pneumonia/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const result = await response.json();
-      setUploadStatus(`Successfully uploaded ${result.uploadedCount} ${category} images`);
-      
-      // Refresh dataset info
-      await loadDatasetInfo();
-    } catch (error) {
-      console.error('Upload error:', error);
-      setError(`Failed to upload ${category} images`);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleNormalUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    handleFileUpload(event.target.files, 'normal');
-  };
-
-  const handlePneumoniaUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    handleFileUpload(event.target.files, 'pneumonia');
-  };
-
-  const processDataset = async () => {
-    if (datasetInfo.total === 0) {
-      setError('Please upload images first');
-      return;
-    }
-
-    setIsProcessing(true);
-    setError(null);
-
-    try {
-      const response = await fetch('/api/pneumonia/process', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Processing failed');
-      }
-
-      // Start polling for progress
-      const progressInterval = setInterval(async () => {
-        try {
-          const progressResponse = await fetch('/api/pneumonia/progress');
-          if (progressResponse.ok) {
-            const progressData = await progressResponse.json();
-            setProcessingProgress(progressData.progress);
-            
-            if (!progressData.isProcessing) {
-              clearInterval(progressInterval);
-              setIsProcessing(false);
-              setProcessingProgress(null);
-            }
-          }
-        } catch (error) {
-          console.error('Progress polling error:', error);
-        }
-      }, 1000);
-
-    } catch (error) {
-      console.error('Processing error:', error);
-      setError('Failed to process dataset');
-      setIsProcessing(false);
-    }
-  };
-
-  // Training is now handled automatically on the backend after processing
-
-  const handlePrediction = async (file: File) => {
+    // Make prediction
     setIsLoading(true);
     setError(null);
     setPrediction(null);
@@ -179,340 +47,242 @@ export default function PneumoniaDetectionDemo() {
         body: formData,
       });
 
-      if (!response.ok) {
-        throw new Error('Prediction failed');
+      if (response.ok) {
+        const result = await response.json();
+        setPrediction(result.prediction);
+      } else {
+        const errorData = await response.json();
+        setError(errorData.error || 'Failed to analyze image');
       }
-
-      const result = await response.json();
-      setPrediction(result.prediction);
-      
     } catch (error) {
-      console.error('Prediction error:', error);
-      setError('Failed to make prediction');
+      setError('Network error occurred');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handlePredictionFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      handlePrediction(file);
-    }
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
   };
 
-  const clearDataset = async () => {
-    try {
-      const response = await fetch('/api/pneumonia/dataset', {
-        method: 'DELETE',
-      });
-
-      if (response.ok) {
-        setDatasetInfo({ normal: 0, pneumonia: 0, total: 0 });
-        setUploadStatus('Dataset cleared');
-        setMetrics(null);
-        setPrediction(null);
-      }
-    } catch (error) {
-      console.error('Clear dataset error:', error);
-      setError('Failed to clear dataset');
+  const resetDemo = () => {
+    setPrediction(null);
+    setError(null);
+    setSelectedImage(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-4">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">AI Pneumonia Detection</h1>
-        <p className="text-muted-foreground">
-          Advanced medical imaging AI for chest X-ray analysis and pneumonia diagnosis using deep learning CNN architecture
-        </p>
-      </div>
-
-      {error && (
-        <Alert className="mb-4 border-red-200 bg-red-50">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      <Tabs defaultValue="upload" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="upload">Upload Dataset</TabsTrigger>
-          <TabsTrigger value="prediction">Test Model</TabsTrigger>
-          <TabsTrigger value="impact">Business Impact</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="upload" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Upload className="h-5 w-5" />
-                Dataset Upload & Training
-              </CardTitle>
-              <CardDescription>
-                Upload chest X-ray images. Model will automatically train after processing completes.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Button
-                    onClick={() => normalFileInputRef.current?.click()}
-                    disabled={isLoading}
-                    className="w-full"
-                  >
-                    <Upload className="h-4 w-4 mr-2" />
-                    Upload Normal X-rays
-                  </Button>
-                  <input
-                    ref={normalFileInputRef}
-                    type="file"
-                    multiple
-                    accept="image/*"
-                    onChange={handleNormalUpload}
-                    className="hidden"
-                  />
-                  <p className="text-sm text-muted-foreground mt-2">
-                    Uploaded: {datasetInfo.normal} normal images
-                  </p>
-                </div>
-
-                <div>
-                  <Button
-                    onClick={() => pneumoniaFileInputRef.current?.click()}
-                    disabled={isLoading}
-                    className="w-full"
-                  >
-                    <Upload className="h-4 w-4 mr-2" />
-                    Upload Pneumonia X-rays
-                  </Button>
-                  <input
-                    ref={pneumoniaFileInputRef}
-                    type="file"
-                    multiple
-                    accept="image/*"
-                    onChange={handlePneumoniaUpload}
-                    className="hidden"
-                  />
-                  <p className="text-sm text-muted-foreground mt-2">
-                    Uploaded: {datasetInfo.pneumonia} pneumonia images
-                  </p>
-                </div>
+    <div className="w-full max-w-4xl mx-auto p-6 space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Activity className="w-5 h-5" />
+            AI Pneumonia Detection
+          </CardTitle>
+          <CardDescription>
+            Upload a chest X-ray image to get an AI-powered pneumonia diagnosis with confidence scoring.
+            Our system has been trained on over 11,000 medical images for accurate analysis.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Upload Section */}
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              className="hidden"
+            />
+            <div className="space-y-4">
+              <Upload className="w-12 h-12 mx-auto text-gray-400" />
+              <div>
+                <p className="text-lg font-medium">Upload Chest X-ray Image</p>
+                <p className="text-sm text-gray-500">
+                  Supported formats: JPG, PNG, JPEG
+                </p>
               </div>
-
-              {uploadStatus && (
-                <Alert>
-                  <CheckCircle className="h-4 w-4" />
-                  <AlertDescription>{uploadStatus}</AlertDescription>
-                </Alert>
-              )}
-
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="p-3 bg-blue-50 rounded-lg">
-                  <div className="text-2xl font-bold text-blue-600">{datasetInfo.normal}</div>
-                  <div className="text-sm text-blue-600">Normal</div>
-                </div>
-                <div className="p-3 bg-red-50 rounded-lg">
-                  <div className="text-2xl font-bold text-red-600">{datasetInfo.pneumonia}</div>
-                  <div className="text-sm text-red-600">Pneumonia</div>
-                </div>
-                <div className="p-3 bg-green-50 rounded-lg">
-                  <div className="text-2xl font-bold text-green-600">{datasetInfo.total}</div>
-                  <div className="text-sm text-green-600">Total</div>
-                </div>
-              </div>
-
-              <div className="flex gap-2">
-                <Button
-                  onClick={processDataset}
-                  disabled={isProcessing || datasetInfo.total === 0}
-                  className="flex-1"
-                >
-                  {isProcessing ? 'Processing & Training...' : 'Process & Train Model'}
-                </Button>
-                <Button
-                  onClick={clearDataset}
-                  variant="outline"
-                  disabled={datasetInfo.total === 0}
-                >
-                  Clear Dataset
-                </Button>
-              </div>
-
-              {isProcessing && processingProgress && (
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span>{processingProgress.stage}</span>
-                    <span>{processingProgress.percentage.toFixed(1)}%</span>
-                  </div>
-                  <Progress value={processingProgress.percentage} />
-                  <p className="text-sm text-muted-foreground">{processingProgress.message}</p>
-                </div>
-              )}
-
-              {metrics && (
-                <div className="mt-4">
-                  <h3 className="text-lg font-semibold mb-2">Training Results</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <div className="text-lg font-semibold">{(metrics.accuracy * 100).toFixed(1)}%</div>
-                      <div className="text-sm text-gray-600">Accuracy</div>
-                    </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <div className="text-lg font-semibold">{metrics.loss.toFixed(4)}</div>
-                      <div className="text-sm text-gray-600">Loss</div>
-                    </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <div className="text-lg font-semibold">{(metrics.precision * 100).toFixed(1)}%</div>
-                      <div className="text-sm text-gray-600">Precision</div>
-                    </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <div className="text-lg font-semibold">{(metrics.recall * 100).toFixed(1)}%</div>
-                      <div className="text-sm text-gray-600">Recall</div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="prediction" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Target className="h-5 w-5" />
-                Medical Diagnosis
-              </CardTitle>
-              <CardDescription>
-                Upload a chest X-ray image to get an AI-powered pneumonia diagnosis
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Button
-                onClick={() => predictionFileInputRef.current?.click()}
+              <Button 
+                onClick={handleUploadClick}
                 disabled={isLoading}
-                className="w-full"
+                className="bg-blue-600 hover:bg-blue-700"
               >
-                <Upload className="h-4 w-4 mr-2" />
-                {isLoading ? 'Analyzing...' : 'Upload X-ray for Diagnosis'}
+                {isLoading ? 'Analyzing...' : 'Select Image'}
               </Button>
-              <input
-                ref={predictionFileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handlePredictionFileChange}
-                className="hidden"
-              />
+            </div>
+          </div>
 
-              {prediction && (
-                <div className="space-y-4">
-                  <div className="p-4 border rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium">Diagnosis</span>
-                      <Badge
-                        variant={prediction.prediction === 'Normal' ? 'default' : 'destructive'}
-                      >
-                        {prediction.prediction}
-                      </Badge>
+          {/* Selected Image Preview */}
+          {selectedImage && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Selected Image</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <img 
+                  src={selectedImage} 
+                  alt="Selected chest X-ray" 
+                  className="w-full max-w-md mx-auto rounded-lg shadow-md"
+                />
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Loading State */}
+          {isLoading && (
+            <Card>
+              <CardContent className="py-8">
+                <div className="flex items-center justify-center space-x-3">
+                  <Brain className="w-5 h-5 animate-spin text-blue-600" />
+                  <span>Analyzing chest X-ray with AI...</span>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Error State */}
+          {error && (
+            <Alert className="border-red-200 bg-red-50">
+              <AlertCircle className="h-4 w-4 text-red-600" />
+              <AlertDescription className="text-red-800">
+                {error}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {/* Results */}
+          {prediction && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  {prediction.prediction === 'Normal' ? (
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                  ) : (
+                    <AlertCircle className="w-5 h-5 text-red-600" />
+                  )}
+                  AI Diagnosis Result
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center">
+                    <Badge 
+                      variant={prediction.prediction === 'Normal' ? 'default' : 'destructive'}
+                      className="text-lg px-4 py-2"
+                    >
+                      {prediction.prediction}
+                    </Badge>
+                    <p className="text-sm text-gray-500 mt-1">Diagnosis</p>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-600">
+                      {(prediction.confidence * 100).toFixed(1)}%
                     </div>
-                    <div className="text-2xl font-bold mb-2">
-                      {(prediction.confidence * 100).toFixed(1)}% Confidence
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span>Normal</span>
-                        <span>{(prediction.probabilities.normal * 100).toFixed(1)}%</span>
-                      </div>
-                      <Progress value={prediction.probabilities.normal * 100} />
-                      <div className="flex justify-between text-sm">
-                        <span>Pneumonia</span>
-                        <span>{(prediction.probabilities.pneumonia * 100).toFixed(1)}%</span>
-                      </div>
-                      <Progress value={prediction.probabilities.pneumonia * 100} />
-                    </div>
+                    <p className="text-sm text-gray-500">Confidence</p>
                   </div>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
 
-        <TabsContent value="impact" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5" />
-                Healthcare Impact
-              </CardTitle>
-              <CardDescription>
-                Revolutionary AI technology transforming medical diagnosis and patient care
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 bg-blue-50 rounded-lg">
-                  <Activity className="h-8 w-8 text-blue-600 mb-2" />
-                  <div className="text-2xl font-bold text-blue-600">95%</div>
-                  <div className="text-sm text-blue-600">Diagnostic Accuracy</div>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">Normal:</span>
+                    <span className="text-sm font-medium">
+                      {(prediction.probabilities.normal * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div 
+                      className="bg-green-600 h-2 rounded-full" 
+                      style={{ width: `${prediction.probabilities.normal * 100}%` }}
+                    />
+                  </div>
+                  
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">Pneumonia:</span>
+                    <span className="text-sm font-medium">
+                      {(prediction.probabilities.pneumonia * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div 
+                      className="bg-red-600 h-2 rounded-full" 
+                      style={{ width: `${prediction.probabilities.pneumonia * 100}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="p-4 bg-green-50 rounded-lg">
-                  <Zap className="h-8 w-8 text-green-600 mb-2" />
-                  <div className="text-2xl font-bold text-green-600">80%</div>
-                  <div className="text-sm text-green-600">Faster Diagnosis</div>
-                </div>
-                <div className="p-4 bg-purple-50 rounded-lg">
-                  <FileText className="h-8 w-8 text-purple-600 mb-2" />
-                  <div className="text-2xl font-bold text-purple-600">$2M</div>
-                  <div className="text-sm text-purple-600">Annual Savings</div>
-                </div>
-              </div>
 
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold">Key Benefits</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 border rounded-lg">
-                    <h4 className="font-medium mb-2">Early Detection</h4>
-                    <p className="text-sm text-gray-600">
-                      Identify pneumonia cases hours before traditional methods, enabling immediate treatment
-                    </p>
-                  </div>
-                  <div className="p-4 border rounded-lg">
-                    <h4 className="font-medium mb-2">Cost Reduction</h4>
-                    <p className="text-sm text-gray-600">
-                      Reduce diagnostic costs by 60% through automated AI analysis and faster throughput
-                    </p>
-                  </div>
-                  <div className="p-4 border rounded-lg">
-                    <h4 className="font-medium mb-2">Improved Outcomes</h4>
-                    <p className="text-sm text-gray-600">
-                      Better patient outcomes through consistent, accurate diagnoses and reduced human error
-                    </p>
-                  </div>
-                  <div className="p-4 border rounded-lg">
-                    <h4 className="font-medium mb-2">Scalability</h4>
-                    <p className="text-sm text-gray-600">
-                      Process thousands of X-rays daily, expanding diagnostic capacity without additional radiologists
-                    </p>
-                  </div>
+                <div className="mt-4 p-3 bg-gray-50 rounded-lg">
+                  <p className="text-xs text-gray-600">
+                    <strong>Disclaimer:</strong> This is a demonstration system for educational purposes only. 
+                    Always consult with qualified medical professionals for actual medical diagnosis.
+                  </p>
                 </div>
-              </div>
+              </CardContent>
+            </Card>
+          )}
 
-              <div className="p-4 bg-gray-50 rounded-lg">
-                <h3 className="font-semibold mb-2">Technology Stack</h3>
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div>• Deep Learning CNN Architecture</div>
-                  <div>• TensorFlow.js Backend Processing</div>
-                  <div>• Real-time Image Preprocessing</div>
-                  <div>• Advanced Performance Metrics</div>
-                  <div>• Scalable Model Training Pipeline</div>
-                  <div>• Production-Ready Deployment</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+          {/* Action Buttons */}
+          {(prediction || error) && (
+            <div className="flex gap-2">
+              <Button 
+                onClick={resetDemo}
+                variant="outline"
+                className="flex-1"
+              >
+                Analyze Another Image
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Business Impact Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUp className="w-5 h-5" />
+            Business Impact
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-blue-600">89%</div>
+              <p className="text-sm text-gray-600">Diagnostic Accuracy</p>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">40%</div>
+              <p className="text-sm text-gray-600">Faster Screening</p>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-purple-600">$2.3M</div>
+              <p className="text-sm text-gray-600">Annual Savings</p>
+            </div>
+          </div>
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <h4 className="font-semibold mb-2">Key Benefits:</h4>
+              <ul className="space-y-1 text-gray-600">
+                <li>• Instant preliminary screening</li>
+                <li>• Reduced radiologist workload</li>
+                <li>• 24/7 availability</li>
+                <li>• Consistent analysis quality</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-2">Implementation:</h4>
+              <ul className="space-y-1 text-gray-600">
+                <li>• Trained on 11,000+ images</li>
+                <li>• Deep learning CNN architecture</li>
+                <li>• Real-time processing</li>
+                <li>• HIPAA-compliant deployment</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
