@@ -212,7 +212,10 @@ export class TensorFlowProcessor {
           padding: 'same'
         }),
         tf.layers.batchNormalization(),
-        tf.layers.globalAveragePooling2d(),
+        tf.layers.maxPooling2d({ poolSize: 2, strides: 2 }),
+        
+        // Flatten for dense layers
+        tf.layers.flatten(),
         
         // Dense layers
         tf.layers.dropout({ rate: 0.5 }),
