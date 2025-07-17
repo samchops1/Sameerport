@@ -37,7 +37,7 @@ export default function HeroSection() {
           </h1>
           
           <p className="text-xl lg:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
-            Bilingual technology leader with 17 years of experience transforming infrastructure 
+            Technology leader with 17 years of experience transforming infrastructure 
             and team dynamics for global leaders like Amazon and MGM.
           </p>
         </motion.div>
