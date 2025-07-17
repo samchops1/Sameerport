@@ -4,6 +4,7 @@ import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription } from './ui/alert';
 import { Progress } from './ui/progress';
+import { Checkbox } from './ui/checkbox';
 import { Upload, Brain, Activity, CheckCircle, AlertCircle } from 'lucide-react';
 import { PneumoniaDetectionModel, type PredictionResult, type ModelMetrics } from '../utils/pneumonia-model';
 
@@ -15,6 +16,7 @@ export default function PneumoniaDetectionDemo() {
   const [isTraining, setIsTraining] = useState(false);
   const [trainingProgress, setTrainingProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [useCPU, setUseCPU] = useState(false);
   const [trainingData, setTrainingData] = useState<{
     normal: File[];
     pneumonia: File[];
@@ -91,9 +93,16 @@ export default function PneumoniaDetectionDemo() {
       setError(null);
       setTrainingProgress(0);
       
+      // Force CPU backend if requested
+      if (useCPU) {
+        console.log('Forcing CPU backend for training...');
+        await import('@tensorflow/tfjs').then(tf => tf.setBackend('cpu'));
+      }
+      
       console.log('Starting training with:', {
         normalImages: trainingData.normal.length,
-        pneumoniaImages: trainingData.pneumonia.length
+        pneumoniaImages: trainingData.pneumonia.length,
+        backend: useCPU ? 'CPU' : 'Auto'
       });
       
       // Load training data
@@ -282,6 +291,17 @@ export default function PneumoniaDetectionDemo() {
                 <li>• Maximum file size: 10MB per image</li>
                 <li>• Training will automatically split data 80/20 for training/validation</li>
               </ul>
+            </div>
+
+            <div className="flex items-center space-x-2 p-3 bg-yellow-50 rounded">
+              <Checkbox 
+                id="cpu-backend"
+                checked={useCPU}
+                onCheckedChange={(checked) => setUseCPU(checked as boolean)}
+              />
+              <label htmlFor="cpu-backend" className="text-sm font-medium">
+                Use CPU backend (recommended if WebGL errors occur)
+              </label>
             </div>
 
             <div className="flex gap-2">

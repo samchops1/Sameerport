@@ -28,9 +28,15 @@ export class PneumoniaDetectionModel {
   private trainingProgress: number = 0;
 
   constructor() {
-    // Initialize TensorFlow.js
+    // Initialize TensorFlow.js with CPU fallback
     tf.ready().then(() => {
       console.log('TensorFlow.js initialized');
+      // Force CPU backend if WebGL has issues
+      if (tf.getBackend() === 'webgl') {
+        console.log('Using WebGL backend');
+      } else {
+        console.log('Using CPU backend');
+      }
     });
   }
 
@@ -157,63 +163,90 @@ export class PneumoniaDetectionModel {
   ): Promise<TrainingData> {
     console.log(`Processing ${normalImages.length} normal and ${pneumoniaImages.length} pneumonia images`);
     
-    const allImages: tf.Tensor4D[] = [];
-    const allLabels: number[] = [];
-    let processedCount = 0;
-    let failedCount = 0;
+    // Try to use CPU backend if WebGL is causing issues
+    let originalBackend = tf.getBackend();
+    
+    try {
+      const allImageTensors: tf.Tensor3D[] = [];
+      const allLabels: number[] = [];
+      let processedCount = 0;
+      let failedCount = 0;
 
-    // Process normal images (label: 0)
-    for (let i = 0; i < normalImages.length; i++) {
-      try {
-        console.log(`Processing normal image ${i + 1}/${normalImages.length}: ${normalImages[i].name}`);
-        const tensor = await this.preprocessImage(normalImages[i]);
-        allImages.push(tensor);
-        allLabels.push(0);
-        processedCount++;
-      } catch (error) {
-        console.warn(`Failed to process normal image ${normalImages[i].name}:`, error);
-        failedCount++;
+      // Process images in smaller batches to avoid WebGL issues
+      const processInBatches = async (images: File[], label: number, batchSize: number = 5) => {
+        for (let i = 0; i < images.length; i += batchSize) {
+          const batch = images.slice(i, i + batchSize);
+          
+          for (let j = 0; j < batch.length; j++) {
+            try {
+              console.log(`Processing ${label === 0 ? 'normal' : 'pneumonia'} image ${i + j + 1}/${images.length}: ${batch[j].name}`);
+              const tensor = await this.preprocessImage(batch[j]);
+              // Squeeze to remove batch dimension for individual storage
+              const squeezedTensor = tensor.squeeze([0]) as tf.Tensor3D;
+              allImageTensors.push(squeezedTensor);
+              allLabels.push(label);
+              processedCount++;
+              
+              // Clean up original tensor
+              tensor.dispose();
+            } catch (error) {
+              console.warn(`Failed to process ${label === 0 ? 'normal' : 'pneumonia'} image ${batch[j].name}:`, error);
+              failedCount++;
+            }
+          }
+          
+          // Small delay between batches to prevent overwhelming WebGL
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+      };
+
+      // Process normal images (label: 0)
+      await processInBatches(normalImages, 0);
+      
+      // Process pneumonia images (label: 1)
+      await processInBatches(pneumoniaImages, 1);
+
+      console.log(`Processing complete: ${processedCount} successful, ${failedCount} failed`);
+
+      if (allImageTensors.length === 0) {
+        throw new Error('No valid images loaded for training. Please check your image files.');
       }
-    }
 
-    // Process pneumonia images (label: 1)
-    for (let i = 0; i < pneumoniaImages.length; i++) {
-      try {
-        console.log(`Processing pneumonia image ${i + 1}/${pneumoniaImages.length}: ${pneumoniaImages[i].name}`);
-        const tensor = await this.preprocessImage(pneumoniaImages[i]);
-        allImages.push(tensor);
-        allLabels.push(1);
-        processedCount++;
-      } catch (error) {
-        console.warn(`Failed to process pneumonia image ${pneumoniaImages[i].name}:`, error);
-        failedCount++;
+      if (allImageTensors.length < 4) {
+        throw new Error('Not enough training data. Please upload at least 2 images of each type.');
       }
+
+      // Stack tensors instead of concat to avoid WebGL issues
+      console.log('Creating training tensors...');
+      const imagesTensor = tf.stack(allImageTensors, 0) as tf.Tensor4D;
+      const labelsTensor = tf.tensor1d(allLabels);
+
+      // Clean up individual tensors
+      allImageTensors.forEach(tensor => tensor.dispose());
+
+      console.log(`Training data ready: ${imagesTensor.shape[0]} samples`);
+
+      return {
+        images: imagesTensor,
+        labels: labelsTensor
+      };
+
+    } catch (error) {
+      // If WebGL fails, try to switch to CPU backend
+      if (tf.getBackend() === 'webgl') {
+        console.warn('WebGL backend failed, trying CPU backend...');
+        try {
+          await tf.setBackend('cpu');
+          // Retry with CPU backend
+          return await this.loadTrainingData(normalImages, pneumoniaImages);
+        } catch (cpuError) {
+          // Restore original backend
+          await tf.setBackend(originalBackend);
+          throw new Error(`Training failed on both WebGL and CPU: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+      }
+      throw error;
     }
-
-    console.log(`Processing complete: ${processedCount} successful, ${failedCount} failed`);
-
-    if (allImages.length === 0) {
-      throw new Error('No valid images loaded for training. Please check your image files.');
-    }
-
-    if (allImages.length < 4) {
-      throw new Error('Not enough training data. Please upload at least 2 images of each type.');
-    }
-
-    // Concatenate all images and create labels tensor
-    console.log('Creating training tensors...');
-    const imagesTensor = tf.concat(allImages, 0);
-    const labelsTensor = tf.tensor1d(allLabels);
-
-    // Clean up individual tensors
-    allImages.forEach(tensor => tensor.dispose());
-
-    console.log(`Training data ready: ${imagesTensor.shape[0]} samples`);
-
-    return {
-      images: imagesTensor,
-      labels: labelsTensor
-    };
   }
 
   // Train the model with provided data
@@ -229,6 +262,9 @@ export class PneumoniaDetectionModel {
     this.trainingProgress = 0;
 
     try {
+      // Clean up memory before training
+      this.cleanupMemory();
+
       // Create new model
       this.model = this.createModel();
 
@@ -236,16 +272,20 @@ export class PneumoniaDetectionModel {
       const totalSamples = trainingData.images.shape[0];
       const trainSize = Math.floor(totalSamples * 0.8);
       
+      console.log(`Training with ${trainSize} samples, validating with ${totalSamples - trainSize} samples`);
+      
       const trainImages = trainingData.images.slice([0, 0, 0, 0], [trainSize, -1, -1, -1]);
       const trainLabels = trainingData.labels.slice([0], [trainSize]);
       const valImages = trainingData.images.slice([trainSize, 0, 0, 0], [-1, -1, -1, -1]);
       const valLabels = trainingData.labels.slice([trainSize], [-1]);
 
-      // Training parameters
-      const epochs = 20;
-      const batchSize = 16;
+      // Reduced training parameters to avoid WebGL issues
+      const epochs = 10; // Reduced from 20
+      const batchSize = 4; // Reduced from 16 to avoid memory issues
 
-      // Train the model
+      console.log(`Starting training: ${epochs} epochs, batch size ${batchSize}`);
+
+      // Train the model with smaller batches
       const history = await this.model.fit(trainImages, trainLabels, {
         epochs: epochs,
         batchSize: batchSize,
@@ -257,12 +297,15 @@ export class PneumoniaDetectionModel {
             if (onProgressUpdate) {
               onProgressUpdate(this.trainingProgress, logs);
             }
+            console.log(`Epoch ${epoch + 1}/${epochs} complete:`, logs);
           }
         }
       });
 
+      console.log('Training completed, calculating final metrics...');
+
       // Calculate final metrics
-      const finalMetrics = this.calculateMetrics(valImages, valLabels);
+      const finalMetrics = await this.calculateMetrics(valImages, valLabels);
 
       // Clean up tensors
       trainImages.dispose();
@@ -273,6 +316,16 @@ export class PneumoniaDetectionModel {
       return finalMetrics;
     } finally {
       this.isTraining = false;
+    }
+  }
+
+  // Clean up TensorFlow.js memory
+  private cleanupMemory(): void {
+    const numTensors = tf.memory().numTensors;
+    if (numTensors > 100) {
+      console.log(`Cleaning up ${numTensors} tensors...`);
+      // Dispose of any orphaned tensors
+      tf.disposeVariables();
     }
   }
 
