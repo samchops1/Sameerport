@@ -118,14 +118,26 @@ export default function PneumoniaDetectionDemo() {
             </ul>
           </div>
           
-          <div className="flex items-center justify-center">
-            <Button 
-              onClick={() => window.open('https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia', '_blank')}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
-            >
-              <ExternalLink className="w-4 h-4 mr-2" />
-              View Dataset on Kaggle
-            </Button>
+          <div className="space-y-3">
+            <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+              <div className="flex items-center gap-2 mb-2">
+                <Database className="w-4 h-4 text-green-600" />
+                <span className="font-medium text-green-800">Want to test the demo?</span>
+              </div>
+              <p className="text-sm text-green-700">
+                Download sample chest X-ray images from the official dataset to test our AI pneumonia detection system.
+              </p>
+            </div>
+            
+            <div className="flex items-center justify-center">
+              <Button 
+                onClick={() => window.open('https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia', '_blank')}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <ExternalLink className="w-4 h-4 mr-2" />
+                Download Sample Images from Kaggle
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
